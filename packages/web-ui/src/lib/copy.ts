@@ -42,7 +42,19 @@ export const BANNED_JARGON_PATTERNS: readonly RegExp[] = [
 	/\bflow_cross_section\b/i,
 	/\bgeospatial_modeled\b/i,
 	/\bgeospatial_measured\b/i,
-	/\b(?:taxon|feature|trait|environment|unproven|littoral|pelagic|benthic|basin|simulated)\b/i
+	/\b(?:taxon|feature|trait|environment|unproven|littoral|pelagic|benthic|basin|simulated)\b/i,
+	// Engineering/internal phrases that must stay out of visitor copy.
+	/\bRejim WebGL\b/i,
+	/\bWebGL\b/i,
+	/\bortografik\b/i,
+	/Düşey abartı/i,
+	/\bKontur\b/i,
+	/statik katalog/i,
+	/çevrimdışı katalog/i,
+	/\bsalt okunur\b/i,
+	/Lego düzeneği/i,
+	/\bAPI\b/,
+	/\(#\d+\)/
 ];
 
 /**
@@ -57,7 +69,10 @@ export const BANNED_JARGON_PATTERNS: readonly RegExp[] = [
 export function findBannedJargon(text: string): string[] {
 	const found = new Set<string>();
 	// Owner-approved Liquid Glass v4 Evidence Card pill label; bare "PDF" stays banned.
-	const cleaned = text.replace(/DergiPark PDF/g, 'DergiParkBelgesi');
+	// URLs are machine-addressed provenance links (source_url), not visitor copy.
+	const cleaned = text
+		.replace(/DergiPark PDF/g, 'DergiParkBelgesi')
+		.replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, ' ');
 	for (const pattern of BANNED_JARGON_PATTERNS) {
 		const global = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`);
 		for (const match of cleaned.matchAll(global)) {
@@ -216,6 +231,207 @@ export const PALETTE_LABELS_TR: Record<string, string> = {
 export function paletteLabel(name: string | null | undefined): string {
 	const raw = String(name ?? '');
 	return PALETTE_LABELS_TR[raw] ?? 'Gece paleti';
+}
+
+/** Human labels for entity evidence policies (raw policy tokens stay internal). */
+export const EVIDENCE_POLICY_LABELS_TR: Record<string, string> = {
+	ambient_biome: 'Ortam türü',
+	evidence_gated: 'Kanıtla desteklenen'
+};
+
+export function evidencePolicyLabel(policy: string | null | undefined): string {
+	return EVIDENCE_POLICY_LABELS_TR[policy ?? ''] ?? 'Kanıt kuralıyla';
+}
+
+/** Human labels for entity gate outcomes. */
+export const GATE_STATUS_LABELS_TR: Record<string, string> = {
+	suitability_gate_passed: 'Uygunluk kapısı geçildi',
+	evidence_backed_occurrence: 'Kanıtlı tür kaydıyla doğrulandı'
+};
+
+export function gateStatusLabel(status: string | null | undefined): string {
+	return GATE_STATUS_LABELS_TR[status ?? ''] ?? 'Kanıt kapısı sonucu';
+}
+
+/** Human labels for the evidence type behind an entity gate. */
+export const GATE_EVIDENCE_TYPE_LABELS_TR: Record<string, string> = {
+	geo_suitability: 'Coğrafi uygunluk',
+	paper_observation: 'Makale gözlemi',
+	gbif_occurrence: 'GBIF tür kaydı'
+};
+
+export function gateEvidenceTypeLabel(kind: string | null | undefined): string {
+	return GATE_EVIDENCE_TYPE_LABELS_TR[kind ?? ''] ?? 'Kanıt kaydı';
+}
+
+/** Human labels for how a GBIF occurrence matched a lake polygon. */
+export const MATCH_METHOD_LABELS_TR: Record<string, string> = {
+	spatial_inside: 'göl alanı içinde',
+	spatial_shore_buffer: 'kıyı kuşağında'
+};
+
+export function matchMethodLabel(method: string | null | undefined): string {
+	return MATCH_METHOD_LABELS_TR[method ?? ''] ?? 'konuma göre eşleşti';
+}
+
+/** Variables replaced so raw dataset/attribution tokens never reach visitor copy. */
+const VISITOR_TEXT_REPLACEMENTS: Array<[RegExp, string]> = [
+	[/no_bathymetry/gi, 'ölçülmüş derinlik verisi yok'],
+	[/HydroLAKES/gi, 'göl sınırı veri kümesi'],
+	[/GLOBathy/gi, 'küresel göl derinlik veri kümesi'],
+	[/EMODnet/gi, 'Avrupa deniz tabanı derinlik ağı'],
+	[/\bOSM\b/g, 'açık harita'],
+	[/\bPDF\b/gi, 'belge'],
+	[/habitat\s+feature\s+extraction/gi, 'habitat öğesi çıkarımı'],
+	[/habitat\s+trait\s+extraction/gi, 'habitat özelliği çıkarımı'],
+	[/\btaxa\b/gi, 'türler'],
+	[/\btaxon\b/gi, 'tür'],
+	[/\bfeatures\b/gi, 'öğeler'],
+	[/\bfeature\b/gi, 'öğe'],
+	[/\btraits\b/gi, 'özellikler'],
+	[/\btrait\b/gi, 'özellik'],
+	[/\benvironments\b/gi, 'çevreler'],
+	[/\benvironment\b/gi, 'çevre'],
+	[/\bunproven\b/gi, 'kanıtlanmamış'],
+	[/\blittoral\b/gi, 'kıyı'],
+	[/\bpelagic\b/gi, 'açık su'],
+	[/\bbenthic\b/gi, 'dip'],
+	[/\bbasins\b/gi, 'havzalar'],
+	[/\bbasin\b/gi, 'havza'],
+	[/\bsimulated\b/gi, 'benzetim']
+];
+
+/** Replace raw tokens and snake_case words inside otherwise human-readable text. */
+export function sanitizeVisitorText(text: string | null | undefined): string {
+	let out = String(text ?? '');
+	for (const [pattern, replacement] of VISITOR_TEXT_REPLACEMENTS) {
+		out = out.replace(pattern, replacement);
+	}
+	out = out.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gi, (token) => token.replace(/_/g, ' '));
+	return out.trim();
+}
+
+/** Human dataset labels (never raw dataset slugs or product tokens). */
+export function provenanceDatasetLabel(dataset: string | null | undefined): string {
+	const raw = String(dataset ?? '');
+	if (/no_bathymetry/i.test(raw) && /delta|wetland/i.test(raw)) {
+		return 'Ölçülmüş derinlik verisi yok (delta sulak alanı)';
+	}
+	if (/no_bathymetry/i.test(raw)) {
+		return 'Ölçülmüş derinlik verisi yok (akarsu yüzeyi)';
+	}
+	if (/GLOBathy/i.test(raw)) return 'Küresel göl derinlik modeli';
+	if (/EMODnet/i.test(raw)) return 'Avrupa deniz tabanı derinlik modeli';
+	if (/HydroLAKES/i.test(raw)) return 'Göl sınırı veri kümesi';
+	if (/WorldCover/i.test(raw) && /permanent\s+water/i.test(raw)) {
+		return 'ESA kara örtüsü (kalıcı su sınıfı)';
+	}
+	if (/WorldCover/i.test(raw)) return 'ESA kara örtüsü';
+	if (/Copernicus\s+DEM/i.test(raw)) return 'Copernicus yükseklik modeli';
+	if (/Nominatim/i.test(raw) && /dam/i.test(raw)) return 'Açık harita baraj sınırı';
+	if (/Nominatim/i.test(raw)) return 'Açık harita su kütlesi sınırı';
+	if (/Overpass/i.test(raw)) return 'Açık harita su ve sulak alan sınırı';
+	if (/OpenStreetMap/i.test(raw)) return 'Açık harita sınırı';
+	if (!raw.trim()) return 'Veri kümesi kayıtta yok';
+	return sanitizeVisitorText(raw);
+}
+
+/** Short human license label for evidence row value cells. */
+export function provenanceLicenseShortLabel(license: string | null | undefined): string {
+	const raw = String(license ?? '');
+	if (/^CC0/i.test(raw)) return 'CC0-1.0';
+	if (/^CC-BY/i.test(raw)) return 'CC-BY-4.0';
+	if (/^ODbL/i.test(raw)) return 'ODbL-1.0';
+	if (/Copernicus\s+DEM/i.test(raw)) return 'Copernicus DEM lisansı';
+	if (/Source-paper/i.test(raw)) return 'Makale alıntısı';
+	if (!raw.trim()) return 'Lisans kayıtta yok';
+	return 'Lisans teknik detaylarda';
+}
+
+/** Full human license label for technical provenance notes. */
+export function provenanceLicenseLabel(license: string | null | undefined): string {
+	const raw = String(license ?? '');
+	if (/^CC0/i.test(raw)) {
+		if (/no_bathymetry|no depth/i.test(raw)) {
+			return 'CC0-1.0 (ölçülmüş derinlik verisi yok beyanı; derinlik verisi içermez)';
+		}
+		if (/raster/i.test(raw)) return 'CC0-1.0 (raster verisi) / CC-BY-4.0 (makale)';
+		return 'CC0-1.0 (kamu malı)';
+	}
+	if (/^CC-BY/i.test(raw)) return 'CC-BY-4.0 (atıfla kullanım)';
+	if (/^ODbL/i.test(raw)) return 'ODbL-1.0 (açık veri)';
+	if (/Copernicus\s+DEM/i.test(raw)) return 'Copernicus DEM kullanım lisansı (atıfla ücretsiz)';
+	if (/Source-paper/i.test(raw)) return 'Makale alıntısı kaydı (kaynak künyesi)';
+	if (!raw.trim()) return 'Lisans kayıtta yok';
+	return sanitizeVisitorText(raw);
+}
+
+/**
+ * Human summary of a machine gate rule; raw expressions never reach copy.
+ * Only the threshold-free ecological condition is described.
+ */
+export function gateRuleSummaryLabel(rule: string | null | undefined): string | null {
+	const raw = String(rule ?? '');
+	if (!raw.trim()) return null;
+	const low = raw.toLowerCase();
+	if (low.includes('dam crest')) {
+		return 'Baraj kreti: kara üzerinde kıyıya yakınlık ve göl çıkış noktasına uzaklık koşulu.';
+	}
+	if (low.includes('cited salinity')) {
+		return 'Alıntılı tuzluluk değeri ile kara, kıyı yakınlığı ve bitki örtüsü koşulu.';
+	}
+	if (low.includes('cited salt crust')) {
+		return 'Alıntılı tuz kabuğu gözlemi ile tuzluluk, su derinliği veya kıyı koşulu.';
+	}
+	if (low.includes('cited volcanic/basalt')) {
+		return 'Volkanik/bazalt makale gözlemi ile kara eğimi ve kıyı yakınlığı koşulu.';
+	}
+	if (low.includes('cited karst/limestone')) {
+		return 'Alıntılı karst/kireçtaşı makale gözlemi ve kara eğimi koşulu.';
+	}
+	if (low.includes('hydromagnesite')) {
+		return 'Alıntılı hidromanyezit makale gözlemi ile sığ raf veya kıyı koşulu.';
+	}
+	if (low.includes('posidonia') || low.includes('deniz çayırı')) {
+		return 'Alıntılı deniz çayırı gözlemi ile deniz suyu derinliği ve kıyı yakınlığı koşulu.';
+	}
+	if (low.includes('river riparian gallery')) {
+		return 'Nehir kıyısı galeri örtüsü, kıyı yakınlığı ve yükselti koşulu.';
+	}
+	if (low.includes('river alluvial bar')) {
+		return 'Nehir alüvyon seddi için eğim, kıyı yakınlığı ve yükselti koşulu.';
+	}
+	if (low.includes('coastal cliff')) {
+		return 'Deniz kıyısı yalıyarı için eğim, kıyı yakınlığı ve yükselti koşulu.';
+	}
+	if (low.includes('reed_bed')) {
+		return 'Sazlık öğesi kanıtı ile kıyı yakınlığı ve eğim koşulu.';
+	}
+	if (low.includes('wetland water/herbaceous_wetland')) {
+		return 'Sulak alan su/otsu örtü, kıyı yakınlığı, eğim ve sığ derinlik koşulu.';
+	}
+	if (low.includes('depth_m>=') || low.includes('max_depth')) {
+		return 'Su derinliği ile göl tabanı koşulu.';
+	}
+	if (low.includes('worldcover=tree_cover')) {
+		return 'Kara üzerinde ağaç örtüsü, yükselti ve eğim koşulu.';
+	}
+	if (low.includes('water') && low.includes('depth_m')) {
+		return 'Su içi derinlik, kıyı yakınlığı ve eğim uygunluğu.';
+	}
+	if (low.includes('worldcover in') && low.includes('land')) {
+		return 'Kara üzerinde bitki örtüsü, yükselti ve eğim uygunluğu.';
+	}
+	if (low.includes('slope_deg') && low.includes('shore_dist_m')) {
+		return 'Eğim, kıyı yakınlığı ve arazi örtüsü uygunluğu.';
+	}
+	if (low.includes('slope_deg')) {
+		return 'Eğim ve arazi koşulu.';
+	}
+	if (low.includes('georeferenced occurrence')) {
+		return 'Konumlu tür kaydı ve uygunluk koşulu.';
+	}
+	return 'Uygunluk koşulu kayıtlı çevre ölçütlerine göre değerlendirildi.';
 }
 
 /** Warm sentence for a twin bathymetry source; technical identifiers stay in the panel. */
