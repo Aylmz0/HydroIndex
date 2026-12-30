@@ -4,6 +4,13 @@
 	import WaterBodyPicker from '$lib/WaterBodyPicker.svelte';
 	import { designSystemState, setDesignTheme } from '$lib/designSystemStore';
 	import { DESIGN_ICONS } from '$lib/icons';
+	import {
+		dictionaryFor,
+		initLocale,
+		locale,
+		setLocale,
+		type DictionaryKey
+	} from '$lib/i18n';
 
 	/**
 	 * Floating Liquid Glass full-suite pill navbar (route blueprints):
@@ -14,15 +21,16 @@
 	 * links stay visible and reachable with >=44px targets.
 	 */
 	const LINKS = [
-		{ href: '/', label: 'Keşfet' },
-		{ href: '/ikiz', label: 'İkizler' },
-		{ href: '/harita', label: 'Harita' },
-		{ href: '/karsilastir', label: 'Karşılaştır' },
-		{ href: '/atlas', label: 'Atlas' }
-	] as const;
+		{ href: '/', key: 'nav.discover' },
+		{ href: '/ikiz', key: 'nav.twins' },
+		{ href: '/harita', key: 'nav.map' },
+		{ href: '/karsilastir', key: 'nav.compare' },
+		{ href: '/atlas', key: 'nav.atlas' }
+	] as const satisfies readonly { readonly href: string; readonly key: DictionaryKey }[];
 	const BrandIcon = DESIGN_ICONS.archetypes.lake;
 
 	let pathname = $state('/');
+	const messages = $derived(dictionaryFor($locale));
 	const theme = $derived($designSystemState.theme);
 	const isDark = $derived(theme === 'deep-sapphire');
 	const ThemeIcon = $derived(
@@ -38,7 +46,12 @@
 		setDesignTheme(isDark ? 'sunlit-aqua' : 'deep-sapphire');
 	}
 
+	function toggleLocale(): void {
+		setLocale($locale === 'tr' ? 'en' : 'tr');
+	}
+
 	onMount(() => {
+		initLocale();
 		pathname = window.location.pathname;
 	});
 
@@ -54,11 +67,11 @@
 
 <header class="lg-nav-wrap global-nav" data-testid="global-nav" data-theme={theme}>
 	<div class="lg-nav lg-surface">
-		<a class="lg-nav-brand nav-brand" href="/" aria-label="HydroIndex ana sayfa">
+		<a class="lg-nav-brand nav-brand" href="/" aria-label={messages['nav.homeAria']}>
 			<BrandIcon size={17} strokeWidth={1.75} aria-hidden="true" />
 			<span class="brand-word">HydroIndex</span>
 		</a>
-		<nav class="lg-nav-links nav-links" aria-label="Ana gezinme">
+		<nav class="lg-nav-links nav-links" aria-label={messages['nav.primaryAria']}>
 			{#each LINKS as link (link.href)}
 				<a
 					href={link.href}
@@ -68,23 +81,38 @@
 					aria-current={isActive(link.href) ? 'page' : undefined}
 					data-testid="nav-link-{link.href === '/' ? 'kesfet' : link.href.slice(1)}"
 				>
-					<span class="nav-link-label">{link.label}</span>
+					<span class="nav-link-label">{messages[link.key]}</span>
 				</a>
 			{/each}
 		</nav>
 		<div class="lg-nav-tools nav-tools">
 			<WaterBodyPicker />
-			<button
-				type="button"
-				class="lg-icon-pill theme-toggle"
-				data-testid="theme-toggle"
-				aria-label={isDark ? 'Açık temaya geç (Sunlit Aqua)' : 'Koyu temaya geç (Deep Sapphire)'}
-				aria-pressed={isDark}
-				title={isDark ? 'Açık tema' : 'Koyu tema'}
-				onclick={toggleTheme}
-			>
-				<ThemeIcon size={16} strokeWidth={1.75} aria-hidden="true" />
-			</button>
+			<div class="nav-actions">
+				<button
+					type="button"
+					class="locale-toggle"
+					data-testid="locale-toggle"
+					aria-label={$locale === 'tr' ? messages['nav.switchToEnglish'] : messages['nav.switchToTurkish']}
+					aria-pressed={$locale === 'en'}
+					title={$locale === 'tr' ? messages['nav.switchToEnglish'] : messages['nav.switchToTurkish']}
+					onclick={toggleLocale}
+				>
+					<span class="locale-option" class:is-active={$locale === 'tr'} aria-hidden="true">TR</span>
+					<span class="locale-sep" aria-hidden="true">|</span>
+					<span class="locale-option" class:is-active={$locale === 'en'} aria-hidden="true">EN</span>
+				</button>
+				<button
+					type="button"
+					class="lg-icon-pill theme-toggle"
+					data-testid="theme-toggle"
+					aria-label={isDark ? messages['nav.themeToLight'] : messages['nav.themeToDark']}
+					aria-pressed={isDark}
+					title={isDark ? messages['nav.themeLight'] : messages['nav.themeDark']}
+					onclick={toggleTheme}
+				>
+					<ThemeIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+				</button>
+			</div>
 		</div>
 	</div>
 </header>
@@ -107,9 +135,47 @@
 	.nav-links a {
 		text-decoration: none;
 	}
+	.nav-actions {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
 	.theme-toggle {
 		border: 0;
 		cursor: pointer;
+	}
+	.locale-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1px;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0 2px;
+		border: 0;
+		border-radius: var(--lg-radius-pill);
+		background: var(--lg-icon-bg);
+		color: var(--lg-icon-fg);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+		font-family: var(--lg-font-mono);
+		font-size: 10px;
+		font-weight: 700;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.locale-toggle:hover {
+		background: rgba(255, 255, 255, 0.24);
+	}
+	.locale-option {
+		opacity: 0.55;
+	}
+	.locale-option.is-active {
+		opacity: 1;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+	.locale-sep {
+		opacity: 0.4;
 	}
 	@media (max-width: 720px) {
 		.lg-nav {
@@ -130,7 +196,7 @@
 		}
 		.lg-nav {
 			display: grid;
-			grid-template-columns: 44px minmax(0, 1fr) 44px;
+			grid-template-columns: 44px minmax(0, 1fr) auto;
 			grid-template-areas:
 				'brand links tools'
 				'picker picker picker';
@@ -178,9 +244,10 @@
 		.lg-nav-tools :global(.picker) {
 			grid-area: picker;
 		}
-		.theme-toggle {
+		.nav-actions {
 			grid-area: tools;
 			justify-self: end;
+			gap: 2px;
 		}
 	}
 	@media (forced-colors: active) {
