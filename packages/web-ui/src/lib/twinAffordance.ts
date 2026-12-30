@@ -45,9 +45,9 @@ export const TWIN_ZONE_SPEC: Record<TwinZoneId, TwinZoneSpec> = {
 		transition_ms: 180
 	},
 	terrain_contour: {
-		label_tr: 'Arazi / kontur',
+		label_tr: 'Arazi',
 		layer_button_id: 'layer-terrain',
-		tooltip_badge_tr: 'Katman · Arazi ve kontur',
+		tooltip_badge_tr: 'Katman · Arazi',
 		hover_tint_light: '#B8F5FA',
 		hover_tint_dark: '#7CE4F0',
 		emissive_intensity_idle: 0.0,
