@@ -115,7 +115,7 @@
 	);
 	const evidenceCite = $derived(
 		evidenceRow
-			? `DergiPark · Makale ${evidenceRow.paper_id ?? '—'} · s. ${evidenceRow.page_no ?? '—'}`
+			? `DergiPark · kaynak makale · s. ${evidenceRow.page_no ?? '—'}`
 			: 'Kaynak satırı yükleniyor…'
 	);
 	const evidenceSourceCount = $derived(evidenceLake?.maxDepthEvidenceCount ?? 1);
@@ -338,7 +338,7 @@
 					</div>
 				{:else if failed}
 					<p class="state-note error" role="alert" data-testid="home-showcase-error">
-						Temsili su verisi yüklenemedi — veri servisi yanıt vermedi.
+						Temsili su verisi yüklenemedi — veri kaynağına ulaşılamadı.
 						<a class="nv-link" href="/harita">Haritadan devam edebilirsiniz.</a>
 					</p>
 				{:else if bodies.length === 0}
@@ -439,7 +439,7 @@
 				<h2 id="home-map-title" class="lg-display">Haritadan bir su kütlesine gir</h2>
 			</div>
 			<p class="section-note">
-				Tür filtreleri ve ad araması sınırlı API sorgularıyla çalışır; işaretçiye veya
+				Tür filtreleri ve ad araması sınırlı aramayla çalışır; işaretçiye veya
 				listedeki bir satıra tıklamak detaya götürür.
 			</p>
 		</div>

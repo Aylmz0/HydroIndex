@@ -739,7 +739,7 @@
 								</div>
 								{#if provenance?.peers_truncated}
 									<p class="nv-contradiction__more">
-										İlk 20 kaynak satırı gösteriliyor (API sınırı); sayaç listelenen satırları sayar.
+										İlk 20 kaynak satırı gösteriliyor (liste sınırı); sayaç listelenen satırları sayar.
 									</p>
 								{/if}
 							</section>
@@ -791,7 +791,7 @@
 					{#if entityBundle.isEnv}
 						{#if !entityHasMultipleProperties && entityBundle.conflictCount != null && entityBundle.conflictCount > 0}
 							<p class="drawer-warning nv-mono">
-								API bu varlıkta {entityBundle.sourceCount ?? '—'} makale kaynağı ve {entityBundle.conflictCount} farklı değer bildiriyor; değerler ortalanmaz.
+								Kayıtta bu varlık için {entityBundle.sourceCount ?? '—'} makale kaynağı ve {entityBundle.conflictCount} farklı değer bildiriliyor; değerler ortalanmaz.
 							</p>
 						{/if}
 						{#each entityPropertyGroups as group (group.key)}
@@ -884,10 +884,10 @@
 						{#if entityBundle.weakLinks.length > 0}
 							<section
 								class="nv-separated-panel"
-								aria-label="Zayıf same_paper bağlantıları"
+								aria-label="Zayıf aynı-makale bağlantıları"
 								data-testid="weak-links-panel"
 							>
-								<h3 class="nv-caps">Zayıf same_paper bağlantıları</h3>
+								<h3 class="nv-caps">Zayıf aynı-makale bağlantıları</h3>
 								<p class="panel-note">
 									Aynı sayfa bağı kurulu değildir; kanıt değeri zayıftır ve yalnız bu ayrı panelde durur.
 								</p>
@@ -903,7 +903,7 @@
 					{#if entityBundle.truncated}
 						<p class="drawer-note" data-testid="drawer-truncated">
 							İlk satırlar gösteriliyor{#if entityBundle.remainingCount != null};
-								{entityBundle.remainingCount} satır daha var{/if} (API sınırı).
+								{entityBundle.remainingCount} satır daha var{/if} (liste sınırı).
 						</p>
 					{/if}
 					{#if entityBundle.snapshotHash}
@@ -914,7 +914,7 @@
 				{#if request.note}<p class="drawer-note">{request.note}</p>{/if}
 				{#if conflictsTruncated}
 					<p class="drawer-warning nv-mono" data-testid="conflicts-capped-note">
-						Toplam {conflictsTotalGroups} çelişkili gruptan API sınırıyla ilk {conflictsReturnedGroups} grup alındı; bu panelde ilk {conflictGroupsRendered} grup gösteriliyor.
+						Toplam {conflictsTotalGroups} çelişkili gruptan liste sınırıyla ilk {conflictsReturnedGroups} grup alındı; bu panelde ilk {conflictGroupsRendered} grup gösteriliyor.
 					</p>
 				{:else if conflictGroupsRendered < conflictsReturnedGroups}
 					<p class="drawer-note" data-testid="conflicts-render-cap">
@@ -950,7 +950,7 @@
 							<p>Değerler ortalanmaz veya birleştirilmez; her kaynak kendi alıntı, sayfa ve yöntemiyle ayrı satırdır.</p>
 							{#if entry.group.n_rows > groupRows.length}
 								<p class="nv-contradiction__more">
-									API bu grupta {entry.group.n_rows} kaynak satırı bildiriyor; {groupRows.length} satır listelendi.
+									Kayıtta bu grupta {entry.group.n_rows} kaynak satırı bildiriliyor; {groupRows.length} satır listelendi.
 								</p>
 							{/if}
 							<div class="peer-grid">

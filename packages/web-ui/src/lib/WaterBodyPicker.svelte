@@ -163,7 +163,7 @@
 				<p class="picker-status" role="status">Su kütleleri aranıyor…</p>
 			{:else if status === 'error'}
 				<p class="picker-status picker-error" role="alert">
-					Arama servisi yanıt vermedi — tekrar dene.
+					Arama yapılamadı — tekrar dene.
 					<button
 						type="button"
 						class="picker-retry"

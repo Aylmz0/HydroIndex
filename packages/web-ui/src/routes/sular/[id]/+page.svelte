@@ -86,7 +86,6 @@
 		const href = evidenceArticleHref(evRecord) ?? evidencePdfHref(evRecord) ?? null;
 		const label = [
 			evRecord.value_label,
-			evRecord.paper_id != null ? `Makale ${evRecord.paper_id}` : null,
 			evRecord.page_no != null ? `Sayfa ${evRecord.page_no}` : null,
 			evRecord.extraction_method ? extractionMethodLabel(evRecord.extraction_method) : null
 		]
@@ -148,7 +147,7 @@
 			{#if notFound}
 				<p>Bu su kütlesi kayıtta yok (404). <a href="/harita">Haritaya dön</a></p>
 			{:else}
-				<p>Veri servisi yanıt vermedi — tekrar dene.</p>
+				<p>Veri yüklenemedi — tekrar dene.</p>
 				<button type="button" class="retry-btn lg-pill-primary" data-testid="load-retry" onclick={() => void loadAll()}>
 					Tekrar dene
 				</button>
@@ -294,7 +293,7 @@
 					{/if}
 					{#if catalogError}
 						<p class="empty-note" role="status" data-testid="catalog-error">
-							Habitat kataloğu yüklenemedi; aşağıdaki varlık listesi /habitat uç noktasından
+							Habitat kataloğu yüklenemedi; aşağıdaki varlık listesi habitat kataloğundan
 							gelir.
 						</p>
 					{/if}

@@ -58,6 +58,7 @@ import {
 	contradictionRows,
 	contradictionSummary,
 	entityCitationRows,
+	entityGateNote,
 	entityGapRows,
 	geologyObservationRows,
 	maxDepthEvidenceRow,
@@ -66,7 +67,7 @@ import {
 	provenanceBadges,
 	provenanceToEvidenceRow
 } from './twinEvidence.ts';
-import { layerLabel } from './copy.ts';
+import { hasBannedJargon, layerLabel } from './copy.ts';
 import {
 	TWIN_MAX_INSTANCES,
 	decodeTwinGrids,
@@ -440,7 +441,7 @@ test('evidence adapters keep citations, provenance kinds and contradictions sepa
 
 	const demEntry = bundle.provenance.find((entry) => entry.layer === 'terrain')!;
 	const provenanceRow = provenanceToEvidenceRow(demEntry);
-	assert.match(provenanceRow.provenance_note ?? '', /Veri kümesi: .*Copernicus DEM/);
+	assert.match(provenanceRow.provenance_note ?? '', /Veri kümesi: .*Copernicus/);
 	assert.match(provenanceRow.provenance_note ?? '', /Lisans: /);
 	assert.match(provenanceRow.provenance_note ?? '', /Çözünürlük: 30 m/);
 	assert.equal(provenanceRow.paper_id, undefined);
@@ -481,8 +482,23 @@ test('evidence adapters keep citations, provenance kinds and contradictions sepa
 	assert.equal(entityRequest.kind, 'rows');
 	if (entityRequest.kind === 'rows') {
 		assert.ok(entityRequest.rows.some((row) => row.source_label === 'GBIF'));
-		assert.ok(entityRequest.rows.some((row) => (row.provenance_note ?? '').includes('GBIF occurrence')));
+		assert.ok(entityRequest.rows.some((row) => (row.provenance_note ?? '').includes('GBIF tür gözlemi')));
+		assert.ok(entityRequest.rows.every((row) => !hasBannedJargon(`${row.title ?? ''} ${row.value_label ?? ''} ${row.provenance_note ?? ''}`)));
+		assert.ok(entityRequest.rows.some((row) => !/gerolokalize/.test(row.provenance_note ?? '')));
+		assert.ok(!/canonical|fauna_waterfowl_flamingo/.test(entityRequest.rows[0].provenance_note ?? ''));
 		assert.ok(entityRequest.rows.some((row) => row.title?.includes('GBIF gözlem')));
+		const requestText = `${entityRequest.title} ${entityRequest.note ?? ''} ${entityRequest.sprite?.name ?? ''} ${entityRequest.sprite?.badge ?? ''}`;
+		assert.equal(hasBannedJargon(requestText), false, `entity request leaked: ${requestText}`);
+		assert.ok(!entityRequest.title.includes(fauna.canonical_id));
+		const gateNote = entityGateNote(fauna, workshop.entities.find((entry) => entry.id === fauna.canonical_id));
+		assert.match(gateNote, /^Varlık: /);
+		assert.match(gateNote, /Grup: /);
+		assert.match(gateNote, /Kanıt dayanağı: /);
+		assert.match(gateNote, /Kanıt sonucu: /);
+		assert.ok(!gateNote.includes('Lonca:'));
+		assert.ok(!gateNote.includes('Kanıt ilkesi: flora'));
+		assert.ok(!gateNote.includes('Kanıt kimlikleri:'));
+		assert.ok(!gateNote.includes('gerolokalize'));
 	}
 
 	for (const id of [1, 5, 17]) {
@@ -798,4 +814,39 @@ test('issue #135 reviewer fix: viewer catalog cards derive status badge and real
 	assert.equal(catalogObservationCountLabel(noDated as never), 'tarihli ölçüm yok');
 	const statuses = new Set(manifest.lakes.map((lake: Record<string, unknown>) => catalogEvidenceStatus(lake as never)));
 	assert.deepEqual([...statuses].sort(), ['contradiction', 'model', 'observation']);
+});
+
+
+test('entity gate notes and provenance rows are visitor-safe across all 52 bundles', () => {
+	const manifest = JSON.parse(readFileSync(new URL('../../static/twin/manifest.json', import.meta.url), 'utf8')) as {
+		lakes: Array<{ file: string }>;
+	};
+	for (const lake of manifest.lakes) {
+		const bundle = parseTwinBundle(readJson(`twin/${lake.file}`));
+		for (const entry of bundle.provenance) {
+			const row = provenanceToEvidenceRow(entry);
+			const text = `${row.title ?? ''} ${row.value_label ?? ''} ${row.provenance_note ?? ''}`;
+			assert.equal(hasBannedJargon(text), false, `${lake.file} provenance leaked: ${text}`);
+		}
+		for (const item of bundle.entities.items) {
+			const def = workshop.entities.find((entry) => entry.id === item.canonical_id);
+			const note = entityGateNote(item, def);
+			assert.equal(hasBannedJargon(note), false, `${lake.file} ${item.canonical_id} gate note leaked: ${note}`);
+			assert.ok(!note.includes(item.canonical_id), `${lake.file} leaked canonical id`);
+			assert.ok(!note.includes(item.evidence_gate.rule ?? '___'), `${lake.file} leaked raw gate rule`);
+			const request = buildEntityRequest(bundle, item, def);
+			if (request.kind === 'rows') {
+				const requestText = `${request.title} ${request.note ?? ''} ${request.sprite?.name ?? ''} ${request.sprite?.badge ?? ''}`;
+				assert.equal(hasBannedJargon(requestText), false, `${lake.file} entity request leaked: ${requestText}`);
+				assert.ok(!request.title.includes(item.canonical_id), `${lake.file} entity title leaked canonical id`);
+				for (const row of request.rows) {
+					const text = `${row.title ?? ''} ${row.value_label ?? ''} ${row.provenance_note ?? ''}`;
+					assert.equal(hasBannedJargon(text), false, `${lake.file} entity row leaked: ${text}`);
+				}
+			}
+		}
+		for (const gap of entityGapRows(bundle)) {
+			assert.equal(hasBannedJargon(`${gap.reason} ${gap.status} ${gap.rule}`), false, `${lake.file} gap leaked`);
+		}
+	}
 });

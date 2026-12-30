@@ -124,7 +124,7 @@
 			results = data.items ?? [];
 			status = results.length ? `${results.length} sonuç` : 'Sonuç yok';
 		} catch {
-			status = 'Arama servisi yanıt vermedi';
+			status = 'Arama yapılamadı';
 		}
 	}
 
@@ -192,7 +192,7 @@
 					results = list.items ?? [];
 				}
 			} catch {
-				status = 'Veri servisi yanıt vermedi';
+				status = 'Veri yüklenemedi';
 			}
 			if (destroyed || isMapDisposed() || !host || map) return;
 

@@ -117,7 +117,7 @@
 			</p>
 			{#if catalog}
 				<p class="catalog-count nv-mono" data-testid="twin-catalog-count">
-					{catalog.lakes.length} dijital ikiz · çevrimdışı katalog
+					{catalog.lakes.length} dijital ikiz · katalog
 				</p>
 			{/if}
 			<p class="sr-only">Göller, barajlar, sulak alanlar, akarsular ve denizler için gerçek yükseklik, kıyı ve derinlik verilerinden türetilmiş teraslı kesit dioramaları.</p>
@@ -228,8 +228,7 @@
 										<span class="lg-badge lg-badge--sim catalog-badge catalog-badge--archetype" data-testid="twin-catalog-archetype-{lake.water_body_id}"
 											>{TWIN_ARCHETYPE_LABELS_TR[archetype]}</span
 										>
-										<span class="lg-mono catalog-card-id">#{lake.water_body_id}</span>
-										· <span data-testid="twin-catalog-representation-{lake.water_body_id}">{representationLabel}</span>
+										· <span class="lg-mono" data-testid="twin-catalog-representation-{lake.water_body_id}">{representationLabel}</span>
 										· {fmtNumber(lake.entity_count)} varlık işareti
 									</p>
 									<span class="sr-only" data-testid="twin-catalog-entities-{lake.water_body_id}">{fmtNumber(lake.entity_count)} varlık işareti</span>
