@@ -30,10 +30,12 @@
 		TWIN_MIN_PITCH_DEG,
 		TWIN_MIN_YAW_DEG,
 		TWIN_MIN_ZOOM,
+		buildContourBuffersAsync,
 		buildDepthSliceBuffers,
 		buildEntityBuffers,
 		buildFallbackDiagram,
-		buildTwinSceneBuffers,
+		buildTerrainBuffers,
+		buildCutawayBuffers,
 		buildWaterBuffers,
 		clamp,
 		computeTwinLayout,
@@ -43,7 +45,9 @@
 		scenarioSliderBounds,
 		selectWaterOptics,
 		twinFogRange,
-		type TwinLayout
+		yieldToMainThread,
+		type TwinLayout,
+		type TwinSceneBuffers
 	} from '$lib/twinRenderer';
 	import {
 		buildBathymetryRequest,
@@ -68,6 +72,15 @@
 		resolveRenderViewport,
 		type RenderViewport
 	} from '$lib/renderViewport';
+	import {
+		createRenderSchedulerState,
+		needsRender,
+		reduceRenderScheduler,
+		shouldAnimate,
+		shouldRequestFrame,
+		type RenderSchedulerAction,
+		type RenderSchedulerState
+	} from '$lib/webglLifecycle';
 
 	const SEASON_ICONS = {
 		spring: DESIGN_ICONS.seasons.ilkbahar,
@@ -108,7 +121,7 @@
 	let cutawayOn = $state(false);
 	let cutawayDepthM = $state(0);
 	let reducedMotion = $state(false);
-	let motionPaused = $state(false);
+	let motionPaused = $state(true);
 	let interactionHint = $state('');
 	let offscreenPaused = $state(false);
 	let contextLost = $state(false);
@@ -231,7 +244,7 @@
 						: zone === 'geological_cutaway'
 							? 'Tabaka yapısı ve bazalt'
 							: hasBathymetry
-								? `${Math.round(bundle.bathymetry.max_depth_m ?? 0)} m batimetri`
+								? `${Math.round(bundle.bathymetry.max_depth_m ?? 0)} m derinlik`
 								: 'Ölçülmüş derinlik yok',
 			sourceCount: twinZoneSourceCount(bundle, zone)
 		}))
@@ -319,10 +332,23 @@
 	const webglDisposed = (): boolean => destroyed || webglLifecycle === 'disposed';
 	let appliedViewportKey = '';
 	let rafHandle = 0;
-	let loopHandle = 0;
-	let needsRender = true;
+	let renderState: RenderSchedulerState = createRenderSchedulerState({ paused: true });
 	let motionTime = 0;
 	let lastMotionUpdate = 0;
+	let rebuildSeq = 0;
+	let lastBuiltBodyId = 0;
+	let sceneBuiltId = $state(0);
+	let builtScene: {
+		bundle: TwinBundle;
+		grids: DecodedTwinGrids;
+		workshop: TwinWorkshopManifest;
+		palettes: TwinTerrainPalettes;
+		key: string;
+	} | null = null;
+
+	function currentSceneKey(): string {
+		return `${activePresetName}|${assembly?.weather.sky_hex ?? ''}|${assembly?.season ?? ''}|${assembly?.ambient_count ?? ''}`;
+	}
 	const cameraState = {
 		yawDeg: TWIN_CAMERA_YAW_DEG,
 		pitchDeg: TWIN_CAMERA_PITCH_DEG,
@@ -351,21 +377,72 @@
 		return hasBathymetry ? waterDeltaM : 0;
 	}
 
-	function scheduleRender(): void {
-		needsRender = true;
-		if (rafHandle || destroyed || contextLost || renderMode !== 'webgl') return;
-		rafHandle = requestAnimationFrame(() => {
-			rafHandle = 0;
-			if (needsRender && !destroyed && !contextLost) {
-				needsRender = false;
-				renderFrame();
+	function applySchedulerAction(action: RenderSchedulerAction): void {
+		renderState = reduceRenderScheduler(renderState, action);
+	}
+
+	function syncRenderFrame(): void {
+		if (
+			destroyed ||
+			contextLost ||
+			renderMode !== 'webgl' ||
+			webglLifecycle !== 'live' ||
+			!shouldRequestFrame(renderState)
+		) {
+			if (rafHandle) {
+				cancelAnimationFrame(rafHandle);
+				rafHandle = 0;
 			}
-		});
+			return;
+		}
+		if (rafHandle) return;
+		rafHandle = requestAnimationFrame(frameTick);
+		applySchedulerAction({ type: 'schedule' });
+	}
+
+	function scheduleRender(): void {
+		applySchedulerAction({ type: 'request' });
+		syncRenderFrame();
 	}
 
 	function renderFrame(): void {
 		if (!renderer || !scene || !camera || contextLost) return;
 		renderer.render(scene, camera);
+	}
+
+	function updateMotionFrame(time: number): void {
+		motionTime = time;
+		if (waterMesh) {
+			const material = waterMesh.material as ThreeTypes.MeshPhongMaterial;
+			const base = optics.opacity;
+			const hoverDelta = hoveredZone === 'water_surface' ? 0.08 : 0;
+			material.opacity = clamp(base + hoverDelta + Math.sin(time / 1600) * 0.035, 0.25, 0.98);
+		}
+		updateAmbientMotion(time / 1000);
+		updateHaloPulse(time / 1000);
+	}
+
+	function frameTick(time: number): void {
+		rafHandle = 0;
+		if (destroyed || contextLost || renderMode !== 'webgl' || webglLifecycle !== 'live') {
+			return;
+		}
+		const animate = shouldAnimate(renderState);
+		let motionUpdated = false;
+		if (animate && time - lastMotionUpdate >= 33) {
+			lastMotionUpdate = time;
+			motionUpdated = true;
+			updateMotionFrame(time);
+		}
+		const draw = needsRender(renderState) || (animate && motionUpdated);
+		if (draw) {
+			applySchedulerAction({ type: 'frame' });
+			renderFrame();
+		}
+		if (shouldAnimate(renderState)) {
+			rafHandle = requestAnimationFrame(frameTick);
+			applySchedulerAction({ type: 'schedule' });
+		}
 	}
 
 	function applyRendererViewport(viewport: RenderViewport): void {
@@ -952,6 +1029,8 @@
 		}
 		haloSceneCount = 0;
 		haloVisibleState = false;
+		for (const entry of entityMeshes) entry.mesh.dispose();
+		for (const entry of ambientMeshes) entry.mesh.dispose();
 		scene?.traverse((object) => {
 			const mesh = object as ThreeTypes.Mesh;
 			if (mesh.geometry) mesh.geometry.dispose();
@@ -1422,15 +1501,44 @@
 		}
 	}
 
-	function buildStaticScene(): void {
+	async function buildTwinStaticBuffersChunked(): Promise<
+		Pick<TwinSceneBuffers, 'terrain' | 'contours' | 'cutaway'>
+	> {
+		const snapshotBundle = bundle;
+		const snapshotGrids = grids;
+		const snapshotLayout = layout;
+		const snapshotPreset = preset;
+		const snapshotWeather = weatherTint();
+		const terrain = buildTerrainBuffers(
+			snapshotBundle,
+			snapshotGrids,
+			snapshotLayout,
+			snapshotPreset,
+			snapshotWeather
+		);
+		await yieldToMainThread();
+		const contours = await buildContourBuffersAsync(
+			snapshotBundle,
+			snapshotGrids,
+			snapshotLayout,
+			snapshotPreset
+		);
+		await yieldToMainThread();
+		const cutaway = buildCutawayBuffers(
+			snapshotBundle,
+			snapshotGrids,
+			snapshotLayout,
+			snapshotPreset
+		);
+		await yieldToMainThread();
+		return { terrain, contours, cutaway };
+	}
+
+	function applyStaticSceneBuffers(
+		buffers: Pick<TwinSceneBuffers, 'terrain' | 'contours' | 'cutaway'>
+	): void {
 		if (!scene || !THREE.mod) return;
 		const mod = THREE.mod;
-		const buffers = buildTwinSceneBuffers(bundle, grids, layout, preset, {
-			waterDeltaM: effectiveWaterDeltaM(),
-			cutawayOn: false,
-			cutawayDepthM: 0,
-			weather: weatherTint()
-		});
 		const terrainGeometry = buildGeometryFromBuffers(buffers.terrain, true);
 		sceneGeometries.push(terrainGeometry);
 		const terrainMaterial = new mod.MeshLambertMaterial({
@@ -1505,6 +1613,11 @@
 		sliceMesh.renderOrder = 5;
 		scene.add(sliceMesh);
 		pickables.push(sliceMesh);
+	}
+
+	async function buildStaticSceneAsync(): Promise<void> {
+		const buffers = await buildTwinStaticBuffersChunked();
+		applyStaticSceneBuffers(buffers);
 	}
 
 	function updateWaterAndSlice(): void {
@@ -1644,7 +1757,7 @@
 		if (rafHandle) cancelAnimationFrame(rafHandle);
 		rafHandle = 0;
 		contextLost = true;
-		interactionHint = 'WebGL bağlamı kayboldu; sahne duraklatıldı.';
+		interactionHint = '3B sahne duraklatıldı; görünüm yeniden yükleniyor.';
 	}
 
 	function onContextRestored(): void {
@@ -1748,15 +1861,36 @@
 			scene.add(ambientGroup);
 
 			applyAtmosphere();
-			buildStaticScene();
+			await buildStaticSceneAsync();
+			if (webglDisposed()) {
+				disposeWebGL();
+				return;
+			}
 			buildEntities();
 			buildAmbient();
 			updateWaterAndSlice();
 			updateEntityDynamic();
 			updateCameraAspect();
+			builtScene = {
+				bundle,
+				grids,
+				workshop,
+				palettes,
+				key: currentSceneKey()
+			};
+			sceneBuiltId = bundle.water_body_id;
 			renderMode = 'webgl';
 			ready = true;
 			webglLifecycle = 'live';
+			applySchedulerAction({ type: 'paused', value: motionPaused });
+			applySchedulerAction({ type: 'reduced-motion', value: reducedMotion });
+			applySchedulerAction({ type: 'offscreen', value: offscreenPaused });
+			applySchedulerAction({
+				type: 'hidden',
+				value: document.visibilityState !== 'visible'
+			});
+			applySchedulerAction({ type: 'data-view', value: false });
+			applySchedulerAction({ type: 'animating', value: !motionPaused && !reducedMotion });
 			canvas.addEventListener('webglcontextlost', onContextLost, false);
 			canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 			setCanvasCursor('grab');
@@ -1783,8 +1917,21 @@
 		}
 	}
 
-	function rebuildWebGLScene(): void {
+	async function rebuildWebGLScene(): Promise<void> {
 		if (
+			webglLifecycle !== 'live' ||
+			contextLost ||
+			renderMode !== 'webgl' ||
+			!scene ||
+			!THREE.mod
+		) {
+			return;
+		}
+		const seq = ++rebuildSeq;
+		const buffers = await buildTwinStaticBuffersChunked();
+		if (
+			seq !== rebuildSeq ||
+			destroyed ||
 			webglLifecycle !== 'live' ||
 			contextLost ||
 			renderMode !== 'webgl' ||
@@ -1808,7 +1955,7 @@
 		ambientGroup = new mod.Group();
 		scene.add(ambientGroup);
 		applyAtmosphere();
-		buildStaticScene();
+		applyStaticSceneBuffers(buffers);
 		buildEntities();
 		buildAmbient();
 		updateWaterAndSlice();
@@ -1816,11 +1963,20 @@
 		updateAmbientMotion(motionTime / 1000);
 		applyAffordanceHighlight();
 		updateHotspotPins();
+		builtScene = {
+			bundle,
+			grids,
+			workshop,
+			palettes,
+			key: currentSceneKey()
+		};
+		sceneBuiltId = bundle.water_body_id;
 		scheduleRender();
+		if (!reducedMotion && !motionPaused && !offscreenPaused) startMotionLoop();
 	}
 
 	function startMotionLoop(): void {
-		stopMotionLoop();
+		applySchedulerAction({ type: 'animating', value: true });
 		if (
 			reducedMotion ||
 			motionPaused ||
@@ -1830,43 +1986,15 @@
 		) {
 			return;
 		}
-		const tick = (time: number): void => {
-			if (
-				destroyed ||
-				reducedMotion ||
-				motionPaused ||
-				offscreenPaused ||
-				renderMode !== 'webgl' ||
-				webglLifecycle !== 'live'
-			) {
-				loopHandle = 0;
-				return;
-			}
-			if (document.visibilityState !== 'visible') {
-				loopHandle = 0;
-				return;
-			}
-			if (time - lastMotionUpdate >= 90) {
-				lastMotionUpdate = time;
-				motionTime = time;
-				if (waterMesh) {
-					const material = waterMesh.material as ThreeTypes.MeshPhongMaterial;
-					const base = optics.opacity;
-					const hoverDelta = hoveredZone === 'water_surface' ? 0.08 : 0;
-					material.opacity = clamp(base + hoverDelta + Math.sin(time / 1600) * 0.035, 0.25, 0.98);
-				}
-				updateAmbientMotion(time / 1000);
-				updateHaloPulse(time / 1000);
-				scheduleRender();
-			}
-			loopHandle = requestAnimationFrame(tick);
-		};
-		loopHandle = requestAnimationFrame(tick);
+		scheduleRender();
 	}
 
 	function stopMotionLoop(): void {
-		if (loopHandle) cancelAnimationFrame(loopHandle);
-		loopHandle = 0;
+		applySchedulerAction({ type: 'animating', value: false });
+		if (rafHandle) {
+			cancelAnimationFrame(rafHandle);
+			rafHandle = 0;
+		}
 		if (waterMesh) {
 			const material = waterMesh.material as ThreeTypes.MeshPhongMaterial;
 			material.opacity = optics.opacity;
@@ -1874,8 +2002,16 @@
 	}
 
 	function onVisibilityChange(): void {
-		if (document.visibilityState === 'visible' && !offscreenPaused) startMotionLoop();
-		else stopMotionLoop();
+		const hidden = document.visibilityState !== 'visible';
+		applySchedulerAction({ type: 'hidden', value: hidden });
+		if (hidden) {
+			if (rafHandle) {
+				cancelAnimationFrame(rafHandle);
+				rafHandle = 0;
+			}
+		} else {
+			syncRenderFrame();
+		}
 	}
 
 	function setupOffscreenObserver(): void {
@@ -1885,9 +2021,14 @@
 			(entries) => {
 				const entry = entries[0];
 				offscreenPaused = !entry?.isIntersecting;
-				if (offscreenPaused) stopMotionLoop();
-				else if (!reducedMotion && !motionPaused && document.visibilityState === 'visible') {
-					startMotionLoop();
+				applySchedulerAction({ type: 'offscreen', value: offscreenPaused });
+				if (offscreenPaused) {
+					if (rafHandle) {
+						cancelAnimationFrame(rafHandle);
+						rafHandle = 0;
+					}
+				} else {
+					syncRenderFrame();
 				}
 			},
 			{ threshold: 0.04 }
@@ -1898,6 +2039,8 @@
 	function setupFallback(): void {
 		renderMode = 'fallback';
 		ready = true;
+		applySchedulerAction({ type: 'data-view', value: true });
+		applySchedulerAction({ type: 'animating', value: false });
 		stopMotionLoop();
 		if (rafHandle) cancelAnimationFrame(rafHandle);
 		rafHandle = 0;
@@ -2129,8 +2272,13 @@
 
 	function toggleMotion(): void {
 		motionPaused = !motionPaused;
-		if (motionPaused) stopMotionLoop();
-		else startMotionLoop();
+		applySchedulerAction({ type: 'paused', value: motionPaused });
+		if (motionPaused) {
+			stopMotionLoop();
+			scheduleRender();
+		} else {
+			startMotionLoop();
+		}
 		interactionHint = motionPaused ? 'Hareket duraklatıldı' : 'Hareket açık';
 	}
 
@@ -2150,17 +2298,51 @@
 	}
 
 	$effect(() => {
+		const currentBundle = bundle;
+		const currentGrids = grids;
+		const currentWorkshop = workshop;
+		const currentPalettes = palettes;
 		const name = activePresetName;
 		const weatherKey = assembly?.weather.sky_hex;
 		const seasonKey = assembly?.season;
 		const ambientKey = assembly?.ambient_count;
+		void currentGrids;
+		void currentWorkshop;
+		void currentPalettes;
 		void name;
 		void weatherKey;
 		void seasonKey;
 		void ambientKey;
 		if (!ready || renderMode !== 'webgl') return;
-		rebuildWebGLScene();
-		if (!reducedMotion && !motionPaused && !offscreenPaused) startMotionLoop();
+		const key = currentSceneKey();
+		if (
+			builtScene &&
+			builtScene.bundle === currentBundle &&
+			builtScene.grids === currentGrids &&
+			builtScene.workshop === currentWorkshop &&
+			builtScene.palettes === currentPalettes &&
+			builtScene.key === key
+		) {
+			return;
+		}
+		if (lastBuiltBodyId !== currentBundle.water_body_id) {
+			lastBuiltBodyId = currentBundle.water_body_id;
+			selectedId = null;
+			hoveredId = null;
+			tooltipTarget = null;
+			hoveredZone = null;
+			activeZoneState = null;
+			waterDeltaM = 0;
+			cutawayOn = false;
+			cutawayDepthM = 0;
+			cameraState.yawDeg = TWIN_CAMERA_YAW_DEG;
+			cameraState.pitchDeg = TWIN_CAMERA_PITCH_DEG;
+			cameraState.zoom = 1;
+			cameraState.targetX = 0;
+			cameraState.targetZ = 0;
+			updateCameraAspect();
+		}
+		void rebuildWebGLScene();
 	});
 
 	$effect(() => {
@@ -2176,7 +2358,7 @@
 			updateWaterAndSlice();
 			updateEntityDynamic();
 			applyAffordanceHighlight();
-			if (!motionPaused && !reducedMotion) startMotionLoop();
+			if (!motionPaused && !reducedMotion && !offscreenPaused) startMotionLoop();
 		} else if (renderMode === 'fallback') {
 			drawFallback();
 		}
@@ -2186,15 +2368,20 @@
 		isMobileViewport = window.innerWidth <= 768;
 		mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 		reducedMotion = mediaQuery.matches;
-		motionPaused = reducedMotion;
+		// Motion is opt-in: default paused so a stationary stage costs 0 rAF.
+		motionPaused = true;
+		applySchedulerAction({ type: 'reduced-motion', value: reducedMotion });
+		applySchedulerAction({ type: 'paused', value: motionPaused });
 		const onMediaChange = (event: MediaQueryListEvent): void => {
 			reducedMotion = event.matches;
+			applySchedulerAction({ type: 'reduced-motion', value: reducedMotion });
 			if (reducedMotion) {
 				motionPaused = true;
+				applySchedulerAction({ type: 'paused', value: motionPaused });
 				stopMotionLoop();
+				scheduleRender();
 			} else {
-				motionPaused = false;
-				startMotionLoop();
+				scheduleRender();
 			}
 			applyAffordanceHighlight();
 		};
@@ -2227,6 +2414,7 @@
 
 	onDestroy(() => {
 		destroyed = true;
+		applySchedulerAction({ type: 'dispose' });
 		webglLifecycle = 'disposed';
 		if (hoverRaf) cancelAnimationFrame(hoverRaf);
 		hoverRaf = 0;
@@ -2260,6 +2448,8 @@
 	class="twin-root nv-root twin-stage"
 	class:inspector-collapsed={!inspectorOpen}
 	data-testid="twin-diorama"
+	data-water-body-id={bundle.water_body_id}
+	data-scene-body-id={sceneBuiltId}
 	data-render-mode={renderMode}
 	data-hotspots={hotspotsVisible ? 'on' : 'off'}
 	data-hovered-id={hoveredId ?? ''}
@@ -2436,21 +2626,17 @@
 						<b>Mevsim</b> <SeasonIcon size={12} strokeWidth={1.75} aria-hidden="true" />
 						{assembly.weather.season_label_tr}
 					</span>
-					<span class="twin-chip" data-testid="twin-stage-ambient">
-						<b>Ortam</b> {assembly.ambient_count} kanıtsız + {assembly.evidenced_count} kanıtlı
-					</span>
 				{/if}
-				<span class="twin-chip"><b>Kontur</b> {bundle.contour_interval_m} m</span>
-				<span class="twin-chip"><b>Düşey abartı</b> ×{layout.verticalExaggeration.toFixed(1)}</span>
+				<span class="twin-chip"><b>Yükselti aralığı</b> {bundle.contour_interval_m} m</span>
+				<span class="twin-chip"><b>Yükseklik ölçeği</b> ×{layout.verticalExaggeration.toFixed(1)}</span>
 				<span class="twin-chip"><b>Su yüzeyi</b> {Math.round(grids.waterElevationM)} m</span>
-				<span class="twin-chip"><b>Rejim</b> {renderMode === 'fallback' ? '2B yedek' : renderMode === 'webgl' ? 'WebGL ortografik' : 'yükleniyor'}</span>
 				{#if !hasBathymetry}
 					<span class="twin-chip" data-testid="twin-no-bathymetry-chip"><b>Derinlik</b>: ölçülmüş veri yok</span>
 				{/if}
 			</div>
 			{#if renderMode === 'fallback'}
 				<p class="twin-fallback-note" role="status" data-testid="twin-fallback-note">
-					WebGL kullanılamıyor — gerçek yükseklik ve derinlik ızgarasından 2B teraslı kontur yedeği gösteriliyor.
+					3B sahne kullanılamıyor — gerçek yükseklik ve derinlik verisinden 2B yedek görünüm gösteriliyor.
 				</p>
 			{/if}
 			{#if renderMode === 'error'}
@@ -2605,7 +2791,7 @@
 					Varlık işaretçileri · {bundle.entities.items.length}
 				</h3>
 				<p class="twin-note">
-					Yalnız paketteki gerçek uygunluk/oluşum kayıtları çizilir; kanıt kapısı olmadan görünmez.
+					Yalnız paketteki gerçek kayıtlar çizilir; kanıtı olmayan varlıklar gösterilmez.
 				</p>
 				<div class="entity-buttons wp-desktop-only" role="group" aria-label="Varlık varlıkları ve kanıt kapıları">
 					{#each entityGroupsDetailed as group (group.canonicalId)}
@@ -2705,11 +2891,11 @@
 				<div class="scale-bars" data-testid="twin-metric-scales">
 					<p class="scale-line nv-mono">
 						<b>Yatay ölçek:</b> {(layout.widthM / 1000).toFixed(1)} × {(layout.heightM / 1000).toFixed(1)} km ·
-						düşey abartı ×{layout.verticalExaggeration.toFixed(1)}
+						yükseklik ölçeği ×{layout.verticalExaggeration.toFixed(1)}
 					</p>
 					<p class="scale-line nv-mono">
 						<b>Yükseklik:</b> {Math.round(bundle.terrain.elevation_min_m)}–{Math.round(bundle.terrain.elevation_max_m)} m
-						(su üstü +{Math.round(grids.reliefAboveWaterM)} m; kontur {bundle.contour_interval_m} m)
+						(su üstü +{Math.round(grids.reliefAboveWaterM)} m; aralık {bundle.contour_interval_m} m)
 					</p>
 					<div class="scale-bar" style:background={elevationScaleGradient} aria-hidden="true"></div>
 					{#if hasBathymetry}

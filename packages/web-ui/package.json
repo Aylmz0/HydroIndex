@@ -21,8 +21,10 @@
 		"license-audit": "node scripts/license-audit.mjs",
 		"asset-budget": "node scripts/asset-budget.mjs",
 		"verify:prod": "node scripts/verify-prod.mjs",
+		"verify:perf": "node scripts/verify-perf.mjs",
 		"test:design": "node --test src/lib/designSystem.test.ts",
-		"test:data": "node --test src/lib/dataCache.test.ts"
+		"test:data": "node --test src/lib/dataCache.test.ts",
+		"test:cache": "node --test src/lib/twinCache.test.ts"
 	},
 	"dependencies": {
 		"@lucide/svelte": "1.96.0",

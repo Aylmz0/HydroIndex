@@ -67,9 +67,9 @@ export function entityRequiresEvidence(workshopEntity: TwinWorkshopEntity): bool
 export const TWIN_CONTOUR_LAND_ALPHA = 0.78;
 export const TWIN_CONTOUR_WATER_ALPHA = 0.88;
 export const TWIN_MAX_CONTOUR_LEVELS = 64;
-export const TWIN_MAX_CONTOUR_SEGMENTS = 250000;
+export const TWIN_MAX_CONTOUR_SEGMENTS = 60000;
 export const TWIN_HONESTY_NOTE =
-	'Şematik kesit — düşey abartı ve kontur gösterim içindir; ölçüm noktası değildir. Varlık ikonları sembolik ölçektedir.';
+	'Şematik kesit — yükseklik ölçeği görsel anlatım içindir; ölçüm noktası değildir. Varlık ikonları sembolik ölçektedir.';
 
 export type Rgb = [number, number, number];
 
@@ -721,17 +721,26 @@ export function buildTerrainBuffers(
 	return { positions, colors, indices };
 }
 
-/**
- * Smooth metric contours (Marching Squares) on the terraced land surface and
- * the bathymetric basin. Vertex alpha keeps land (~0.78) and izobat (~0.88)
- * lines crisp without the old 1 m Manhattan staircase grid.
- */
-export function buildContourBuffers(
+/** Yield one macrotask so heavy pure-math chunks never starve input/paint. */
+export function yieldToMainThread(): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+interface ContourBuildContext {
+	landLevels: number;
+	waterLevels: number;
+	bathyInterval: number;
+	appendLandLevel(levelIndex: number): void;
+	appendWaterLevel(levelIndex: number): void;
+	finalize(): { positions: Float32Array; colors: Float32Array };
+}
+
+function createContourBuildContext(
 	bundle: TwinBundle,
 	grids: DecodedTwinGrids,
 	layout: TwinLayout,
 	preset: TwinPalettePreset
-): { positions: Float32Array; colors: Float32Array } {
+): ContourBuildContext {
 	const { width, height } = grids;
 	const count = width * height;
 	const interval = bundle.contour_interval_m;
@@ -794,24 +803,31 @@ export function buildContourBuffers(
 			grids.shoreMask[i + width + 1] === 0
 		);
 	};
-	for (let levelIndex = 1; levelIndex <= landLevels; levelIndex += 1) {
-		const level = levelIndex * interval;
-		const landInk = levelIndex % 2 === 0 ? landRgb : mixRgb(landRgb, lipRgb, 0.32);
-		const coords = marchingSquaresSegments(landField, width, height, level, {
-			x: (col) => worldX(layout, col),
-			z: (row) => worldZ(layout, row),
-			y: (col, row) => landY[row * width + col],
-			skipCell: isMixedCell
-		});
-		appendSegments(coords, landInk, TWIN_CONTOUR_LAND_ALPHA, 0.02);
-	}
+	let bathyInterval = 0;
+	let waterLevels = 0;
 	if (hasBathy && maxDepth > 0 && layout.maxDepthM > 0) {
-		const bathyInterval = bathymetryIntervalM(layout.maxDepthM);
-		const waterLevels = Math.floor((maxDepth + 1e-9) / bathyInterval);
+		bathyInterval = bathymetryIntervalM(layout.maxDepthM);
+		waterLevels = Math.floor((maxDepth + 1e-9) / bathyInterval);
 		if (waterLevels > TWIN_MAX_CONTOUR_LEVELS) {
 			throw new Error(`contour buffers: ${waterLevels} water levels exceed cap ${TWIN_MAX_CONTOUR_LEVELS}`);
 		}
-		for (let levelIndex = 1; levelIndex <= waterLevels; levelIndex += 1) {
+	}
+	return {
+		landLevels,
+		waterLevels,
+		bathyInterval,
+		appendLandLevel(levelIndex: number): void {
+			const level = levelIndex * interval;
+			const landInk = levelIndex % 2 === 0 ? landRgb : mixRgb(landRgb, lipRgb, 0.32);
+			const coords = marchingSquaresSegments(landField, width, height, level, {
+				x: (col) => worldX(layout, col),
+				z: (row) => worldZ(layout, row),
+				y: (col, row) => landY[row * width + col],
+				skipCell: isMixedCell
+			});
+			appendSegments(coords, landInk, TWIN_CONTOUR_LAND_ALPHA, 0.02);
+		},
+		appendWaterLevel(levelIndex: number): void {
 			const level = levelIndex * bathyInterval;
 			const coords = marchingSquaresSegments(grids.depthsM, width, height, level, {
 				x: (col) => worldX(layout, col),
@@ -820,12 +836,62 @@ export function buildContourBuffers(
 				skipCell: isWaterCell
 			});
 			appendSegments(coords, waterRgb, TWIN_CONTOUR_WATER_ALPHA, 0.015);
+		},
+		finalize(): { positions: Float32Array; colors: Float32Array } {
+			return {
+				positions: new Float32Array(segments),
+				colors: new Float32Array(colors)
+			};
 		}
-	}
-	return {
-		positions: new Float32Array(segments),
-		colors: new Float32Array(colors)
 	};
+}
+
+/**
+ * Smooth metric contours (Marching Squares) on the terraced land surface and
+ * the bathymetric basin. Vertex alpha keeps land (~0.78) and izobat (~0.88)
+ * lines crisp without the old 1 m Manhattan staircase grid.
+ */
+export function buildContourBuffers(
+	bundle: TwinBundle,
+	grids: DecodedTwinGrids,
+	layout: TwinLayout,
+	preset: TwinPalettePreset
+): { positions: Float32Array; colors: Float32Array } {
+	const ctx = createContourBuildContext(bundle, grids, layout, preset);
+	for (let levelIndex = 1; levelIndex <= ctx.landLevels; levelIndex += 1) {
+		ctx.appendLandLevel(levelIndex);
+	}
+	for (let levelIndex = 1; levelIndex <= ctx.waterLevels; levelIndex += 1) {
+		ctx.appendWaterLevel(levelIndex);
+	}
+	return ctx.finalize();
+}
+
+/**
+ * Chunked contour builder for the browser shell: identical pure math to
+ * `buildContourBuffers`, yielding between contour levels so a lake switch
+ * never blocks input/paint for the whole mesh build.
+ */
+export async function buildContourBuffersAsync(
+	bundle: TwinBundle,
+	grids: DecodedTwinGrids,
+	layout: TwinLayout,
+	preset: TwinPalettePreset,
+	yieldEveryLevels = 4
+): Promise<{ positions: Float32Array; colors: Float32Array }> {
+	if (!Number.isInteger(yieldEveryLevels) || yieldEveryLevels < 1) {
+		throw new RangeError('contour buffers: yieldEveryLevels must be a positive integer');
+	}
+	const ctx = createContourBuildContext(bundle, grids, layout, preset);
+	for (let levelIndex = 1; levelIndex <= ctx.landLevels; levelIndex += 1) {
+		ctx.appendLandLevel(levelIndex);
+		if (levelIndex % yieldEveryLevels === 0) await yieldToMainThread();
+	}
+	for (let levelIndex = 1; levelIndex <= ctx.waterLevels; levelIndex += 1) {
+		ctx.appendWaterLevel(levelIndex);
+		if (levelIndex % yieldEveryLevels === 0) await yieldToMainThread();
+	}
+	return ctx.finalize();
 }
 
 /** Dark architectural geological cutaway walls on all four block faces. */

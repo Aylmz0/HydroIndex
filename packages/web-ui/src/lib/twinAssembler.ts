@@ -46,7 +46,7 @@ export const TWIN_SEASON_QUERY_VALUES: Record<TwinSeason, string> = {
 export const TWIN_SEASON_HONESTY_NOTE =
 	'Mevsim ve iklim görünümü görsel durumdur; gözlem, ölçüm veya model çıktısı değildir.';
 export const TWIN_AMBIENT_HONESTY_NOTE =
-	'Ortam dokusu (kuşlar, su altı hareketi, kıyı bitki örtüsü) kanıtsız görsel bağlamdır; yalnız kanıt kapılı varlıklar gözlem/tür kaydı taşır.';
+	'Ortam dokusu (kuşlar, su altı hareketi, kıyı bitki örtüsü) kanıtsız görsel bağlamdır; yalnız kanıtlı varlıklar gözlem veya tür kaydı taşır.';
 export const TWIN_MAX_AMBIENT_TOTAL = 84;
 export const TWIN_MAX_BIRDS = 12;
 export const TWIN_MAX_EVIDENCED_IDS = 56;
