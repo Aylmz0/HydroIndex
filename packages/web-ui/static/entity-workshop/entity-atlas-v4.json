@@ -1,0 +1,4006 @@
+{
+  "schema": 1,
+  "version": "4.0",
+  "supersedes": "2026-12-28-lego-workshop-v3/entity-atlas-v3.json",
+  "approved_concept": "concept-1-nocturne-vitrine-atelier",
+  "archetypes": [
+    "lake",
+    "reservoir",
+    "wetland",
+    "river",
+    "sea"
+  ],
+  "seasons": [
+    "ilkbahar",
+    "yaz",
+    "sonbahar",
+    "kis"
+  ],
+  "climate_zones": [
+    "karasal",
+    "akdeniz",
+    "karadeniz",
+    "marmara",
+    "yuksek_dag",
+    "kurak_step"
+  ],
+  "atlas": {
+    "file": "entity-atlas-v4.webp",
+    "width": 2048,
+    "height": 2048,
+    "cell_size": 256,
+    "columns": 8,
+    "rows": 8,
+    "slots_total": 64,
+    "slots_populated": 64,
+    "slots_spare": 0,
+    "spare_slots": [],
+    "power_of_two": true,
+    "format": "image/webp",
+    "webp_quality": 92,
+    "alpha_mode": "alphaTest_0.45_with_alpha_blend_subset",
+    "bytes": 628598,
+    "budget_bytes": 700000,
+    "sha256": "964f7ede9fef08734249d1fd9407c23039474e02c8bc55e727275d492b5a0828",
+    "css_sprite_helper": {
+      "background_size": "800% 800%",
+      "formula_x_pct": "col / (columns - 1) * 100%",
+      "formula_y_pct": "row / (rows - 1) * 100%",
+      "example_css": "background-image: url('/entity-workshop/entity-atlas-v4.webp'); background-size: 800% 800%; background-position: var(--pos);"
+    }
+  },
+  "guild_counts": {
+    "flora_shore": 12,
+    "geology_landform": 16,
+    "aquatic_benthic": 8,
+    "fauna_underwater": 8,
+    "fauna_birds_riparian": 12,
+    "climate_atmosphere": 8,
+    "total": 64
+  },
+  "evidence_summary": {
+    "evidence_gated": 21,
+    "ambient_biome": 43
+  },
+  "entities": [
+    {
+      "id": "flora_pinus_nigra",
+      "origin_version": "v1",
+      "guild": "flora_shore",
+      "name_tr": "Anadolu Karaçamı",
+      "short_desc_tr": "Yüksek göl ve baraj yamaçlarına serin gölge veren dayanıklı Anadolu karaçamı.",
+      "archetypes": [
+        "lake",
+        "reservoir"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "upland",
+      "evidence_policy": "ambient_biome",
+      "col": 0,
+      "row": 0,
+      "sprite_rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.0,
+        "u1": 0.125,
+        "v1": 0.125
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        9.0,
+        20.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_pinus_nigra.svg",
+      "source_png": "source/png/flora_pinus_nigra.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2241,
+        "rgb_std": 41.32
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 0.0,
+        "y": 0.0,
+        "value": "0.0% 0.0%"
+      }
+    },
+    {
+      "id": "flora_cedrus_libani",
+      "origin_version": "v1",
+      "guild": "flora_shore",
+      "name_tr": "Toros Sediri",
+      "short_desc_tr": "Geniş katmanlı dallarıyla Toros ve dağ havzalarını çerçeveleyen görkemli sedir ağacı.",
+      "archetypes": [
+        "lake",
+        "reservoir"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "upland",
+      "evidence_policy": "ambient_biome",
+      "col": 1,
+      "row": 0,
+      "sprite_rect": {
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.125,
+        "v0": 0.0,
+        "u1": 0.25,
+        "v1": 0.125
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        12.0,
+        26.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_cedrus_libani.svg",
+      "source_png": "source/png/flora_cedrus_libani.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.3107,
+        "rgb_std": 42.19
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 14.2857,
+        "y": 0.0,
+        "value": "14.2857% 0.0%"
+      }
+    },
+    {
+      "id": "flora_steppe_shrub",
+      "origin_version": "v1",
+      "guild": "flora_shore",
+      "name_tr": "Anadolu Bozkır Geveni",
+      "short_desc_tr": "Rüzgarlı ve kurak iç havza kıyılarını örten alçak bozkır çalısı.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "kurak_step"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "upland",
+      "evidence_policy": "ambient_biome",
+      "col": 2,
+      "row": 0,
+      "sprite_rect": {
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.0,
+        "u1": 0.375,
+        "v1": 0.125
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.92
+      },
+      "scale_range": [
+        0.8,
+        2.2
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_steppe_shrub.svg",
+      "source_png": "source/png/flora_steppe_shrub.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1639,
+        "rgb_std": 41.05
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 28.5714,
+        "y": 0.0,
+        "value": "28.5714% 0.0%"
+      }
+    },
+    {
+      "id": "flora_riparian_willow",
+      "origin_version": "v1",
+      "guild": "flora_shore",
+      "name_tr": "Kıyı Söğüdü / Kavak",
+      "short_desc_tr": "Tatlı su kıyılarına sarkarak gölge ve kuşlara barınak sağlayan kıyı söğüdü.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "karadeniz",
+        "marmara",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 3,
+      "row": 0,
+      "sprite_rect": {
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.375,
+        "v0": 0.0,
+        "u1": 0.5,
+        "v1": 0.125
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        6.0,
+        14.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_riparian_willow.svg",
+      "source_png": "source/png/flora_riparian_willow.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2263,
+        "rgb_std": 49.68
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 42.8571,
+        "y": 0.0,
+        "value": "42.8571% 0.0%"
+      }
+    },
+    {
+      "id": "flora_reedbed",
+      "origin_version": "v1",
+      "guild": "flora_shore",
+      "name_tr": "Kıyı Sazlığı ve Kamışlık",
+      "short_desc_tr": "Sığ sularda suyu süzen ve su kuşlarına yuva olan sık kamışlık şeridi.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 4,
+      "row": 0,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.0,
+        "u1": 0.625,
+        "v1": 0.125
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "scale_range": [
+        1.8,
+        4.5
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_reedbed.svg",
+      "source_png": "source/png/flora_reedbed.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1777,
+        "rgb_std": 40.24
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 57.1429,
+        "y": 0.0,
+        "value": "57.1429% 0.0%"
+      }
+    },
+    {
+      "id": "flora_halophyte",
+      "origin_version": "v1",
+      "guild": "flora_shore",
+      "name_tr": "Tuzcul Deniz Börülcesi",
+      "short_desc_tr": "Tuzlu ve sodalı kıyılarda yaşayabilen, kızılımsı dokulu dayanıklı kıyı bitkisi.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "sea"
+      ],
+      "climate_zones": [
+        "kurak_step",
+        "karasal",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 5,
+      "row": 0,
+      "sprite_rect": {
+        "x": 1280,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.625,
+        "v0": 0.0,
+        "u1": 0.75,
+        "v1": 0.125
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.92
+      },
+      "scale_range": [
+        0.4,
+        1.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_halophyte.svg",
+      "source_png": "source/png/flora_halophyte.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1595,
+        "rgb_std": 51.4
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 71.4286,
+        "y": 0.0,
+        "value": "71.4286% 0.0%"
+      }
+    },
+    {
+      "id": "flora_riparian_gallery",
+      "origin_version": "v2",
+      "guild": "flora_shore",
+      "name_tr": "Akarsu Galeri Ormanı",
+      "short_desc_tr": "Akarsu vadileri boyunca yeşil koridor oluşturan kavak ve çınar birlikteliği.",
+      "archetypes": [
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 6,
+      "row": 0,
+      "sprite_rect": {
+        "x": 1536,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.0,
+        "u1": 0.875,
+        "v1": 0.125
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        11.0,
+        22.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_riparian_gallery.svg",
+      "source_png": "source/png/flora_riparian_gallery.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.3477,
+        "rgb_std": 44.13
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 85.7143,
+        "y": 0.0,
+        "value": "85.7143% 0.0%"
+      }
+    },
+    {
+      "id": "flora_water_lily",
+      "origin_version": "v2",
+      "guild": "flora_shore",
+      "name_tr": "Nilüfer / Su Üstü Makrofiti",
+      "short_desc_tr": "Sakin sulak alan yüzeyinde geniş yapraklarıyla çiçek açan beyaz nilüfer kümesi.",
+      "archetypes": [
+        "wetland"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "marmara",
+        "karadeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz"
+      ],
+      "depth_band": "surface",
+      "evidence_policy": "ambient_biome",
+      "col": 7,
+      "row": 0,
+      "sprite_rect": {
+        "x": 1792,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.875,
+        "v0": 0.0,
+        "u1": 1.0,
+        "v1": 0.125
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "scale_range": [
+        1.0,
+        2.8
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_water_lily.svg",
+      "source_png": "source/png/flora_water_lily.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2232,
+        "rgb_std": 59.73
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 100.0,
+        "y": 0.0,
+        "value": "100.0% 0.0%"
+      }
+    },
+    {
+      "id": "flora_alpine_meadow",
+      "origin_version": "v3",
+      "guild": "flora_shore",
+      "name_tr": "Yüksek Yayla Çayırı",
+      "short_desc_tr": "Dağ göllerinin çevresini saran, mavi ve sarı kır çiçekleriyle benekli serin yayla örtüsü.",
+      "archetypes": [
+        "lake",
+        "river"
+      ],
+      "climate_zones": [
+        "yuksek_dag",
+        "karadeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz"
+      ],
+      "depth_band": "upland",
+      "evidence_policy": "ambient_biome",
+      "col": 0,
+      "row": 1,
+      "sprite_rect": {
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.125,
+        "u1": 0.125,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "scale_range": [
+        2.0,
+        6.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_alpine_meadow.svg",
+      "source_png": "source/png/flora_alpine_meadow.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1475,
+        "rgb_std": 54.32
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 0.0,
+        "y": 14.2857,
+        "value": "0.0% 14.2857%"
+      }
+    },
+    {
+      "id": "flora_mediterranean_maquis",
+      "origin_version": "v3",
+      "guild": "flora_shore",
+      "name_tr": "Akdeniz Makisi",
+      "short_desc_tr": "Güneşli kıyı yamaçlarına yayılan yabani zeytin ve kekik kokulu sık çalı öbeği.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "upland",
+      "evidence_policy": "ambient_biome",
+      "col": 1,
+      "row": 1,
+      "sprite_rect": {
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.125,
+        "v0": 0.125,
+        "u1": 0.25,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.91
+      },
+      "scale_range": [
+        1.8,
+        4.8
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_mediterranean_maquis.svg",
+      "source_png": "source/png/flora_mediterranean_maquis.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1726,
+        "rgb_std": 40.16
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 14.2857,
+        "y": 14.2857,
+        "value": "14.2857% 14.2857%"
+      }
+    },
+    {
+      "id": "flora_sedge_tussock",
+      "origin_version": "v3",
+      "guild": "flora_shore",
+      "name_tr": "Kıyı Kındıra Kümesi",
+      "short_desc_tr": "Islak kıyı kenarında fıskiye gibi açılan ince ve dayanıklı saz öbeği.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "karadeniz",
+        "marmara",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 2,
+      "row": 1,
+      "sprite_rect": {
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.125,
+        "u1": 0.375,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.93
+      },
+      "scale_range": [
+        0.9,
+        2.2
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_sedge_tussock.svg",
+      "source_png": "source/png/flora_sedge_tussock.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1426,
+        "rgb_std": 54.21
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 28.5714,
+        "y": 14.2857,
+        "value": "28.5714% 14.2857%"
+      }
+    },
+    {
+      "id": "flora_autumn_poplar",
+      "origin_version": "v3",
+      "guild": "flora_shore",
+      "name_tr": "Sonbahar Kavağı",
+      "short_desc_tr": "Serinleyen sonbahar havasında altın sarısı ve bakır tonlarına bürünen kıyı kavakları.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "yuksek_dag",
+        "marmara"
+      ],
+      "seasons": [
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 3,
+      "row": 1,
+      "sprite_rect": {
+        "x": 768,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.375,
+        "v0": 0.125,
+        "u1": 0.5,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        9.0,
+        18.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_autumn_poplar.svg",
+      "source_png": "source/png/flora_autumn_poplar.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1933,
+        "rgb_std": 71.15
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 42.8571,
+        "y": 14.2857,
+        "value": "42.8571% 14.2857%"
+      }
+    },
+    {
+      "id": "geo_volcanic_basalt",
+      "origin_version": "v1",
+      "guild": "geology_landform",
+      "name_tr": "Volkanik Bazalt Kayalığı",
+      "short_desc_tr": "Volkanik dağ havzalarının koyu ve köşeli sütunsu bazalt kayalığı.",
+      "archetypes": [
+        "lake",
+        "reservoir"
+      ],
+      "climate_zones": [
+        "yuksek_dag",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "upland",
+      "evidence_policy": "ambient_biome",
+      "col": 4,
+      "row": 1,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.125,
+        "u1": 0.625,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.93
+      },
+      "scale_range": [
+        4.0,
+        12.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_volcanic_basalt.svg",
+      "source_png": "source/png/geo_volcanic_basalt.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2766,
+        "rgb_std": 38.44
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 57.1429,
+        "y": 14.2857,
+        "value": "57.1429% 14.2857%"
+      }
+    },
+    {
+      "id": "geo_karst_limestone",
+      "origin_version": "v1",
+      "guild": "geology_landform",
+      "name_tr": "Karstik Kireçtaşı Çıkıntısı",
+      "short_desc_tr": "Yağmur ve dalga izleriyle katmanlanmış açık gri kireçtaşı çıkıntısı.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "river"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "karasal",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "upland",
+      "evidence_policy": "ambient_biome",
+      "col": 5,
+      "row": 1,
+      "sprite_rect": {
+        "x": 1280,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.625,
+        "v0": 0.125,
+        "u1": 0.75,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.93
+      },
+      "scale_range": [
+        3.5,
+        10.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_karst_limestone.svg",
+      "source_png": "source/png/geo_karst_limestone.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.237,
+        "rgb_std": 30.56
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 71.4286,
+        "y": 14.2857,
+        "value": "71.4286% 14.2857%"
+      }
+    },
+    {
+      "id": "geo_hydromagnesite_shelf",
+      "origin_version": "v1",
+      "guild": "geology_landform",
+      "name_tr": "Beyaz Kıyı Mineral Rafı",
+      "short_desc_tr": "Berrak karstik göl kıyısında basamaklanan parlak beyaz mineral rafı.",
+      "archetypes": [
+        "lake"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 6,
+      "row": 1,
+      "sprite_rect": {
+        "x": 1536,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.125,
+        "u1": 0.875,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "scale_range": [
+        5.0,
+        14.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_hydromagnesite_shelf.svg",
+      "source_png": "source/png/geo_hydromagnesite_shelf.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2488,
+        "rgb_std": 23.78
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 85.7143,
+        "y": 14.2857,
+        "value": "85.7143% 14.2857%"
+      }
+    },
+    {
+      "id": "geo_microbialite_tower",
+      "origin_version": "v1",
+      "guild": "geology_landform",
+      "name_tr": "Sualtı Mikrobiyalit Kulesi",
+      "short_desc_tr": "Sodalı suların derinliğinde yükselmiş doğal kireçtaşı mikrobiyalit kulesi.",
+      "archetypes": [
+        "lake"
+      ],
+      "climate_zones": [
+        "karasal",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "pelagic",
+      "evidence_policy": "ambient_biome",
+      "col": 7,
+      "row": 1,
+      "sprite_rect": {
+        "x": 1792,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.875,
+        "v0": 0.125,
+        "u1": 1.0,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "scale_range": [
+        6.0,
+        22.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_microbialite_tower.svg",
+      "source_png": "source/png/geo_microbialite_tower.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2403,
+        "rgb_std": 47.62
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 100.0,
+        "y": 14.2857,
+        "value": "100.0% 14.2857%"
+      }
+    },
+    {
+      "id": "geo_salt_crust",
+      "origin_version": "v1",
+      "guild": "geology_landform",
+      "name_tr": "Tuz Poligon Kabuğu",
+      "short_desc_tr": "Yaz buharlaşmasıyla çokgen desenlere ayrılan pembe-beyaz tuz kabuğu.",
+      "archetypes": [
+        "lake",
+        "wetland"
+      ],
+      "climate_zones": [
+        "kurak_step",
+        "karasal"
+      ],
+      "seasons": [
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 0,
+      "row": 2,
+      "sprite_rect": {
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.25,
+        "u1": 0.125,
+        "v1": 0.375
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.86
+      },
+      "scale_range": [
+        4.0,
+        14.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_salt_crust.svg",
+      "source_png": "source/png/geo_salt_crust.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.273,
+        "rgb_std": 24.86
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 0.0,
+        "y": 28.5714,
+        "value": "0.0% 28.5714%"
+      }
+    },
+    {
+      "id": "geo_canyon_wall",
+      "origin_version": "v2",
+      "guild": "geology_landform",
+      "name_tr": "Vadi Yamacı / Kanyon Kayalığı",
+      "short_desc_tr": "Baraj gölleri ve dar nehir vadilerini çevreleyen yüksek kanyon kayalığı.",
+      "archetypes": [
+        "reservoir",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "upland",
+      "evidence_policy": "ambient_biome",
+      "col": 1,
+      "row": 2,
+      "sprite_rect": {
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.125,
+        "v0": 0.25,
+        "u1": 0.25,
+        "v1": 0.375
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        14.0,
+        38.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_canyon_wall.svg",
+      "source_png": "source/png/geo_canyon_wall.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.4905,
+        "rgb_std": 40.88
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 14.2857,
+        "y": 28.5714,
+        "value": "14.2857% 28.5714%"
+      }
+    },
+    {
+      "id": "geo_alluvial_bar",
+      "origin_version": "v2",
+      "guild": "geology_landform",
+      "name_tr": "Alüvyal Çakıl ve Kum Adacığı",
+      "short_desc_tr": "Akarsuyun taşıdığı çakıl ve kumların birikmesiyle oluşan sığ nehir adacığı.",
+      "archetypes": [
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 2,
+      "row": 2,
+      "sprite_rect": {
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.25,
+        "u1": 0.375,
+        "v1": 0.375
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.86
+      },
+      "scale_range": [
+        8.0,
+        24.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_alluvial_bar.svg",
+      "source_png": "source/png/geo_alluvial_bar.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1737,
+        "rgb_std": 52.43
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 28.5714,
+        "y": 28.5714,
+        "value": "28.5714% 28.5714%"
+      }
+    },
+    {
+      "id": "geo_coastal_cliff",
+      "origin_version": "v2",
+      "guild": "geology_landform",
+      "name_tr": "Kıyı Falezi / Kayalık Burun",
+      "short_desc_tr": "Dalgaların oyduğu mağara izli ve köpüklü deniz kıyısı falezi.",
+      "archetypes": [
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "karadeniz",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 3,
+      "row": 2,
+      "sprite_rect": {
+        "x": 768,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.375,
+        "v0": 0.25,
+        "u1": 0.5,
+        "v1": 0.375
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        16.0,
+        42.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_coastal_cliff.svg",
+      "source_png": "source/png/geo_coastal_cliff.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.5069,
+        "rgb_std": 49.36
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 42.8571,
+        "y": 28.5714,
+        "value": "42.8571% 28.5714%"
+      }
+    },
+    {
+      "id": "struct_dam_crest",
+      "origin_version": "v2",
+      "guild": "geology_landform",
+      "name_tr": "Baraj Gövdesi ve Dolusavak",
+      "short_desc_tr": "Vadi suyunu tutarak baraj gölü oluşturan kavisli beton ve taş dolgu gövde.",
+      "archetypes": [
+        "reservoir"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 4,
+      "row": 2,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.25,
+        "u1": 0.625,
+        "v1": 0.375
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.92
+      },
+      "scale_range": [
+        18.0,
+        48.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/struct_dam_crest.svg",
+      "source_png": "source/png/struct_dam_crest.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.4348,
+        "rgb_std": 60.04
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 57.1429,
+        "y": 28.5714,
+        "value": "57.1429% 28.5714%"
+      }
+    },
+    {
+      "id": "geo_mountain_ridge",
+      "origin_version": "v3",
+      "guild": "geology_landform",
+      "name_tr": "Uzak Dağ Sırtı",
+      "short_desc_tr": "Göl veya vadinin ufuk çizgisini derinleştiren puslu Anadolu dağ silsilesi.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "yuksek_dag",
+        "karasal",
+        "akdeniz",
+        "karadeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "upland",
+      "evidence_policy": "ambient_biome",
+      "col": 5,
+      "row": 2,
+      "sprite_rect": {
+        "x": 1280,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.625,
+        "v0": 0.25,
+        "u1": 0.75,
+        "v1": 0.375
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "scale_range": [
+        45.0,
+        140.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_mountain_ridge.svg",
+      "source_png": "source/png/geo_mountain_ridge.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.4145,
+        "rgb_std": 42.49
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 71.4286,
+        "y": 28.5714,
+        "value": "71.4286% 28.5714%"
+      }
+    },
+    {
+      "id": "geo_delta_mudflat",
+      "origin_version": "v3",
+      "guild": "geology_landform",
+      "name_tr": "Delta Çamur Düzlüğü",
+      "short_desc_tr": "Nehrin denizle veya gölle buluştuğu yerde açılan ıslak ve sığ alüvyon ağı.",
+      "archetypes": [
+        "wetland",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "karadeniz",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 6,
+      "row": 2,
+      "sprite_rect": {
+        "x": 1536,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.25,
+        "u1": 0.875,
+        "v1": 0.375
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "scale_range": [
+        12.0,
+        32.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_delta_mudflat.svg",
+      "source_png": "source/png/geo_delta_mudflat.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2244,
+        "rgb_std": 30.52
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 85.7143,
+        "y": 28.5714,
+        "value": "85.7143% 28.5714%"
+      }
+    },
+    {
+      "id": "struct_wooden_pier",
+      "origin_version": "v3",
+      "guild": "geology_landform",
+      "name_tr": "Ahşap İskele",
+      "short_desc_tr": "Ziyaretçileri suyun sakin kenarına taşıyan yıpranmış ahşap gözlem iskelesi.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "sea"
+      ],
+      "climate_zones": [
+        "marmara",
+        "akdeniz",
+        "karadeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 7,
+      "row": 2,
+      "sprite_rect": {
+        "x": 1792,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.875,
+        "v0": 0.25,
+        "u1": 1.0,
+        "v1": 0.375
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "scale_range": [
+        7.0,
+        18.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/struct_wooden_pier.svg",
+      "source_png": "source/png/struct_wooden_pier.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.118,
+        "rgb_std": 43.94
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 100.0,
+        "y": 28.5714,
+        "value": "100.0% 28.5714%"
+      }
+    },
+    {
+      "id": "aqua_macrophyte",
+      "origin_version": "v1",
+      "guild": "aquatic_benthic",
+      "name_tr": "Batık Su Bitkisi Yatağı",
+      "short_desc_tr": "Güneş ışığının ulaştığı sığ tabanda salınan oksijen üretici su bitkileri.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shallow_littoral",
+      "evidence_policy": "ambient_biome",
+      "col": 0,
+      "row": 3,
+      "sprite_rect": {
+        "x": 0,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.375,
+        "u1": 0.125,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        1.4,
+        3.6
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/aqua_macrophyte.svg",
+      "source_png": "source/png/aqua_macrophyte.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1901,
+        "rgb_std": 56.72
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 0.0,
+        "y": 42.8571,
+        "value": "0.0% 42.8571%"
+      }
+    },
+    {
+      "id": "aqua_littoral_cobble",
+      "origin_version": "v1",
+      "guild": "aquatic_benthic",
+      "name_tr": "Kıyı Çakıl ve Taş Tabanı",
+      "short_desc_tr": "Su hareketiyle yuvarlanmış doğal kıyı çakılları ve yosunlu taş taban.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shallow_littoral",
+      "evidence_policy": "ambient_biome",
+      "col": 1,
+      "row": 3,
+      "sprite_rect": {
+        "x": 256,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.125,
+        "v0": 0.375,
+        "u1": 0.25,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "scale_range": [
+        1.6,
+        4.5
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/aqua_littoral_cobble.svg",
+      "source_png": "source/png/aqua_littoral_cobble.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1588,
+        "rgb_std": 34.63
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 14.2857,
+        "y": 42.8571,
+        "value": "14.2857% 42.8571%"
+      }
+    },
+    {
+      "id": "aqua_pelagic_shimmer",
+      "origin_version": "v1",
+      "guild": "aquatic_benthic",
+      "name_tr": "Pelajik Yüzey Işıltısı / Akıntı İzi",
+      "short_desc_tr": "Açık su yüzeyinde ışığı ve hafif akıntıyı gösteren yumuşak halka yansımaları.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "sea"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "surface",
+      "evidence_policy": "ambient_biome",
+      "col": 2,
+      "row": 3,
+      "sprite_rect": {
+        "x": 512,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.375,
+        "u1": 0.375,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        10.0,
+        26.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/aqua_pelagic_shimmer.svg",
+      "source_png": "source/png/aqua_pelagic_shimmer.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0291,
+        "rgb_std": 42.35
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 28.5714,
+        "y": 42.8571,
+        "value": "28.5714% 42.8571%"
+      }
+    },
+    {
+      "id": "aqua_seagrass_posidonia",
+      "origin_version": "v2",
+      "guild": "aquatic_benthic",
+      "name_tr": "Deniz Çayırı (Posidonia / Zostera)",
+      "short_desc_tr": "Temiz deniz kıyılarının akciğeri sayılan şerit yapraklı deniz çayırı.",
+      "archetypes": [
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shallow_littoral",
+      "evidence_policy": "evidence_gated",
+      "col": 3,
+      "row": 3,
+      "sprite_rect": {
+        "x": 768,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.375,
+        "v0": 0.375,
+        "u1": 0.5,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        1.4,
+        3.8
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/aqua_seagrass_posidonia.svg",
+      "source_png": "source/png/aqua_seagrass_posidonia.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.3012,
+        "rgb_std": 45.11
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 42.8571,
+        "y": 42.8571,
+        "value": "42.8571% 42.8571%"
+      }
+    },
+    {
+      "id": "aqua_benthic_sand_silt",
+      "origin_version": "v3",
+      "guild": "aquatic_benthic",
+      "name_tr": "Kumlu Göl Tabanı",
+      "short_desc_tr": "Sığ sularda dalga izleriyle şekillenmiş ince kumlu ve kabuklu taban katmanı.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "marmara",
+        "karadeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "benthic",
+      "evidence_policy": "ambient_biome",
+      "col": 4,
+      "row": 3,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.375,
+        "u1": 0.625,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.84
+      },
+      "scale_range": [
+        6.0,
+        18.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/aqua_benthic_sand_silt.svg",
+      "source_png": "source/png/aqua_benthic_sand_silt.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2223,
+        "rgb_std": 36.37
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 57.1429,
+        "y": 42.8571,
+        "value": "57.1429% 42.8571%"
+      }
+    },
+    {
+      "id": "aqua_spring_bubbles",
+      "origin_version": "v3",
+      "guild": "aquatic_benthic",
+      "name_tr": "Dip Kaynağı Kabarcıkları",
+      "short_desc_tr": "Karstik tabandan yüzeye doğru yükselen taze kaynak suyu ve hava kabarcıkları.",
+      "archetypes": [
+        "lake",
+        "river"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "karasal",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "pelagic",
+      "evidence_policy": "ambient_biome",
+      "col": 5,
+      "row": 3,
+      "sprite_rect": {
+        "x": 1280,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.625,
+        "v0": 0.375,
+        "u1": 0.75,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.92
+      },
+      "scale_range": [
+        2.2,
+        6.5
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/aqua_spring_bubbles.svg",
+      "source_png": "source/png/aqua_spring_bubbles.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.3088,
+        "rgb_std": 61.5
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 71.4286,
+        "y": 42.8571,
+        "value": "71.4286% 42.8571%"
+      }
+    },
+    {
+      "id": "aqua_submerged_reef",
+      "origin_version": "v3",
+      "guild": "aquatic_benthic",
+      "name_tr": "Batık Kaya Resifi",
+      "short_desc_tr": "Balıklara saklanma alanı sunan, su altında kalmış yosunlu kaya kümesi.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "marmara",
+        "karadeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "benthic",
+      "evidence_policy": "ambient_biome",
+      "col": 6,
+      "row": 3,
+      "sprite_rect": {
+        "x": 1536,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.375,
+        "u1": 0.875,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.92
+      },
+      "scale_range": [
+        4.0,
+        11.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/aqua_submerged_reef.svg",
+      "source_png": "source/png/aqua_submerged_reef.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2172,
+        "rgb_std": 30.4
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 85.7143,
+        "y": 42.8571,
+        "value": "85.7143% 42.8571%"
+      }
+    },
+    {
+      "id": "aqua_algal_tint",
+      "origin_version": "v3",
+      "guild": "aquatic_benthic",
+      "name_tr": "Su İçi Alg Bulutu",
+      "short_desc_tr": "Sıcak mevsimde besin artışı olan suları gösteren yumuşak yeşil-zeytin su perdesi.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland"
+      ],
+      "climate_zones": [
+        "karasal",
+        "marmara",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz"
+      ],
+      "depth_band": "pelagic",
+      "evidence_policy": "ambient_biome",
+      "col": 7,
+      "row": 3,
+      "sprite_rect": {
+        "x": 1792,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.875,
+        "v0": 0.375,
+        "u1": 1.0,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        8.0,
+        24.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/aqua_algal_tint.svg",
+      "source_png": "source/png/aqua_algal_tint.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2292,
+        "rgb_std": 36.08
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 100.0,
+        "y": 42.8571,
+        "value": "100.0% 42.8571%"
+      }
+    },
+    {
+      "id": "fauna_pearl_mullet",
+      "origin_version": "v1",
+      "guild": "fauna_underwater",
+      "name_tr": "İnci Kefali",
+      "short_desc_tr": "Sodalı sulara uyum sağlamış, sürü halinde yüzen endemik inci kefali.",
+      "archetypes": [
+        "lake"
+      ],
+      "climate_zones": [
+        "karasal",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "pelagic",
+      "evidence_policy": "evidence_gated",
+      "col": 0,
+      "row": 4,
+      "sprite_rect": {
+        "x": 0,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.5,
+        "u1": 0.125,
+        "v1": 0.625
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        0.55,
+        1.3
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_pearl_mullet.svg",
+      "source_png": "source/png/fauna_pearl_mullet.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0695,
+        "rgb_std": 48.56
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 0.0,
+        "y": 57.1429,
+        "value": "0.0% 57.1429%"
+      }
+    },
+    {
+      "id": "fauna_freshwater_fish",
+      "origin_version": "v1",
+      "guild": "fauna_underwater",
+      "name_tr": "Tatlı Su Balığı",
+      "short_desc_tr": "Tatlı su göl ve nehirlerinde kayıtlı türlere göre görülen balık topluluğu.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "pelagic",
+      "evidence_policy": "evidence_gated",
+      "col": 1,
+      "row": 4,
+      "sprite_rect": {
+        "x": 256,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.125,
+        "v0": 0.5,
+        "u1": 0.25,
+        "v1": 0.625
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        0.5,
+        1.2
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_freshwater_fish.svg",
+      "source_png": "source/png/fauna_freshwater_fish.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0626,
+        "rgb_std": 45.54
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 14.2857,
+        "y": 57.1429,
+        "value": "14.2857% 57.1429%"
+      }
+    },
+    {
+      "id": "fauna_endemic_killifish",
+      "origin_version": "v3",
+      "guild": "fauna_underwater",
+      "name_tr": "Endemik Dişli Sazancık",
+      "short_desc_tr": "Gümüş çizgili küçük gövdesiyle Anadolu kaynaklarında yaşayan nadir dişli sazancık.",
+      "archetypes": [
+        "lake",
+        "wetland"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shallow_littoral",
+      "evidence_policy": "evidence_gated",
+      "col": 2,
+      "row": 4,
+      "sprite_rect": {
+        "x": 512,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.5,
+        "u1": 0.375,
+        "v1": 0.625
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        0.22,
+        0.55
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_endemic_killifish.svg",
+      "source_png": "source/png/fauna_endemic_killifish.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0493,
+        "rgb_std": 57.21
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 28.5714,
+        "y": 57.1429,
+        "value": "28.5714% 57.1429%"
+      }
+    },
+    {
+      "id": "fauna_crayfish",
+      "origin_version": "v3",
+      "guild": "fauna_underwater",
+      "name_tr": "Tatlı Su İstakozu (Kerevit)",
+      "short_desc_tr": "Temiz ve taşlık dip sularında gezinen doğal tatlı su kereviti.",
+      "archetypes": [
+        "lake",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "marmara",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "benthic",
+      "evidence_policy": "evidence_gated",
+      "col": 3,
+      "row": 4,
+      "sprite_rect": {
+        "x": 768,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.375,
+        "v0": 0.5,
+        "u1": 0.5,
+        "v1": 0.625
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "scale_range": [
+        0.35,
+        0.75
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_crayfish.svg",
+      "source_png": "source/png/fauna_crayfish.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1015,
+        "rgb_std": 40.7
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 42.8571,
+        "y": 57.1429,
+        "value": "42.8571% 57.1429%"
+      }
+    },
+    {
+      "id": "fauna_marine_fish_school",
+      "origin_version": "v3",
+      "guild": "fauna_underwater",
+      "name_tr": "Deniz Balığı Sürüsü",
+      "short_desc_tr": "Berrak kıyı sularında birlikte dönen parıltılı küçük deniz balıkları.",
+      "archetypes": [
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "marmara",
+        "karadeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "pelagic",
+      "evidence_policy": "evidence_gated",
+      "col": 4,
+      "row": 4,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.5,
+        "u1": 0.625,
+        "v1": 0.625
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        1.4,
+        3.6
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_marine_fish_school.svg",
+      "source_png": "source/png/fauna_marine_fish_school.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0837,
+        "rgb_std": 47.1
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 57.1429,
+        "y": 57.1429,
+        "value": "57.1429% 57.1429%"
+      }
+    },
+    {
+      "id": "fauna_pelagic_jellyfish",
+      "origin_version": "v3",
+      "guild": "fauna_underwater",
+      "name_tr": "Deniz Anası",
+      "short_desc_tr": "Açık sularda yarı saydam çanıyla sakince süzülen deniz anası.",
+      "archetypes": [
+        "sea"
+      ],
+      "climate_zones": [
+        "marmara",
+        "karadeniz",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "pelagic",
+      "evidence_policy": "evidence_gated",
+      "col": 5,
+      "row": 4,
+      "sprite_rect": {
+        "x": 1280,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.625,
+        "v0": 0.5,
+        "u1": 0.75,
+        "v1": 0.625
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        0.45,
+        1.1
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/fauna_pelagic_jellyfish.svg",
+      "source_png": "source/png/fauna_pelagic_jellyfish.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.3285,
+        "rgb_std": 46.21
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 71.4286,
+        "y": 57.1429,
+        "value": "71.4286% 57.1429%"
+      }
+    },
+    {
+      "id": "fauna_waterfowl_flamingo",
+      "origin_version": "v1",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Allı Turna (Flamingo)",
+      "short_desc_tr": "Sığ ve tuzlu göllerde beslenen, ince bacaklı pembe allı turna (flamingo).",
+      "archetypes": [
+        "lake",
+        "wetland"
+      ],
+      "climate_zones": [
+        "kurak_step",
+        "karasal",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "evidence_gated",
+      "col": 6,
+      "row": 4,
+      "sprite_rect": {
+        "x": 1536,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.5,
+        "u1": 0.875,
+        "v1": 0.625
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "scale_range": [
+        1.1,
+        2.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_waterfowl_flamingo.svg",
+      "source_png": "source/png/fauna_waterfowl_flamingo.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0565,
+        "rgb_std": 57.56
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 85.7143,
+        "y": 57.1429,
+        "value": "85.7143% 57.1429%"
+      }
+    },
+    {
+      "id": "fauna_wetland_pelican",
+      "origin_version": "v2",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Tepeli Pelikan",
+      "short_desc_tr": "Geniş gagasıyla sulak alanlarda süzülen, korunması gereken tepeli pelikan.",
+      "archetypes": [
+        "wetland"
+      ],
+      "climate_zones": [
+        "marmara",
+        "akdeniz",
+        "karadeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "evidence_gated",
+      "col": 7,
+      "row": 4,
+      "sprite_rect": {
+        "x": 1792,
+        "y": 1024,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.875,
+        "v0": 0.5,
+        "u1": 1.0,
+        "v1": 0.625
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        1.3,
+        2.4
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_wetland_pelican.svg",
+      "source_png": "source/png/fauna_wetland_pelican.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.155,
+        "rgb_std": 59.85
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 100.0,
+        "y": 57.1429,
+        "value": "100.0% 57.1429%"
+      }
+    },
+    {
+      "id": "fauna_marine_seabird",
+      "origin_version": "v2",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Deniz Kuşu / Martı",
+      "short_desc_tr": "Kıyı falezleri ve açık deniz üzerinde süzülen gümüşi martı sürüsü.",
+      "archetypes": [
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "marmara",
+        "karadeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "evidence_gated",
+      "col": 0,
+      "row": 5,
+      "sprite_rect": {
+        "x": 0,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.625,
+        "u1": 0.125,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        0.8,
+        1.8
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_marine_seabird.svg",
+      "source_png": "source/png/fauna_marine_seabird.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1082,
+        "rgb_std": 59.37
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 0.0,
+        "y": 71.4286,
+        "value": "0.0% 71.4286%"
+      }
+    },
+    {
+      "id": "fauna_heron_stork",
+      "origin_version": "v3",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Balıkçıl",
+      "short_desc_tr": "Sığ sazlıkta kıpırdamadan avını gözleyen uzun bacaklı zarif gri balıkçıl.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "marmara",
+        "akdeniz",
+        "karadeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "evidence_gated",
+      "col": 1,
+      "row": 5,
+      "sprite_rect": {
+        "x": 256,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.125,
+        "v0": 0.625,
+        "u1": 0.25,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "scale_range": [
+        0.95,
+        1.5
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_heron_stork.svg",
+      "source_png": "source/png/fauna_heron_stork.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0594,
+        "rgb_std": 61.7
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 14.2857,
+        "y": 71.4286,
+        "value": "14.2857% 71.4286%"
+      }
+    },
+    {
+      "id": "fauna_wild_duck",
+      "origin_version": "v3",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Yaban Ördeği",
+      "short_desc_tr": "Durgun kıyılarda halkalar bırakarak yüzen yeşil başlı yaban ördeği çifti.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "marmara",
+        "akdeniz",
+        "karadeniz",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "surface",
+      "evidence_policy": "evidence_gated",
+      "col": 2,
+      "row": 5,
+      "sprite_rect": {
+        "x": 512,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.625,
+        "u1": 0.375,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.84
+      },
+      "scale_range": [
+        0.65,
+        1.2
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_wild_duck.svg",
+      "source_png": "source/png/fauna_wild_duck.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0544,
+        "rgb_std": 55.42
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 28.5714,
+        "y": 71.4286,
+        "value": "28.5714% 71.4286%"
+      }
+    },
+    {
+      "id": "fauna_kingfisher",
+      "origin_version": "v3",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Yalıçapkını",
+      "short_desc_tr": "Berrak dereler üzerinde parlak turkuaz kanatlarıyla parlayan küçük yalıçapkını.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "karadeniz",
+        "marmara",
+        "akdeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "evidence_gated",
+      "col": 3,
+      "row": 5,
+      "sprite_rect": {
+        "x": 768,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.375,
+        "v0": 0.625,
+        "u1": 0.5,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.92
+      },
+      "scale_range": [
+        0.35,
+        0.72
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_kingfisher.svg",
+      "source_png": "source/png/fauna_kingfisher.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0918,
+        "rgb_std": 62.14
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 42.8571,
+        "y": 71.4286,
+        "value": "42.8571% 71.4286%"
+      }
+    },
+    {
+      "id": "fauna_coastal_tern",
+      "origin_version": "v3",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Deniz Kırlangıcı (Sumru)",
+      "short_desc_tr": "Çatal kuyruğu ve kara başlığıyla su üzerinde çevikçe süzülen beyaz sumru.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "marmara",
+        "karadeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "evidence_gated",
+      "col": 4,
+      "row": 5,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.625,
+        "u1": 0.625,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        0.6,
+        1.15
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_coastal_tern.svg",
+      "source_png": "source/png/fauna_coastal_tern.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0836,
+        "rgb_std": 43.65
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 57.1429,
+        "y": 71.4286,
+        "value": "57.1429% 71.4286%"
+      }
+    },
+    {
+      "id": "fauna_soaring_raptor",
+      "origin_version": "v3",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Yırtıcı Kuş (Kartal)",
+      "short_desc_tr": "Kanyon ve dağ sırtlarının sıcak hava akımında geniş kanatlarıyla dönen kartal.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "river"
+      ],
+      "climate_zones": [
+        "yuksek_dag",
+        "karasal",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "evidence_gated",
+      "col": 5,
+      "row": 5,
+      "sprite_rect": {
+        "x": 1280,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.625,
+        "v0": 0.625,
+        "u1": 0.75,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        1.8,
+        3.4
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_soaring_raptor.svg",
+      "source_png": "source/png/fauna_soaring_raptor.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1407,
+        "rgb_std": 37.39
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 71.4286,
+        "y": 71.4286,
+        "value": "71.4286% 71.4286%"
+      }
+    },
+    {
+      "id": "fauna_riparian_frog",
+      "origin_version": "v3",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Su Kurbağası",
+      "short_desc_tr": "Islak kıyı taşlarında güneşlenen parlak yeşil Anadolu su kurbağası.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "karasal",
+        "marmara",
+        "akdeniz",
+        "karadeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "evidence_gated",
+      "col": 6,
+      "row": 5,
+      "sprite_rect": {
+        "x": 1536,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.625,
+        "u1": 0.875,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "scale_range": [
+        0.22,
+        0.45
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_riparian_frog.svg",
+      "source_png": "source/png/fauna_riparian_frog.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.171,
+        "rgb_std": 37.56
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 85.7143,
+        "y": 71.4286,
+        "value": "85.7143% 71.4286%"
+      }
+    },
+    {
+      "id": "fauna_freshwater_turtle",
+      "origin_version": "v3",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Tatlı Su Kaplumbağası",
+      "short_desc_tr": "Yarı batık yosunlu kütük üzerinde ısınan sakin tatlı su kaplumbağası.",
+      "archetypes": [
+        "lake",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "marmara",
+        "karadeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "evidence_gated",
+      "col": 7,
+      "row": 5,
+      "sprite_rect": {
+        "x": 1792,
+        "y": 1280,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.875,
+        "v0": 0.625,
+        "u1": 1.0,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "scale_range": [
+        0.45,
+        0.95
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_freshwater_turtle.svg",
+      "source_png": "source/png/fauna_freshwater_turtle.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1543,
+        "rgb_std": 33.5
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 100.0,
+        "y": 71.4286,
+        "value": "100.0% 71.4286%"
+      }
+    },
+    {
+      "id": "atmo_spring_bloom_mist",
+      "origin_version": "v3",
+      "guild": "climate_atmosphere",
+      "name_tr": "İlkbahar Çiçek Sisi",
+      "short_desc_tr": "Taze bahar sabahlarında su üzerinde süzülen hafif çiçek poleni ve sabah buğusu.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "ambient_biome",
+      "col": 0,
+      "row": 6,
+      "sprite_rect": {
+        "x": 0,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.75,
+        "u1": 0.125,
+        "v1": 0.875
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        16.0,
+        48.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/atmo_spring_bloom_mist.svg",
+      "source_png": "source/png/atmo_spring_bloom_mist.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.3238,
+        "rgb_std": 18.84
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 0.0,
+        "y": 85.7143,
+        "value": "0.0% 85.7143%"
+      }
+    },
+    {
+      "id": "atmo_summer_haze",
+      "origin_version": "v3",
+      "guild": "climate_atmosphere",
+      "name_tr": "Yaz Güneş Pususu",
+      "short_desc_tr": "Sıcak yaz günlerinde ufuktan yükselen yumuşak altın ışık ve buharlaşma perdesi.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "kurak_step",
+        "karasal",
+        "marmara"
+      ],
+      "seasons": [
+        "yaz"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "ambient_biome",
+      "col": 1,
+      "row": 6,
+      "sprite_rect": {
+        "x": 256,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.125,
+        "v0": 0.75,
+        "u1": 0.25,
+        "v1": 0.875
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        18.0,
+        56.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/atmo_summer_haze.svg",
+      "source_png": "source/png/atmo_summer_haze.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.4528,
+        "rgb_std": 51.13
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 14.2857,
+        "y": 85.7143,
+        "value": "14.2857% 85.7143%"
+      }
+    },
+    {
+      "id": "atmo_autumn_flock_glow",
+      "origin_version": "v3",
+      "guild": "climate_atmosphere",
+      "name_tr": "Sonbahar Göç Sürüsü",
+      "short_desc_tr": "Kehribar sonbahar ışığında V düzeninde uzaklaşan göçmen kuş sürüsü.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "karasal",
+        "marmara",
+        "akdeniz",
+        "karadeniz",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "sonbahar"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "ambient_biome",
+      "col": 2,
+      "row": 6,
+      "sprite_rect": {
+        "x": 512,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.75,
+        "u1": 0.375,
+        "v1": 0.875
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        20.0,
+        60.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/atmo_autumn_flock_glow.svg",
+      "source_png": "source/png/atmo_autumn_flock_glow.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.4409,
+        "rgb_std": 56.65
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 28.5714,
+        "y": 85.7143,
+        "value": "28.5714% 85.7143%"
+      }
+    },
+    {
+      "id": "atmo_winter_snow_ice",
+      "origin_version": "v3",
+      "guild": "climate_atmosphere",
+      "name_tr": "Kış Kar Sırtı ve Buz",
+      "short_desc_tr": "Soğuk kış aylarında kıyıda oluşan ince buz kenarı ve gümüşi kar sisi.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "river"
+      ],
+      "climate_zones": [
+        "yuksek_dag",
+        "karasal",
+        "kurak_step"
+      ],
+      "seasons": [
+        "kis"
+      ],
+      "depth_band": "surface",
+      "evidence_policy": "ambient_biome",
+      "col": 3,
+      "row": 6,
+      "sprite_rect": {
+        "x": 768,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.375,
+        "v0": 0.75,
+        "u1": 0.5,
+        "v1": 0.875
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.78
+      },
+      "scale_range": [
+        14.0,
+        42.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/atmo_winter_snow_ice.svg",
+      "source_png": "source/png/atmo_winter_snow_ice.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.4486,
+        "rgb_std": 30.32
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 42.8571,
+        "y": 85.7143,
+        "value": "42.8571% 85.7143%"
+      }
+    },
+    {
+      "id": "atmo_clear_sunbeam",
+      "origin_version": "v3",
+      "guild": "climate_atmosphere",
+      "name_tr": "Açık Hava Güneş Işını",
+      "short_desc_tr": "Berrak gökyüzünden su yüzeyine sakin bir açıyla inen doğal gün ışığı huzmeleri.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "akdeniz",
+        "karasal",
+        "yuksek_dag",
+        "marmara",
+        "kurak_step"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "ambient_biome",
+      "col": 4,
+      "row": 6,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.75,
+        "u1": 0.625,
+        "v1": 0.875
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "scale_range": [
+        20.0,
+        64.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/atmo_clear_sunbeam.svg",
+      "source_png": "source/png/atmo_clear_sunbeam.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.3442,
+        "rgb_std": 24.57
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 57.1429,
+        "y": 85.7143,
+        "value": "57.1429% 85.7143%"
+      }
+    },
+    {
+      "id": "atmo_breeze_ripples",
+      "origin_version": "v3",
+      "guild": "climate_atmosphere",
+      "name_tr": "Hafif Esinti İzleri",
+      "short_desc_tr": "Açık su ve sazlık üzerinde yön gösteren sakin rüzgar akış çizgileri.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara",
+        "yuksek_dag",
+        "kurak_step"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "ambient_biome",
+      "col": 5,
+      "row": 6,
+      "sprite_rect": {
+        "x": 1280,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.625,
+        "v0": 0.75,
+        "u1": 0.75,
+        "v1": 0.875
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_range": [
+        16.0,
+        44.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/atmo_breeze_ripples.svg",
+      "source_png": "source/png/atmo_breeze_ripples.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0327,
+        "rgb_std": 25.61
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 71.4286,
+        "y": 85.7143,
+        "value": "71.4286% 85.7143%"
+      }
+    },
+    {
+      "id": "atmo_overcast_cloud",
+      "origin_version": "v3",
+      "guild": "climate_atmosphere",
+      "name_tr": "Parçalı Bulut",
+      "short_desc_tr": "Suyun üzerindeki ışığı yumuşatan katmanlı gri-mavi gökyüzü bulut kümesi.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "wetland",
+        "river",
+        "sea"
+      ],
+      "climate_zones": [
+        "karadeniz",
+        "marmara",
+        "yuksek_dag",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "ambient_biome",
+      "col": 6,
+      "row": 6,
+      "sprite_rect": {
+        "x": 1536,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.75,
+        "u1": 0.875,
+        "v1": 0.875
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4
+      },
+      "scale_range": [
+        24.0,
+        72.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/atmo_overcast_cloud.svg",
+      "source_png": "source/png/atmo_overcast_cloud.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.173,
+        "rgb_std": 35.8
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 85.7143,
+        "y": 85.7143,
+        "value": "85.7143% 85.7143%"
+      }
+    },
+    {
+      "id": "atmo_mountain_mist",
+      "origin_version": "v3",
+      "guild": "climate_atmosphere",
+      "name_tr": "Dağ Sisi",
+      "short_desc_tr": "Vadi tabanında ve yüksek dağ göllerinin eteğinde ağır ağır kayan serin sis tabakası.",
+      "archetypes": [
+        "lake",
+        "reservoir",
+        "river"
+      ],
+      "climate_zones": [
+        "karadeniz",
+        "yuksek_dag",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "sky_atmosphere",
+      "evidence_policy": "ambient_biome",
+      "col": 7,
+      "row": 6,
+      "sprite_rect": {
+        "x": 1792,
+        "y": 1536,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.875,
+        "v0": 0.75,
+        "u1": 1.0,
+        "v1": 0.875
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.65
+      },
+      "scale_range": [
+        22.0,
+        66.0
+      ],
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/atmo_mountain_mist.svg",
+      "source_png": "source/png/atmo_mountain_mist.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2358,
+        "rgb_std": 18.4
+      },
+      "license": "CC0-1.0",
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 100.0,
+        "y": 85.7143,
+        "value": "100.0% 85.7143%"
+      }
+    },
+    {
+      "id": "fauna_water_buffalo",
+      "origin_version": "v4",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Anadolu Mandası",
+      "short_desc_tr": "Sulak alan çayırlarında dolaşan, geriye kıvrık güçlü boynuzlu yerli manda.",
+      "archetypes": [
+        "wetland"
+      ],
+      "climate_zones": [
+        "karadeniz",
+        "marmara",
+        "akdeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "evidence_gated",
+      "col": 0,
+      "row": 7,
+      "sprite_rect": {
+        "x": 0,
+        "y": 1792,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.0,
+        "v0": 0.875,
+        "u1": 0.125,
+        "v1": 1.0
+      },
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 0.0,
+        "y": 100.0,
+        "value": "0.0% 100.0%"
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "scale_range": [
+        2.4,
+        4.6
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_water_buffalo.svg",
+      "source_png": "source/png/fauna_water_buffalo.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2616,
+        "rgb_std": 28.73
+      },
+      "reference_plate": "source/refs/flow/hydroindex-v4-ref-fauna.jpg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "fauna_abant_trout",
+      "origin_version": "v4",
+      "guild": "fauna_underwater",
+      "name_tr": "Abant Alabalığı",
+      "short_desc_tr": "Soğuk dağ göllerinde yaşayan, kehribar halkalı benekleriyle tanınan endemik alabalık.",
+      "archetypes": [
+        "lake"
+      ],
+      "climate_zones": [
+        "karadeniz",
+        "yuksek_dag",
+        "marmara"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "pelagic",
+      "evidence_policy": "evidence_gated",
+      "col": 1,
+      "row": 7,
+      "sprite_rect": {
+        "x": 256,
+        "y": 1792,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.125,
+        "v0": 0.875,
+        "u1": 0.25,
+        "v1": 1.0
+      },
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 14.2857,
+        "y": 100.0,
+        "value": "14.2857% 100.0%"
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.54
+      },
+      "scale_range": [
+        1.4,
+        2.8
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_abant_trout.svg",
+      "source_png": "source/png/fauna_abant_trout.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1594,
+        "rgb_std": 46.8
+      },
+      "reference_plate": "source/refs/flow/hydroindex-v4-ref-fauna.jpg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "fauna_black_sea_dolphin",
+      "origin_version": "v4",
+      "guild": "fauna_underwater",
+      "name_tr": "Afalina / Karadeniz Yunusu",
+      "short_desc_tr": "Açık deniz ve boğaz geçişlerinde süzülen, kavisli sırt yüzgeçli deniz memelisi.",
+      "archetypes": [
+        "sea"
+      ],
+      "climate_zones": [
+        "karadeniz",
+        "marmara",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "pelagic",
+      "evidence_policy": "evidence_gated",
+      "col": 2,
+      "row": 7,
+      "sprite_rect": {
+        "x": 512,
+        "y": 1792,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.25,
+        "v0": 0.875,
+        "u1": 0.375,
+        "v1": 1.0
+      },
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 28.5714,
+        "y": 100.0,
+        "value": "28.5714% 100.0%"
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.56
+      },
+      "scale_range": [
+        3.2,
+        6.2
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_black_sea_dolphin.svg",
+      "source_png": "source/png/fauna_black_sea_dolphin.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1347,
+        "rgb_std": 48.86
+      },
+      "reference_plate": "source/refs/flow/hydroindex-v4-ref-fauna.jpg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "fauna_otter",
+      "origin_version": "v4",
+      "guild": "fauna_birds_riparian",
+      "name_tr": "Su Samuru",
+      "short_desc_tr": "Temiz akarsu, göl ve baraj kıyılarında yaşayan parlak postlu kıyı memelisi.",
+      "archetypes": [
+        "river",
+        "lake",
+        "reservoir"
+      ],
+      "climate_zones": [
+        "karadeniz",
+        "marmara",
+        "akdeniz",
+        "karasal",
+        "yuksek_dag"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "evidence_gated",
+      "col": 3,
+      "row": 7,
+      "sprite_rect": {
+        "x": 768,
+        "y": 1792,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.375,
+        "v0": 0.875,
+        "u1": 0.5,
+        "v1": 1.0
+      },
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 42.8571,
+        "y": 100.0,
+        "value": "42.8571% 100.0%"
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "scale_range": [
+        1.4,
+        2.8
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_otter.svg",
+      "source_png": "source/png/fauna_otter.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.194,
+        "rgb_std": 51.65
+      },
+      "reference_plate": "source/refs/flow/hydroindex-v4-ref-fauna.jpg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "geo_thermal_vent",
+      "origin_version": "v4",
+      "guild": "geology_landform",
+      "name_tr": "Sualtı Termal Kaynağı",
+      "short_desc_tr": "Volkanik ve karstik göl tabanından yükselen mineral kabuklu sıcak su bacası.",
+      "archetypes": [
+        "lake"
+      ],
+      "climate_zones": [
+        "karasal",
+        "yuksek_dag",
+        "akdeniz"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "benthic",
+      "evidence_policy": "ambient_biome",
+      "col": 4,
+      "row": 7,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 1792,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.5,
+        "v0": 0.875,
+        "u1": 0.625,
+        "v1": 1.0
+      },
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 57.1429,
+        "y": 100.0,
+        "value": "57.1429% 100.0%"
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.92
+      },
+      "scale_range": [
+        4.0,
+        9.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_thermal_vent.svg",
+      "source_png": "source/png/geo_thermal_vent.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2133,
+        "rgb_std": 68.9
+      },
+      "reference_plate": "source/refs/flow/hydroindex-v4-ref-geo-struct.jpg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "geo_karst_sinkhole",
+      "origin_version": "v4",
+      "guild": "geology_landform",
+      "name_tr": "Karstik Düden / Obruk",
+      "short_desc_tr": "Katmanlı kireçtaşı içinde derin turkuaz su barındıran karakteristik karst çöküntüsü.",
+      "archetypes": [
+        "lake"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "kurak_step"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 5,
+      "row": 7,
+      "sprite_rect": {
+        "x": 1280,
+        "y": 1792,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.625,
+        "v0": 0.875,
+        "u1": 0.75,
+        "v1": 1.0
+      },
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 71.4286,
+        "y": 100.0,
+        "value": "71.4286% 100.0%"
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.86
+      },
+      "scale_range": [
+        6.0,
+        14.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_karst_sinkhole.svg",
+      "source_png": "source/png/geo_karst_sinkhole.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.3265,
+        "rgb_std": 53.12
+      },
+      "reference_plate": "source/refs/flow/hydroindex-v4-ref-geo-struct.jpg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "struct_bird_tower",
+      "origin_version": "v4",
+      "guild": "geology_landform",
+      "name_tr": "Kuş Gözlem Kulesi",
+      "short_desc_tr": "Sulak alan ve göl kenarında yer alan ahşap kazıklı gözlem kulesi yapısı.",
+      "archetypes": [
+        "wetland",
+        "lake"
+      ],
+      "climate_zones": [
+        "karadeniz",
+        "marmara",
+        "akdeniz",
+        "karasal"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 6,
+      "row": 7,
+      "sprite_rect": {
+        "x": 1536,
+        "y": 1792,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.75,
+        "v0": 0.875,
+        "u1": 0.875,
+        "v1": 1.0
+      },
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 85.7143,
+        "y": 100.0,
+        "value": "85.7143% 100.0%"
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_range": [
+        5.5,
+        11.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/struct_bird_tower.svg",
+      "source_png": "source/png/struct_bird_tower.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2672,
+        "rgb_std": 32.58
+      },
+      "reference_plate": "source/refs/flow/hydroindex-v4-ref-geo-struct.jpg",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "struct_hydro_station",
+      "origin_version": "v4",
+      "guild": "geology_landform",
+      "name_tr": "Hidrometri İstasyonu",
+      "short_desc_tr": "Su seviyesi eşeli ve güneş panelli ölçüm kabini içeren kıyı izleme istasyonu.",
+      "archetypes": [
+        "reservoir",
+        "river",
+        "lake"
+      ],
+      "climate_zones": [
+        "karasal",
+        "akdeniz",
+        "karadeniz",
+        "marmara",
+        "yuksek_dag",
+        "kurak_step"
+      ],
+      "seasons": [
+        "ilkbahar",
+        "yaz",
+        "sonbahar",
+        "kis"
+      ],
+      "depth_band": "shoreline",
+      "evidence_policy": "ambient_biome",
+      "col": 7,
+      "row": 7,
+      "sprite_rect": {
+        "x": 1792,
+        "y": 1792,
+        "w": 256,
+        "h": 256
+      },
+      "uv": {
+        "u0": 0.875,
+        "v0": 0.875,
+        "u1": 1.0,
+        "v1": 1.0
+      },
+      "css_bg_size": "800% 800%",
+      "css_bg_pos_pct": {
+        "x": 100.0,
+        "y": 100.0,
+        "value": "100.0% 100.0%"
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.93
+      },
+      "scale_range": [
+        4.5,
+        9.0
+      ],
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/struct_hydro_station.svg",
+      "source_png": "source/png/struct_hydro_station.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2399,
+        "rgb_std": 58.16
+      },
+      "reference_plate": "source/refs/flow/hydroindex-v4-ref-geo-struct.jpg",
+      "license": "CC0-1.0"
+    }
+  ]
+}

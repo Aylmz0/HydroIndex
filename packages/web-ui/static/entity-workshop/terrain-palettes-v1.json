@@ -1,0 +1,3736 @@
+{
+  "schema": 1,
+  "version": "1.0",
+  "default_preset": "nocturne_monolith",
+  "available_presets": [
+    "nocturne_monolith",
+    "daylight_imhof"
+  ],
+  "mapping_contract": "metric_elevation_depth_worldcover_chemistry_only",
+  "mapping_note": "Strictly keyed by Copernicus DEM GLO-30 metric elevation (m above water surface), GLOBathy/cited metric depth (m below water surface), ESA WorldCover 10m class IDs, lithology/shore zone, and water chemistry preset — never radial distance.",
+  "worldcover_labels": {
+    "10": "tree_cover",
+    "20": "shrubland",
+    "30": "grassland",
+    "40": "cropland",
+    "50": "built_up",
+    "60": "bare_sparse",
+    "70": "snow_ice",
+    "80": "permanent_water",
+    "90": "herbaceous_wetland",
+    "95": "mangroves",
+    "100": "moss_lichen"
+  },
+  "license": "CC0-1.0",
+  "presets": {
+    "nocturne_monolith": {
+      "id": "nocturne_monolith",
+      "label": "Nocturne Bathymetric Observatory Monolith (Concept 02 — Primary)",
+      "concept_ref": "concept-2-nocturne-monolith",
+      "role": "primary",
+      "chroma_note": "Terrestrial biomes boosted vs Phase B1 board so steppe ochre/terracotta, twilight conifer, pale karst limestone, and dark volcanic basalt stay clearly separated on dim displays while preserving obsidian plinth and #9ED4D1 rim highlights.",
+      "elevation_strata": [
+        {
+          "id": "littoral_shore",
+          "label_tr": "Kıyı Şeridi",
+          "elevation_m_above_water": [
+            0,
+            8
+          ],
+          "color": {
+            "hex": "#5C6E6F",
+            "rgb": [
+              92,
+              110,
+              111
+            ],
+            "rgb_norm": [
+              0.3608,
+              0.4314,
+              0.4353
+            ]
+          },
+          "rim": {
+            "hex": "#9ED4D1",
+            "rgb": [
+              158,
+              212,
+              209
+            ],
+            "rgb_norm": [
+              0.6196,
+              0.8314,
+              0.8196
+            ]
+          }
+        },
+        {
+          "id": "riparian_wetland",
+          "label_tr": "Kıyı / Sulak Alan",
+          "elevation_m_above_water": [
+            8,
+            35
+          ],
+          "color": {
+            "hex": "#2A6351",
+            "rgb": [
+              42,
+              99,
+              81
+            ],
+            "rgb_norm": [
+              0.1647,
+              0.3882,
+              0.3176
+            ]
+          },
+          "rim": {
+            "hex": "#7AC9AE",
+            "rgb": [
+              122,
+              201,
+              174
+            ],
+            "rgb_norm": [
+              0.4784,
+              0.7882,
+              0.6824
+            ]
+          }
+        },
+        {
+          "id": "anatolian_steppe",
+          "label_tr": "Anadolu Bozkırı",
+          "elevation_m_above_water": [
+            35,
+            140
+          ],
+          "color": {
+            "hex": "#7A5A3E",
+            "rgb": [
+              122,
+              90,
+              62
+            ],
+            "rgb_norm": [
+              0.4784,
+              0.3529,
+              0.2431
+            ]
+          },
+          "rim": {
+            "hex": "#C49B74",
+            "rgb": [
+              196,
+              155,
+              116
+            ],
+            "rgb_norm": [
+              0.7686,
+              0.6078,
+              0.4549
+            ]
+          }
+        },
+        {
+          "id": "conifer_montane",
+          "label_tr": "İğne Yapraklı Orman",
+          "elevation_m_above_water": [
+            140,
+            380
+          ],
+          "color": {
+            "hex": "#1F564A",
+            "rgb": [
+              31,
+              86,
+              74
+            ],
+            "rgb_norm": [
+              0.1216,
+              0.3373,
+              0.2902
+            ]
+          },
+          "rim": {
+            "hex": "#6AB5A6",
+            "rgb": [
+              106,
+              181,
+              166
+            ],
+            "rgb_norm": [
+              0.4157,
+              0.7098,
+              0.651
+            ]
+          }
+        },
+        {
+          "id": "karst_limestone_belt",
+          "label_tr": "Karstik Kireçtaşı",
+          "elevation_m_above_water": [
+            380,
+            720
+          ],
+          "color": {
+            "hex": "#748486",
+            "rgb": [
+              116,
+              132,
+              134
+            ],
+            "rgb_norm": [
+              0.4549,
+              0.5176,
+              0.5255
+            ]
+          },
+          "rim": {
+            "hex": "#C6D8D6",
+            "rgb": [
+              198,
+              216,
+              214
+            ],
+            "rgb_norm": [
+              0.7765,
+              0.8471,
+              0.8392
+            ]
+          }
+        },
+        {
+          "id": "volcanic_basalt_tuff",
+          "label_tr": "Volkanik Bazalt & Tüf",
+          "elevation_m_above_water": [
+            720,
+            1200
+          ],
+          "color": {
+            "hex": "#464952",
+            "rgb": [
+              70,
+              73,
+              82
+            ],
+            "rgb_norm": [
+              0.2745,
+              0.2863,
+              0.3216
+            ]
+          },
+          "rim": {
+            "hex": "#8A98A4",
+            "rgb": [
+              138,
+              152,
+              164
+            ],
+            "rgb_norm": [
+              0.5412,
+              0.5961,
+              0.6431
+            ]
+          },
+          "secondary_tuff": {
+            "hex": "#63554A",
+            "rgb": [
+              99,
+              85,
+              74
+            ],
+            "rgb_norm": [
+              0.3882,
+              0.3333,
+              0.2902
+            ]
+          }
+        },
+        {
+          "id": "alpine_ridge",
+          "label_tr": "Alpin Sırt",
+          "elevation_m_above_water": [
+            1200,
+            1800
+          ],
+          "color": {
+            "hex": "#6D7D87",
+            "rgb": [
+              109,
+              125,
+              135
+            ],
+            "rgb_norm": [
+              0.4275,
+              0.4902,
+              0.5294
+            ]
+          },
+          "rim": {
+            "hex": "#B2C8CC",
+            "rgb": [
+              178,
+              200,
+              204
+            ],
+            "rgb_norm": [
+              0.698,
+              0.7843,
+              0.8
+            ]
+          }
+        },
+        {
+          "id": "summit_snow",
+          "label_tr": "Zirve / Kar",
+          "elevation_m_above_water": [
+            1800,
+            5200
+          ],
+          "color": {
+            "hex": "#B6C7CE",
+            "rgb": [
+              182,
+              199,
+              206
+            ],
+            "rgb_norm": [
+              0.7137,
+              0.7804,
+              0.8078
+            ]
+          },
+          "rim": {
+            "hex": "#E8F2F4",
+            "rgb": [
+              232,
+              242,
+              244
+            ],
+            "rgb_norm": [
+              0.9098,
+              0.949,
+              0.9569
+            ]
+          }
+        }
+      ],
+      "worldcover_class_tints": {
+        "10": {
+          "label": "tree_cover",
+          "color": {
+            "hex": "#1F564A",
+            "rgb": [
+              31,
+              86,
+              74
+            ],
+            "rgb_norm": [
+              0.1216,
+              0.3373,
+              0.2902
+            ]
+          },
+          "note": "twilight conifer pine/cedar"
+        },
+        "20": {
+          "label": "shrubland",
+          "color": {
+            "hex": "#7A5A3E",
+            "rgb": [
+              122,
+              90,
+              62
+            ],
+            "rgb_norm": [
+              0.4784,
+              0.3529,
+              0.2431
+            ]
+          },
+          "note": "warm steppe ochre-terracotta"
+        },
+        "30": {
+          "label": "grassland",
+          "color": {
+            "hex": "#8C6B48",
+            "rgb": [
+              140,
+              107,
+              72
+            ],
+            "rgb_norm": [
+              0.549,
+              0.4196,
+              0.2824
+            ]
+          },
+          "note": "dry Anatolian meadow ochre"
+        },
+        "40": {
+          "label": "cropland",
+          "color": {
+            "hex": "#6E6542",
+            "rgb": [
+              110,
+              101,
+              66
+            ],
+            "rgb_norm": [
+              0.4314,
+              0.3961,
+              0.2588
+            ]
+          },
+          "note": "muted olive agricultural terrace"
+        },
+        "50": {
+          "label": "built_up",
+          "color": {
+            "hex": "#525B63",
+            "rgb": [
+              82,
+              91,
+              99
+            ],
+            "rgb_norm": [
+              0.3216,
+              0.3569,
+              0.3882
+            ]
+          },
+          "note": "restrained slate settlement"
+        },
+        "60": {
+          "label": "bare_sparse",
+          "color": {
+            "hex": "#748486",
+            "rgb": [
+              116,
+              132,
+              134
+            ],
+            "rgb_norm": [
+              0.4549,
+              0.5176,
+              0.5255
+            ]
+          },
+          "note": "pale karst/rock default (override by lithology)"
+        },
+        "70": {
+          "label": "snow_ice",
+          "color": {
+            "hex": "#B6C7CE",
+            "rgb": [
+              182,
+              199,
+              206
+            ],
+            "rgb_norm": [
+              0.7137,
+              0.7804,
+              0.8078
+            ]
+          },
+          "note": "moonlit alpine snowpack"
+        },
+        "80": {
+          "label": "permanent_water",
+          "color": {
+            "hex": "#155B6E",
+            "rgb": [
+              21,
+              91,
+              110
+            ],
+            "rgb_norm": [
+              0.0824,
+              0.3569,
+              0.4314
+            ]
+          },
+          "note": "base tint; overridden by water_optical_presets"
+        },
+        "90": {
+          "label": "herbaceous_wetland",
+          "color": {
+            "hex": "#2A6351",
+            "rgb": [
+              42,
+              99,
+              81
+            ],
+            "rgb_norm": [
+              0.1647,
+              0.3882,
+              0.3176
+            ]
+          },
+          "note": "verdigris reedbed marsh"
+        },
+        "95": {
+          "label": "mangroves",
+          "color": {
+            "hex": "#234E46",
+            "rgb": [
+              35,
+              78,
+              70
+            ],
+            "rgb_norm": [
+              0.1373,
+              0.3059,
+              0.2745
+            ]
+          },
+          "note": "reserved ESA class"
+        },
+        "100": {
+          "label": "moss_lichen",
+          "color": {
+            "hex": "#4C6355",
+            "rgb": [
+              76,
+              99,
+              85
+            ],
+            "rgb_norm": [
+              0.298,
+              0.3882,
+              0.3333
+            ]
+          },
+          "note": "high-altitude cushion lichen"
+        }
+      },
+      "lithology_and_shore_overrides": {
+        "volcanic_basalt": {
+          "biome_refs": [
+            "van",
+            "volcanic_caldera"
+          ],
+          "shadow": {
+            "hex": "#353B45",
+            "rgb": [
+              53,
+              59,
+              69
+            ],
+            "rgb_norm": [
+              0.2078,
+              0.2314,
+              0.2706
+            ]
+          },
+          "plateau": {
+            "hex": "#4D5562",
+            "rgb": [
+              77,
+              85,
+              98
+            ],
+            "rgb_norm": [
+              0.302,
+              0.3333,
+              0.3843
+            ]
+          },
+          "rim": {
+            "hex": "#8A9AA6",
+            "rgb": [
+              138,
+              154,
+              166
+            ],
+            "rgb_norm": [
+              0.5412,
+              0.6039,
+              0.651
+            ]
+          }
+        },
+        "karst_limestone": {
+          "biome_refs": [
+            "salda",
+            "egirdir",
+            "karst_slope"
+          ],
+          "shadow": {
+            "hex": "#6E7F80",
+            "rgb": [
+              110,
+              127,
+              128
+            ],
+            "rgb_norm": [
+              0.4314,
+              0.498,
+              0.502
+            ]
+          },
+          "plateau": {
+            "hex": "#8FA2A2",
+            "rgb": [
+              143,
+              162,
+              162
+            ],
+            "rgb_norm": [
+              0.5608,
+              0.6353,
+              0.6353
+            ]
+          },
+          "rim": {
+            "hex": "#C6D8D6",
+            "rgb": [
+              198,
+              216,
+              214
+            ],
+            "rgb_norm": [
+              0.7765,
+              0.8471,
+              0.8392
+            ]
+          }
+        },
+        "hydromagnesite_shelf": {
+          "biome_refs": [
+            "salda",
+            "littoral_shelf"
+          ],
+          "wet": {
+            "hex": "#C4D2CE",
+            "rgb": [
+              196,
+              210,
+              206
+            ],
+            "rgb_norm": [
+              0.7686,
+              0.8235,
+              0.8078
+            ]
+          },
+          "plateau": {
+            "hex": "#E3ECE8",
+            "rgb": [
+              227,
+              236,
+              232
+            ],
+            "rgb_norm": [
+              0.8902,
+              0.9255,
+              0.9098
+            ]
+          },
+          "rim": {
+            "hex": "#F5FAF8",
+            "rgb": [
+              245,
+              250,
+              248
+            ],
+            "rgb_norm": [
+              0.9608,
+              0.9804,
+              0.9725
+            ]
+          }
+        },
+        "salt_polygon_crust": {
+          "biome_refs": [
+            "tuz",
+            "acigol",
+            "saline_flat"
+          ],
+          "ridge": {
+            "hex": "#B8A39B",
+            "rgb": [
+              184,
+              163,
+              155
+            ],
+            "rgb_norm": [
+              0.7216,
+              0.6392,
+              0.6078
+            ]
+          },
+          "cell": {
+            "hex": "#E0D0C6",
+            "rgb": [
+              224,
+              208,
+              198
+            ],
+            "rgb_norm": [
+              0.8784,
+              0.8157,
+              0.7765
+            ]
+          },
+          "rim": {
+            "hex": "#F3E7E0",
+            "rgb": [
+              243,
+              231,
+              224
+            ],
+            "rgb_norm": [
+              0.9529,
+              0.9059,
+              0.8784
+            ]
+          }
+        },
+        "steppe_terracotta": {
+          "biome_refs": [
+            "central_anatolia",
+            "steppe"
+          ],
+          "shadow": {
+            "hex": "#6E4E36",
+            "rgb": [
+              110,
+              78,
+              54
+            ],
+            "rgb_norm": [
+              0.4314,
+              0.3059,
+              0.2118
+            ]
+          },
+          "plateau": {
+            "hex": "#8B6445",
+            "rgb": [
+              139,
+              100,
+              69
+            ],
+            "rgb_norm": [
+              0.5451,
+              0.3922,
+              0.2706
+            ]
+          },
+          "rim": {
+            "hex": "#C49B74",
+            "rgb": [
+              196,
+              155,
+              116
+            ],
+            "rgb_norm": [
+              0.7686,
+              0.6078,
+              0.4549
+            ]
+          }
+        },
+        "twilight_conifer": {
+          "biome_refs": [
+            "taurus",
+            "salda",
+            "montane_forest"
+          ],
+          "shadow": {
+            "hex": "#163F38",
+            "rgb": [
+              22,
+              63,
+              56
+            ],
+            "rgb_norm": [
+              0.0863,
+              0.2471,
+              0.2196
+            ]
+          },
+          "plateau": {
+            "hex": "#245D50",
+            "rgb": [
+              36,
+              93,
+              80
+            ],
+            "rgb_norm": [
+              0.1412,
+              0.3647,
+              0.3137
+            ]
+          },
+          "rim": {
+            "hex": "#6AB5A6",
+            "rgb": [
+              106,
+              181,
+              166
+            ],
+            "rgb_norm": [
+              0.4157,
+              0.7098,
+              0.651
+            ]
+          }
+        }
+      },
+      "bathymetry_strata": [
+        {
+          "id": "littoral_photic",
+          "depth_m_below_water": [
+            0,
+            2
+          ],
+          "color": {
+            "hex": "#7CE2DE",
+            "rgb": [
+              124,
+              226,
+              222
+            ],
+            "rgb_norm": [
+              0.4863,
+              0.8863,
+              0.8706
+            ]
+          }
+        },
+        {
+          "id": "shallow_shelf",
+          "depth_m_below_water": [
+            2,
+            10
+          ],
+          "color": {
+            "hex": "#4AC2C4",
+            "rgb": [
+              74,
+              194,
+              196
+            ],
+            "rgb_norm": [
+              0.2902,
+              0.7608,
+              0.7686
+            ]
+          }
+        },
+        {
+          "id": "upper_slope",
+          "depth_m_below_water": [
+            10,
+            30
+          ],
+          "color": {
+            "hex": "#288D9B",
+            "rgb": [
+              40,
+              141,
+              155
+            ],
+            "rgb_norm": [
+              0.1569,
+              0.5529,
+              0.6078
+            ]
+          }
+        },
+        {
+          "id": "mesolimnion",
+          "depth_m_below_water": [
+            30,
+            80
+          ],
+          "color": {
+            "hex": "#155B6E",
+            "rgb": [
+              21,
+              91,
+              110
+            ],
+            "rgb_norm": [
+              0.0824,
+              0.3569,
+              0.4314
+            ]
+          }
+        },
+        {
+          "id": "deep_basin",
+          "depth_m_below_water": [
+            80,
+            200
+          ],
+          "color": {
+            "hex": "#0C374A",
+            "rgb": [
+              12,
+              55,
+              74
+            ],
+            "rgb_norm": [
+              0.0471,
+              0.2157,
+              0.2902
+            ]
+          }
+        },
+        {
+          "id": "abyssal_floor",
+          "depth_m_below_water": [
+            200,
+            500
+          ],
+          "color": {
+            "hex": "#061E2B",
+            "rgb": [
+              6,
+              30,
+              43
+            ],
+            "rgb_norm": [
+              0.0235,
+              0.1176,
+              0.1686
+            ]
+          }
+        }
+      ],
+      "water_optical_presets": {
+        "soda_lake": {
+          "surface": {
+            "hex": "#7CE2DE",
+            "rgb": [
+              124,
+              226,
+              222
+            ],
+            "rgb_norm": [
+              0.4863,
+              0.8863,
+              0.8706
+            ]
+          },
+          "shallow": {
+            "hex": "#4AC2C4",
+            "rgb": [
+              74,
+              194,
+              196
+            ],
+            "rgb_norm": [
+              0.2902,
+              0.7608,
+              0.7686
+            ]
+          },
+          "mid": {
+            "hex": "#288D9B",
+            "rgb": [
+              40,
+              141,
+              155
+            ],
+            "rgb_norm": [
+              0.1569,
+              0.5529,
+              0.6078
+            ]
+          },
+          "deep": {
+            "hex": "#155B6E",
+            "rgb": [
+              21,
+              91,
+              110
+            ],
+            "rgb_norm": [
+              0.0824,
+              0.3569,
+              0.4314
+            ]
+          },
+          "abyssal": {
+            "hex": "#061E2B",
+            "rgb": [
+              6,
+              30,
+              43
+            ],
+            "rgb_norm": [
+              0.0235,
+              0.1176,
+              0.1686
+            ]
+          },
+          "meniscus": {
+            "hex": "#BFE0DC",
+            "rgb": [
+              191,
+              224,
+              220
+            ],
+            "rgb_norm": [
+              0.749,
+              0.8784,
+              0.8627
+            ]
+          },
+          "caustic": {
+            "hex": "#9DF6F0",
+            "rgb": [
+              157,
+              246,
+              240
+            ],
+            "rgb_norm": [
+              0.6157,
+              0.9647,
+              0.9412
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#2A9AA8",
+            "rgb": [
+              42,
+              154,
+              168
+            ],
+            "rgb_norm": [
+              0.1647,
+              0.6039,
+              0.6588
+            ]
+          },
+          "absorption_rgb": [
+            0.42,
+            0.14,
+            0.11
+          ],
+          "opacity_range": [
+            0.58,
+            0.9
+          ]
+        },
+        "saline_pan": {
+          "surface": {
+            "hex": "#F2DAD2",
+            "rgb": [
+              242,
+              218,
+              210
+            ],
+            "rgb_norm": [
+              0.949,
+              0.8549,
+              0.8235
+            ]
+          },
+          "shallow": {
+            "hex": "#E3BCB4",
+            "rgb": [
+              227,
+              188,
+              180
+            ],
+            "rgb_norm": [
+              0.8902,
+              0.7373,
+              0.7059
+            ]
+          },
+          "mid": {
+            "hex": "#C49692",
+            "rgb": [
+              196,
+              150,
+              146
+            ],
+            "rgb_norm": [
+              0.7686,
+              0.5882,
+              0.5725
+            ]
+          },
+          "deep": {
+            "hex": "#A87A7A",
+            "rgb": [
+              168,
+              122,
+              122
+            ],
+            "rgb_norm": [
+              0.6588,
+              0.4784,
+              0.4784
+            ]
+          },
+          "abyssal": {
+            "hex": "#6D4C52",
+            "rgb": [
+              109,
+              76,
+              82
+            ],
+            "rgb_norm": [
+              0.4275,
+              0.298,
+              0.3216
+            ]
+          },
+          "meniscus": {
+            "hex": "#F7EAE5",
+            "rgb": [
+              247,
+              234,
+              229
+            ],
+            "rgb_norm": [
+              0.9686,
+              0.9176,
+              0.898
+            ]
+          },
+          "caustic": {
+            "hex": "#FCEFE9",
+            "rgb": [
+              252,
+              239,
+              233
+            ],
+            "rgb_norm": [
+              0.9882,
+              0.9373,
+              0.9137
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#C89B96",
+            "rgb": [
+              200,
+              155,
+              150
+            ],
+            "rgb_norm": [
+              0.7843,
+              0.6078,
+              0.5882
+            ]
+          },
+          "absorption_rgb": [
+            0.16,
+            0.28,
+            0.3
+          ],
+          "opacity_range": [
+            0.48,
+            0.78
+          ]
+        },
+        "oligotrophic_karst": {
+          "surface": {
+            "hex": "#9CF6EE",
+            "rgb": [
+              156,
+              246,
+              238
+            ],
+            "rgb_norm": [
+              0.6118,
+              0.9647,
+              0.9333
+            ]
+          },
+          "shallow": {
+            "hex": "#54D6D2",
+            "rgb": [
+              84,
+              214,
+              210
+            ],
+            "rgb_norm": [
+              0.3294,
+              0.8392,
+              0.8235
+            ]
+          },
+          "mid": {
+            "hex": "#269EB0",
+            "rgb": [
+              38,
+              158,
+              176
+            ],
+            "rgb_norm": [
+              0.149,
+              0.6196,
+              0.6902
+            ]
+          },
+          "deep": {
+            "hex": "#126478",
+            "rgb": [
+              18,
+              100,
+              120
+            ],
+            "rgb_norm": [
+              0.0706,
+              0.3922,
+              0.4706
+            ]
+          },
+          "abyssal": {
+            "hex": "#041E2C",
+            "rgb": [
+              4,
+              30,
+              44
+            ],
+            "rgb_norm": [
+              0.0157,
+              0.1176,
+              0.1725
+            ]
+          },
+          "meniscus": {
+            "hex": "#E2FCF9",
+            "rgb": [
+              226,
+              252,
+              249
+            ],
+            "rgb_norm": [
+              0.8863,
+              0.9882,
+              0.9765
+            ]
+          },
+          "caustic": {
+            "hex": "#BAFFF8",
+            "rgb": [
+              186,
+              255,
+              248
+            ],
+            "rgb_norm": [
+              0.7294,
+              1.0,
+              0.9725
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#2EB8BE",
+            "rgb": [
+              46,
+              184,
+              190
+            ],
+            "rgb_norm": [
+              0.1804,
+              0.7216,
+              0.7451
+            ]
+          },
+          "absorption_rgb": [
+            0.36,
+            0.09,
+            0.1
+          ],
+          "opacity_range": [
+            0.42,
+            0.84
+          ]
+        },
+        "mesotrophic_freshwater": {
+          "surface": {
+            "hex": "#7AE0CE",
+            "rgb": [
+              122,
+              224,
+              206
+            ],
+            "rgb_norm": [
+              0.4784,
+              0.8784,
+              0.8078
+            ]
+          },
+          "shallow": {
+            "hex": "#44B5A8",
+            "rgb": [
+              68,
+              181,
+              168
+            ],
+            "rgb_norm": [
+              0.2667,
+              0.7098,
+              0.6588
+            ]
+          },
+          "mid": {
+            "hex": "#22827F",
+            "rgb": [
+              34,
+              130,
+              127
+            ],
+            "rgb_norm": [
+              0.1333,
+              0.5098,
+              0.498
+            ]
+          },
+          "deep": {
+            "hex": "#12535A",
+            "rgb": [
+              18,
+              83,
+              90
+            ],
+            "rgb_norm": [
+              0.0706,
+              0.3255,
+              0.3529
+            ]
+          },
+          "abyssal": {
+            "hex": "#051C24",
+            "rgb": [
+              5,
+              28,
+              36
+            ],
+            "rgb_norm": [
+              0.0196,
+              0.1098,
+              0.1412
+            ]
+          },
+          "meniscus": {
+            "hex": "#C8EEE6",
+            "rgb": [
+              200,
+              238,
+              230
+            ],
+            "rgb_norm": [
+              0.7843,
+              0.9333,
+              0.902
+            ]
+          },
+          "caustic": {
+            "hex": "#A4F0DF",
+            "rgb": [
+              164,
+              240,
+              223
+            ],
+            "rgb_norm": [
+              0.6431,
+              0.9412,
+              0.8745
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#2A948F",
+            "rgb": [
+              42,
+              148,
+              143
+            ],
+            "rgb_norm": [
+              0.1647,
+              0.5804,
+              0.5608
+            ]
+          },
+          "absorption_rgb": [
+            0.38,
+            0.16,
+            0.2
+          ],
+          "opacity_range": [
+            0.56,
+            0.9
+          ]
+        },
+        "wetland": {
+          "surface": {
+            "hex": "#8DB89A",
+            "rgb": [
+              141,
+              184,
+              154
+            ],
+            "rgb_norm": [
+              0.5529,
+              0.7216,
+              0.6039
+            ]
+          },
+          "shallow": {
+            "hex": "#5B8E74",
+            "rgb": [
+              91,
+              142,
+              116
+            ],
+            "rgb_norm": [
+              0.3569,
+              0.5569,
+              0.4549
+            ]
+          },
+          "mid": {
+            "hex": "#366656",
+            "rgb": [
+              54,
+              102,
+              86
+            ],
+            "rgb_norm": [
+              0.2118,
+              0.4,
+              0.3373
+            ]
+          },
+          "deep": {
+            "hex": "#1F443A",
+            "rgb": [
+              31,
+              68,
+              58
+            ],
+            "rgb_norm": [
+              0.1216,
+              0.2667,
+              0.2275
+            ]
+          },
+          "abyssal": {
+            "hex": "#0E2621",
+            "rgb": [
+              14,
+              38,
+              33
+            ],
+            "rgb_norm": [
+              0.0549,
+              0.149,
+              0.1294
+            ]
+          },
+          "meniscus": {
+            "hex": "#CFE0CE",
+            "rgb": [
+              207,
+              224,
+              206
+            ],
+            "rgb_norm": [
+              0.8118,
+              0.8784,
+              0.8078
+            ]
+          },
+          "caustic": {
+            "hex": "#B5D6B2",
+            "rgb": [
+              181,
+              214,
+              178
+            ],
+            "rgb_norm": [
+              0.7098,
+              0.8392,
+              0.698
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#3C6D5D",
+            "rgb": [
+              60,
+              109,
+              93
+            ],
+            "rgb_norm": [
+              0.2353,
+              0.4275,
+              0.3647
+            ]
+          },
+          "absorption_rgb": [
+            0.34,
+            0.22,
+            0.36
+          ],
+          "opacity_range": [
+            0.62,
+            0.92
+          ]
+        }
+      },
+      "contour_inks": {
+        "izohips_rim": {
+          "hex": "#9ED4D1",
+          "rgb": [
+            158,
+            212,
+            209
+          ],
+          "rgb_norm": [
+            0.6196,
+            0.8314,
+            0.8196
+          ],
+          "alpha": 0.72
+        },
+        "izohips_warm_rim": {
+          "hex": "#E8C690",
+          "rgb": [
+            232,
+            198,
+            144
+          ],
+          "rgb_norm": [
+            0.9098,
+            0.7765,
+            0.5647
+          ],
+          "alpha": 0.48
+        },
+        "izohips_crease": {
+          "hex": "#051217",
+          "rgb": [
+            5,
+            18,
+            23
+          ],
+          "rgb_norm": [
+            0.0196,
+            0.0706,
+            0.0902
+          ],
+          "alpha": 0.55
+        },
+        "izobat_step": {
+          "hex": "#BFE0DC",
+          "rgb": [
+            191,
+            224,
+            220
+          ],
+          "rgb_norm": [
+            0.749,
+            0.8784,
+            0.8627
+          ],
+          "alpha": 0.36
+        },
+        "waterline_meniscus": {
+          "hex": "#BFE0DC",
+          "rgb": [
+            191,
+            224,
+            220
+          ],
+          "rgb_norm": [
+            0.749,
+            0.8784,
+            0.8627
+          ],
+          "alpha": 0.92
+        }
+      },
+      "cutaway_plinth": {
+        "face_left": {
+          "hex": "#0B1A22",
+          "rgb": [
+            11,
+            26,
+            34
+          ],
+          "rgb_norm": [
+            0.0431,
+            0.102,
+            0.1333
+          ]
+        },
+        "face_right": {
+          "hex": "#050E13",
+          "rgb": [
+            5,
+            14,
+            19
+          ],
+          "rgb_norm": [
+            0.0196,
+            0.0549,
+            0.0745
+          ]
+        },
+        "base_deep": {
+          "hex": "#03090C",
+          "rgb": [
+            3,
+            9,
+            12
+          ],
+          "rgb_norm": [
+            0.0118,
+            0.0353,
+            0.0471
+          ]
+        },
+        "strata_band_a": {
+          "hex": "#17323C",
+          "rgb": [
+            23,
+            50,
+            60
+          ],
+          "rgb_norm": [
+            0.0902,
+            0.1961,
+            0.2353
+          ]
+        },
+        "strata_band_b": {
+          "hex": "#244A54",
+          "rgb": [
+            36,
+            74,
+            84
+          ],
+          "rgb_norm": [
+            0.1412,
+            0.2902,
+            0.3294
+          ]
+        },
+        "fracture_seam": {
+          "hex": "#C87D4B",
+          "rgb": [
+            200,
+            125,
+            75
+          ],
+          "rgb_norm": [
+            0.7843,
+            0.4902,
+            0.2941
+          ]
+        },
+        "corner_rim": {
+          "hex": "#5E9EA2",
+          "rgb": [
+            94,
+            158,
+            162
+          ],
+          "rgb_norm": [
+            0.3686,
+            0.6196,
+            0.6353
+          ]
+        }
+      },
+      "ui_tokens": {
+        "bg": {
+          "hex": "#06171C",
+          "rgb": [
+            6,
+            23,
+            28
+          ],
+          "rgb_norm": [
+            0.0235,
+            0.0902,
+            0.1098
+          ]
+        },
+        "surface": {
+          "hex": "#0A2026",
+          "rgb": [
+            10,
+            32,
+            38
+          ],
+          "rgb_norm": [
+            0.0392,
+            0.1255,
+            0.149
+          ]
+        },
+        "surface_2": {
+          "hex": "#0F2A30",
+          "rgb": [
+            15,
+            42,
+            48
+          ],
+          "rgb_norm": [
+            0.0588,
+            0.1647,
+            0.1882
+          ]
+        },
+        "petrol": {
+          "hex": "#12343A",
+          "rgb": [
+            18,
+            52,
+            58
+          ],
+          "rgb_norm": [
+            0.0706,
+            0.2039,
+            0.2275
+          ]
+        },
+        "glass_solid": {
+          "hex": "#0B2026",
+          "rgb": [
+            11,
+            32,
+            38
+          ],
+          "rgb_norm": [
+            0.0431,
+            0.1255,
+            0.149
+          ]
+        },
+        "text": {
+          "hex": "#F4EAD8",
+          "rgb": [
+            244,
+            234,
+            216
+          ],
+          "rgb_norm": [
+            0.9569,
+            0.9176,
+            0.8471
+          ]
+        },
+        "text_2": {
+          "hex": "#D6DFDA",
+          "rgb": [
+            214,
+            223,
+            218
+          ],
+          "rgb_norm": [
+            0.8392,
+            0.8745,
+            0.8549
+          ]
+        },
+        "text_muted": {
+          "hex": "#A9BEBC",
+          "rgb": [
+            169,
+            190,
+            188
+          ],
+          "rgb_norm": [
+            0.6627,
+            0.7451,
+            0.7373
+          ]
+        },
+        "teal": {
+          "hex": "#58BEC0",
+          "rgb": [
+            88,
+            190,
+            192
+          ],
+          "rgb_norm": [
+            0.3451,
+            0.7451,
+            0.7529
+          ]
+        },
+        "bio": {
+          "hex": "#BFE0DC",
+          "rgb": [
+            191,
+            224,
+            220
+          ],
+          "rgb_norm": [
+            0.749,
+            0.8784,
+            0.8627
+          ]
+        },
+        "gold": {
+          "hex": "#F4D8A2",
+          "rgb": [
+            244,
+            216,
+            162
+          ],
+          "rgb_norm": [
+            0.9569,
+            0.8471,
+            0.6353
+          ]
+        },
+        "amber": {
+          "hex": "#D98A54",
+          "rgb": [
+            217,
+            138,
+            84
+          ],
+          "rgb_norm": [
+            0.851,
+            0.5412,
+            0.3294
+          ]
+        },
+        "danger_bg": {
+          "hex": "#2A1A12",
+          "rgb": [
+            42,
+            26,
+            18
+          ],
+          "rgb_norm": [
+            0.1647,
+            0.102,
+            0.0706
+          ]
+        },
+        "danger_text": {
+          "hex": "#F7D9BC",
+          "rgb": [
+            247,
+            217,
+            188
+          ],
+          "rgb_norm": [
+            0.9686,
+            0.851,
+            0.7373
+          ]
+        }
+      },
+      "wcag_contrast_audit": {
+        "all_pass": true,
+        "minimum_ratio": 4.89,
+        "minimum_pair": "amber_on_petrol",
+        "pairs": {
+          "text_on_bg": {
+            "fg": "#F4EAD8",
+            "bg": "#06171C",
+            "ratio": 15.35,
+            "floor": 4.5,
+            "pass": true
+          },
+          "text_on_surface": {
+            "fg": "#F4EAD8",
+            "bg": "#0A2026",
+            "ratio": 14.11,
+            "floor": 4.5,
+            "pass": true
+          },
+          "text_2_on_surface_2": {
+            "fg": "#D6DFDA",
+            "bg": "#0F2A30",
+            "ratio": 11.07,
+            "floor": 4.5,
+            "pass": true
+          },
+          "muted_on_bg": {
+            "fg": "#A9BEBC",
+            "bg": "#06171C",
+            "ratio": 9.4,
+            "floor": 4.5,
+            "pass": true
+          },
+          "muted_on_petrol": {
+            "fg": "#A9BEBC",
+            "bg": "#12343A",
+            "ratio": 6.83,
+            "floor": 4.5,
+            "pass": true
+          },
+          "teal_on_bg": {
+            "fg": "#58BEC0",
+            "bg": "#06171C",
+            "ratio": 8.32,
+            "floor": 4.5,
+            "pass": true
+          },
+          "bio_on_surface": {
+            "fg": "#BFE0DC",
+            "bg": "#0A2026",
+            "ratio": 11.95,
+            "floor": 4.5,
+            "pass": true
+          },
+          "gold_on_bg": {
+            "fg": "#F4D8A2",
+            "bg": "#06171C",
+            "ratio": 13.24,
+            "floor": 4.5,
+            "pass": true
+          },
+          "amber_on_petrol": {
+            "fg": "#D98A54",
+            "bg": "#12343A",
+            "ratio": 4.89,
+            "floor": 4.5,
+            "pass": true
+          },
+          "danger_text_on_danger_bg": {
+            "fg": "#F7D9BC",
+            "bg": "#2A1A12",
+            "ratio": 12.44,
+            "floor": 4.5,
+            "pass": true
+          },
+          "ink_on_bio_chip": {
+            "fg": "#06171C",
+            "bg": "#BFE0DC",
+            "ratio": 13.0,
+            "floor": 4.5,
+            "pass": true
+          }
+        }
+      }
+    },
+    "daylight_imhof": {
+      "id": "daylight_imhof",
+      "label": "Sculpted Terraced Hydrographic Relief — Godus × Imhof (Concept 01 — Secondary Data-Only Toggle)",
+      "concept_ref": "concept-1-sculpted-imhof",
+      "role": "secondary_toggle_data_only",
+      "chroma_note": "Optional daylight cartographic preset for owner morning review; shares the exact same entity-atlas-v1.webp sprites (zero extra sprites).",
+      "elevation_strata": [
+        {
+          "id": "littoral_shore",
+          "label_tr": "Kıyı Şeridi",
+          "elevation_m_above_water": [
+            0,
+            8
+          ],
+          "color": {
+            "hex": "#DDD2B8",
+            "rgb": [
+              221,
+              210,
+              184
+            ],
+            "rgb_norm": [
+              0.8667,
+              0.8235,
+              0.7216
+            ]
+          },
+          "rim": {
+            "hex": "#FFF8E8",
+            "rgb": [
+              255,
+              248,
+              232
+            ],
+            "rgb_norm": [
+              1.0,
+              0.9725,
+              0.9098
+            ]
+          }
+        },
+        {
+          "id": "riparian_wetland",
+          "label_tr": "Kıyı / Sulak Alan",
+          "elevation_m_above_water": [
+            8,
+            35
+          ],
+          "color": {
+            "hex": "#8FAF7A",
+            "rgb": [
+              143,
+              175,
+              122
+            ],
+            "rgb_norm": [
+              0.5608,
+              0.6863,
+              0.4784
+            ]
+          },
+          "rim": {
+            "hex": "#F2F7EB",
+            "rgb": [
+              242,
+              247,
+              235
+            ],
+            "rgb_norm": [
+              0.949,
+              0.9686,
+              0.9216
+            ]
+          }
+        },
+        {
+          "id": "anatolian_steppe",
+          "label_tr": "Anadolu Bozkırı",
+          "elevation_m_above_water": [
+            35,
+            140
+          ],
+          "color": {
+            "hex": "#C8B486",
+            "rgb": [
+              200,
+              180,
+              134
+            ],
+            "rgb_norm": [
+              0.7843,
+              0.7059,
+              0.5255
+            ]
+          },
+          "rim": {
+            "hex": "#FFF6DF",
+            "rgb": [
+              255,
+              246,
+              223
+            ],
+            "rgb_norm": [
+              1.0,
+              0.9647,
+              0.8745
+            ]
+          }
+        },
+        {
+          "id": "conifer_montane",
+          "label_tr": "İğne Yapraklı Orman",
+          "elevation_m_above_water": [
+            140,
+            380
+          ],
+          "color": {
+            "hex": "#4E7458",
+            "rgb": [
+              78,
+              116,
+              88
+            ],
+            "rgb_norm": [
+              0.3059,
+              0.4549,
+              0.3451
+            ]
+          },
+          "rim": {
+            "hex": "#DCE8DB",
+            "rgb": [
+              220,
+              232,
+              219
+            ],
+            "rgb_norm": [
+              0.8627,
+              0.9098,
+              0.8588
+            ]
+          }
+        },
+        {
+          "id": "karst_limestone_belt",
+          "label_tr": "Karstik Kireçtaşı",
+          "elevation_m_above_water": [
+            380,
+            720
+          ],
+          "color": {
+            "hex": "#7A8A6E",
+            "rgb": [
+              122,
+              138,
+              110
+            ],
+            "rgb_norm": [
+              0.4784,
+              0.5412,
+              0.4314
+            ]
+          },
+          "rim": {
+            "hex": "#F2EFE6",
+            "rgb": [
+              242,
+              239,
+              230
+            ],
+            "rgb_norm": [
+              0.949,
+              0.9373,
+              0.902
+            ]
+          }
+        },
+        {
+          "id": "volcanic_basalt_tuff",
+          "label_tr": "Volkanik Bazalt & Tüf",
+          "elevation_m_above_water": [
+            720,
+            1200
+          ],
+          "color": {
+            "hex": "#9E8A74",
+            "rgb": [
+              158,
+              138,
+              116
+            ],
+            "rgb_norm": [
+              0.6196,
+              0.5412,
+              0.4549
+            ]
+          },
+          "rim": {
+            "hex": "#F7F2E8",
+            "rgb": [
+              247,
+              242,
+              232
+            ],
+            "rgb_norm": [
+              0.9686,
+              0.949,
+              0.9098
+            ]
+          },
+          "secondary_tuff": {
+            "hex": "#B5A08B",
+            "rgb": [
+              181,
+              160,
+              139
+            ],
+            "rgb_norm": [
+              0.7098,
+              0.6275,
+              0.5451
+            ]
+          }
+        },
+        {
+          "id": "alpine_ridge",
+          "label_tr": "Alpin Sırt",
+          "elevation_m_above_water": [
+            1200,
+            1800
+          ],
+          "color": {
+            "hex": "#B7ADA2",
+            "rgb": [
+              183,
+              173,
+              162
+            ],
+            "rgb_norm": [
+              0.7176,
+              0.6784,
+              0.6353
+            ]
+          },
+          "rim": {
+            "hex": "#FAF8F2",
+            "rgb": [
+              250,
+              248,
+              242
+            ],
+            "rgb_norm": [
+              0.9804,
+              0.9725,
+              0.949
+            ]
+          }
+        },
+        {
+          "id": "summit_snow",
+          "label_tr": "Zirve / Kar",
+          "elevation_m_above_water": [
+            1800,
+            5200
+          ],
+          "color": {
+            "hex": "#EDEBE6",
+            "rgb": [
+              237,
+              235,
+              230
+            ],
+            "rgb_norm": [
+              0.9294,
+              0.9216,
+              0.902
+            ]
+          },
+          "rim": {
+            "hex": "#FFFFFF",
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "rgb_norm": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        }
+      ],
+      "worldcover_class_tints": {
+        "10": {
+          "label": "tree_cover",
+          "color": {
+            "hex": "#4E7458",
+            "rgb": [
+              78,
+              116,
+              88
+            ],
+            "rgb_norm": [
+              0.3059,
+              0.4549,
+              0.3451
+            ]
+          }
+        },
+        "20": {
+          "label": "shrubland",
+          "color": {
+            "hex": "#C8B486",
+            "rgb": [
+              200,
+              180,
+              134
+            ],
+            "rgb_norm": [
+              0.7843,
+              0.7059,
+              0.5255
+            ]
+          }
+        },
+        "30": {
+          "label": "grassland",
+          "color": {
+            "hex": "#B6C08A",
+            "rgb": [
+              182,
+              192,
+              138
+            ],
+            "rgb_norm": [
+              0.7137,
+              0.7529,
+              0.5412
+            ]
+          }
+        },
+        "40": {
+          "label": "cropland",
+          "color": {
+            "hex": "#C9B97E",
+            "rgb": [
+              201,
+              185,
+              126
+            ],
+            "rgb_norm": [
+              0.7882,
+              0.7255,
+              0.4941
+            ]
+          }
+        },
+        "50": {
+          "label": "built_up",
+          "color": {
+            "hex": "#989A96",
+            "rgb": [
+              152,
+              154,
+              150
+            ],
+            "rgb_norm": [
+              0.5961,
+              0.6039,
+              0.5882
+            ]
+          }
+        },
+        "60": {
+          "label": "bare_sparse",
+          "color": {
+            "hex": "#C2B9A8",
+            "rgb": [
+              194,
+              185,
+              168
+            ],
+            "rgb_norm": [
+              0.7608,
+              0.7255,
+              0.6588
+            ]
+          }
+        },
+        "70": {
+          "label": "snow_ice",
+          "color": {
+            "hex": "#EDEBE6",
+            "rgb": [
+              237,
+              235,
+              230
+            ],
+            "rgb_norm": [
+              0.9294,
+              0.9216,
+              0.902
+            ]
+          }
+        },
+        "80": {
+          "label": "permanent_water",
+          "color": {
+            "hex": "#2F8B95",
+            "rgb": [
+              47,
+              139,
+              149
+            ],
+            "rgb_norm": [
+              0.1843,
+              0.5451,
+              0.5843
+            ]
+          }
+        },
+        "90": {
+          "label": "herbaceous_wetland",
+          "color": {
+            "hex": "#8FAF7A",
+            "rgb": [
+              143,
+              175,
+              122
+            ],
+            "rgb_norm": [
+              0.5608,
+              0.6863,
+              0.4784
+            ]
+          }
+        },
+        "95": {
+          "label": "mangroves",
+          "color": {
+            "hex": "#5D8063",
+            "rgb": [
+              93,
+              128,
+              99
+            ],
+            "rgb_norm": [
+              0.3647,
+              0.502,
+              0.3882
+            ]
+          }
+        },
+        "100": {
+          "label": "moss_lichen",
+          "color": {
+            "hex": "#9CA884",
+            "rgb": [
+              156,
+              168,
+              132
+            ],
+            "rgb_norm": [
+              0.6118,
+              0.6588,
+              0.5176
+            ]
+          }
+        }
+      },
+      "lithology_and_shore_overrides": {
+        "volcanic_basalt": {
+          "biome_refs": [
+            "van",
+            "volcanic_caldera"
+          ],
+          "shadow": {
+            "hex": "#333A40",
+            "rgb": [
+              51,
+              58,
+              64
+            ],
+            "rgb_norm": [
+              0.2,
+              0.2275,
+              0.251
+            ]
+          },
+          "plateau": {
+            "hex": "#4E565E",
+            "rgb": [
+              78,
+              86,
+              94
+            ],
+            "rgb_norm": [
+              0.3059,
+              0.3373,
+              0.3686
+            ]
+          },
+          "rim": {
+            "hex": "#9EA6AC",
+            "rgb": [
+              158,
+              166,
+              172
+            ],
+            "rgb_norm": [
+              0.6196,
+              0.651,
+              0.6745
+            ]
+          }
+        },
+        "karst_limestone": {
+          "biome_refs": [
+            "salda",
+            "egirdir",
+            "karst_slope"
+          ],
+          "shadow": {
+            "hex": "#8C887D",
+            "rgb": [
+              140,
+              136,
+              125
+            ],
+            "rgb_norm": [
+              0.549,
+              0.5333,
+              0.4902
+            ]
+          },
+          "plateau": {
+            "hex": "#CFCAC0",
+            "rgb": [
+              207,
+              202,
+              192
+            ],
+            "rgb_norm": [
+              0.8118,
+              0.7922,
+              0.7529
+            ]
+          },
+          "rim": {
+            "hex": "#F5F2EA",
+            "rgb": [
+              245,
+              242,
+              234
+            ],
+            "rgb_norm": [
+              0.9608,
+              0.949,
+              0.9176
+            ]
+          }
+        },
+        "hydromagnesite_shelf": {
+          "biome_refs": [
+            "salda",
+            "littoral_shelf"
+          ],
+          "wet": {
+            "hex": "#E6E2D8",
+            "rgb": [
+              230,
+              226,
+              216
+            ],
+            "rgb_norm": [
+              0.902,
+              0.8863,
+              0.8471
+            ]
+          },
+          "plateau": {
+            "hex": "#F2EFE6",
+            "rgb": [
+              242,
+              239,
+              230
+            ],
+            "rgb_norm": [
+              0.949,
+              0.9373,
+              0.902
+            ]
+          },
+          "rim": {
+            "hex": "#FFFFFF",
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "rgb_norm": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "salt_polygon_crust": {
+          "biome_refs": [
+            "tuz",
+            "acigol",
+            "saline_flat"
+          ],
+          "ridge": {
+            "hex": "#C8B8A2",
+            "rgb": [
+              200,
+              184,
+              162
+            ],
+            "rgb_norm": [
+              0.7843,
+              0.7216,
+              0.6353
+            ]
+          },
+          "cell": {
+            "hex": "#EFEAE0",
+            "rgb": [
+              239,
+              234,
+              224
+            ],
+            "rgb_norm": [
+              0.9373,
+              0.9176,
+              0.8784
+            ]
+          },
+          "rim": {
+            "hex": "#FCF9F2",
+            "rgb": [
+              252,
+              249,
+              242
+            ],
+            "rgb_norm": [
+              0.9882,
+              0.9765,
+              0.949
+            ]
+          }
+        },
+        "steppe_terracotta": {
+          "biome_refs": [
+            "central_anatolia",
+            "steppe"
+          ],
+          "shadow": {
+            "hex": "#9B7A56",
+            "rgb": [
+              155,
+              122,
+              86
+            ],
+            "rgb_norm": [
+              0.6078,
+              0.4784,
+              0.3373
+            ]
+          },
+          "plateau": {
+            "hex": "#C8B486",
+            "rgb": [
+              200,
+              180,
+              134
+            ],
+            "rgb_norm": [
+              0.7843,
+              0.7059,
+              0.5255
+            ]
+          },
+          "rim": {
+            "hex": "#F7EBD2",
+            "rgb": [
+              247,
+              235,
+              210
+            ],
+            "rgb_norm": [
+              0.9686,
+              0.9216,
+              0.8235
+            ]
+          }
+        },
+        "twilight_conifer": {
+          "biome_refs": [
+            "taurus",
+            "salda",
+            "montane_forest"
+          ],
+          "shadow": {
+            "hex": "#324F3C",
+            "rgb": [
+              50,
+              79,
+              60
+            ],
+            "rgb_norm": [
+              0.1961,
+              0.3098,
+              0.2353
+            ]
+          },
+          "plateau": {
+            "hex": "#4E7458",
+            "rgb": [
+              78,
+              116,
+              88
+            ],
+            "rgb_norm": [
+              0.3059,
+              0.4549,
+              0.3451
+            ]
+          },
+          "rim": {
+            "hex": "#BBD1BC",
+            "rgb": [
+              187,
+              209,
+              188
+            ],
+            "rgb_norm": [
+              0.7333,
+              0.8196,
+              0.7373
+            ]
+          }
+        }
+      },
+      "bathymetry_strata": [
+        {
+          "id": "littoral_photic",
+          "depth_m_below_water": [
+            0,
+            2
+          ],
+          "color": {
+            "hex": "#8AD4D1",
+            "rgb": [
+              138,
+              212,
+              209
+            ],
+            "rgb_norm": [
+              0.5412,
+              0.8314,
+              0.8196
+            ]
+          }
+        },
+        {
+          "id": "shallow_shelf",
+          "depth_m_below_water": [
+            2,
+            10
+          ],
+          "color": {
+            "hex": "#56B4B7",
+            "rgb": [
+              86,
+              180,
+              183
+            ],
+            "rgb_norm": [
+              0.3373,
+              0.7059,
+              0.7176
+            ]
+          }
+        },
+        {
+          "id": "upper_slope",
+          "depth_m_below_water": [
+            10,
+            30
+          ],
+          "color": {
+            "hex": "#2F8B95",
+            "rgb": [
+              47,
+              139,
+              149
+            ],
+            "rgb_norm": [
+              0.1843,
+              0.5451,
+              0.5843
+            ]
+          }
+        },
+        {
+          "id": "mesolimnion",
+          "depth_m_below_water": [
+            30,
+            80
+          ],
+          "color": {
+            "hex": "#1D6472",
+            "rgb": [
+              29,
+              100,
+              114
+            ],
+            "rgb_norm": [
+              0.1137,
+              0.3922,
+              0.4471
+            ]
+          }
+        },
+        {
+          "id": "deep_basin",
+          "depth_m_below_water": [
+            80,
+            200
+          ],
+          "color": {
+            "hex": "#134452",
+            "rgb": [
+              19,
+              68,
+              82
+            ],
+            "rgb_norm": [
+              0.0745,
+              0.2667,
+              0.3216
+            ]
+          }
+        },
+        {
+          "id": "abyssal_floor",
+          "depth_m_below_water": [
+            200,
+            500
+          ],
+          "color": {
+            "hex": "#0C2C38",
+            "rgb": [
+              12,
+              44,
+              56
+            ],
+            "rgb_norm": [
+              0.0471,
+              0.1725,
+              0.2196
+            ]
+          }
+        }
+      ],
+      "water_optical_presets": {
+        "soda_lake": {
+          "surface": {
+            "hex": "#8AD4D1",
+            "rgb": [
+              138,
+              212,
+              209
+            ],
+            "rgb_norm": [
+              0.5412,
+              0.8314,
+              0.8196
+            ]
+          },
+          "shallow": {
+            "hex": "#56B4B7",
+            "rgb": [
+              86,
+              180,
+              183
+            ],
+            "rgb_norm": [
+              0.3373,
+              0.7059,
+              0.7176
+            ]
+          },
+          "mid": {
+            "hex": "#2F8B95",
+            "rgb": [
+              47,
+              139,
+              149
+            ],
+            "rgb_norm": [
+              0.1843,
+              0.5451,
+              0.5843
+            ]
+          },
+          "deep": {
+            "hex": "#1D6472",
+            "rgb": [
+              29,
+              100,
+              114
+            ],
+            "rgb_norm": [
+              0.1137,
+              0.3922,
+              0.4471
+            ]
+          },
+          "abyssal": {
+            "hex": "#0C2C38",
+            "rgb": [
+              12,
+              44,
+              56
+            ],
+            "rgb_norm": [
+              0.0471,
+              0.1725,
+              0.2196
+            ]
+          },
+          "meniscus": {
+            "hex": "#EAF9F8",
+            "rgb": [
+              234,
+              249,
+              248
+            ],
+            "rgb_norm": [
+              0.9176,
+              0.9765,
+              0.9725
+            ]
+          },
+          "caustic": {
+            "hex": "#DCF7F5",
+            "rgb": [
+              220,
+              247,
+              245
+            ],
+            "rgb_norm": [
+              0.8627,
+              0.9686,
+              0.9608
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#257785",
+            "rgb": [
+              37,
+              119,
+              133
+            ],
+            "rgb_norm": [
+              0.1451,
+              0.4667,
+              0.5216
+            ]
+          },
+          "absorption_rgb": [
+            0.4,
+            0.14,
+            0.12
+          ],
+          "opacity_range": [
+            0.54,
+            0.88
+          ]
+        },
+        "saline_pan": {
+          "surface": {
+            "hex": "#F6E8E4",
+            "rgb": [
+              246,
+              232,
+              228
+            ],
+            "rgb_norm": [
+              0.9647,
+              0.9098,
+              0.8941
+            ]
+          },
+          "shallow": {
+            "hex": "#F0D5CE",
+            "rgb": [
+              240,
+              213,
+              206
+            ],
+            "rgb_norm": [
+              0.9412,
+              0.8353,
+              0.8078
+            ]
+          },
+          "mid": {
+            "hex": "#E6BEB5",
+            "rgb": [
+              230,
+              190,
+              181
+            ],
+            "rgb_norm": [
+              0.902,
+              0.7451,
+              0.7098
+            ]
+          },
+          "deep": {
+            "hex": "#DBA69B",
+            "rgb": [
+              219,
+              166,
+              155
+            ],
+            "rgb_norm": [
+              0.8588,
+              0.651,
+              0.6078
+            ]
+          },
+          "abyssal": {
+            "hex": "#C2938A",
+            "rgb": [
+              194,
+              147,
+              138
+            ],
+            "rgb_norm": [
+              0.7608,
+              0.5765,
+              0.5412
+            ]
+          },
+          "meniscus": {
+            "hex": "#FFFFFF",
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "rgb_norm": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "caustic": {
+            "hex": "#FFF6F3",
+            "rgb": [
+              255,
+              246,
+              243
+            ],
+            "rgb_norm": [
+              1.0,
+              0.9647,
+              0.9529
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#DDB8B0",
+            "rgb": [
+              221,
+              184,
+              176
+            ],
+            "rgb_norm": [
+              0.8667,
+              0.7216,
+              0.6902
+            ]
+          },
+          "absorption_rgb": [
+            0.14,
+            0.24,
+            0.26
+          ],
+          "opacity_range": [
+            0.44,
+            0.72
+          ]
+        },
+        "oligotrophic_karst": {
+          "surface": {
+            "hex": "#B4ECE5",
+            "rgb": [
+              180,
+              236,
+              229
+            ],
+            "rgb_norm": [
+              0.7059,
+              0.9255,
+              0.898
+            ]
+          },
+          "shallow": {
+            "hex": "#68D0C8",
+            "rgb": [
+              104,
+              208,
+              200
+            ],
+            "rgb_norm": [
+              0.4078,
+              0.8157,
+              0.7843
+            ]
+          },
+          "mid": {
+            "hex": "#2CA8AE",
+            "rgb": [
+              44,
+              168,
+              174
+            ],
+            "rgb_norm": [
+              0.1725,
+              0.6588,
+              0.6824
+            ]
+          },
+          "deep": {
+            "hex": "#177586",
+            "rgb": [
+              23,
+              117,
+              134
+            ],
+            "rgb_norm": [
+              0.0902,
+              0.4588,
+              0.5255
+            ]
+          },
+          "abyssal": {
+            "hex": "#0A3140",
+            "rgb": [
+              10,
+              49,
+              64
+            ],
+            "rgb_norm": [
+              0.0392,
+              0.1922,
+              0.251
+            ]
+          },
+          "meniscus": {
+            "hex": "#F2FFFD",
+            "rgb": [
+              242,
+              255,
+              253
+            ],
+            "rgb_norm": [
+              0.949,
+              1.0,
+              0.9922
+            ]
+          },
+          "caustic": {
+            "hex": "#E2FCFA",
+            "rgb": [
+              226,
+              252,
+              250
+            ],
+            "rgb_norm": [
+              0.8863,
+              0.9882,
+              0.9804
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#2CC4BE",
+            "rgb": [
+              44,
+              196,
+              190
+            ],
+            "rgb_norm": [
+              0.1725,
+              0.7686,
+              0.7451
+            ]
+          },
+          "absorption_rgb": [
+            0.34,
+            0.08,
+            0.09
+          ],
+          "opacity_range": [
+            0.38,
+            0.82
+          ]
+        },
+        "mesotrophic_freshwater": {
+          "surface": {
+            "hex": "#9AD9C8",
+            "rgb": [
+              154,
+              217,
+              200
+            ],
+            "rgb_norm": [
+              0.6039,
+              0.851,
+              0.7843
+            ]
+          },
+          "shallow": {
+            "hex": "#5FB6AC",
+            "rgb": [
+              95,
+              182,
+              172
+            ],
+            "rgb_norm": [
+              0.3725,
+              0.7137,
+              0.6745
+            ]
+          },
+          "mid": {
+            "hex": "#358E8F",
+            "rgb": [
+              53,
+              142,
+              143
+            ],
+            "rgb_norm": [
+              0.2078,
+              0.5569,
+              0.5608
+            ]
+          },
+          "deep": {
+            "hex": "#206870",
+            "rgb": [
+              32,
+              104,
+              112
+            ],
+            "rgb_norm": [
+              0.1255,
+              0.4078,
+              0.4392
+            ]
+          },
+          "abyssal": {
+            "hex": "#0F323A",
+            "rgb": [
+              15,
+              50,
+              58
+            ],
+            "rgb_norm": [
+              0.0588,
+              0.1961,
+              0.2275
+            ]
+          },
+          "meniscus": {
+            "hex": "#E8F7F2",
+            "rgb": [
+              232,
+              247,
+              242
+            ],
+            "rgb_norm": [
+              0.9098,
+              0.9686,
+              0.949
+            ]
+          },
+          "caustic": {
+            "hex": "#D2EFE7",
+            "rgb": [
+              210,
+              239,
+              231
+            ],
+            "rgb_norm": [
+              0.8235,
+              0.9373,
+              0.9059
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#35958E",
+            "rgb": [
+              53,
+              149,
+              142
+            ],
+            "rgb_norm": [
+              0.2078,
+              0.5843,
+              0.5569
+            ]
+          },
+          "absorption_rgb": [
+            0.36,
+            0.16,
+            0.18
+          ],
+          "opacity_range": [
+            0.52,
+            0.88
+          ]
+        },
+        "wetland": {
+          "surface": {
+            "hex": "#B8CEAA",
+            "rgb": [
+              184,
+              206,
+              170
+            ],
+            "rgb_norm": [
+              0.7216,
+              0.8078,
+              0.6667
+            ]
+          },
+          "shallow": {
+            "hex": "#8EB282",
+            "rgb": [
+              142,
+              178,
+              130
+            ],
+            "rgb_norm": [
+              0.5569,
+              0.698,
+              0.5098
+            ]
+          },
+          "mid": {
+            "hex": "#5D8760",
+            "rgb": [
+              93,
+              135,
+              96
+            ],
+            "rgb_norm": [
+              0.3647,
+              0.5294,
+              0.3765
+            ]
+          },
+          "deep": {
+            "hex": "#3C6248",
+            "rgb": [
+              60,
+              98,
+              72
+            ],
+            "rgb_norm": [
+              0.2353,
+              0.3843,
+              0.2824
+            ]
+          },
+          "abyssal": {
+            "hex": "#223B2B",
+            "rgb": [
+              34,
+              59,
+              43
+            ],
+            "rgb_norm": [
+              0.1333,
+              0.2314,
+              0.1686
+            ]
+          },
+          "meniscus": {
+            "hex": "#ECF2E6",
+            "rgb": [
+              236,
+              242,
+              230
+            ],
+            "rgb_norm": [
+              0.9255,
+              0.949,
+              0.902
+            ]
+          },
+          "caustic": {
+            "hex": "#DCE8D2",
+            "rgb": [
+              220,
+              232,
+              210
+            ],
+            "rgb_norm": [
+              0.8627,
+              0.9098,
+              0.8235
+            ]
+          },
+          "cutaway_glass": {
+            "hex": "#6B9167",
+            "rgb": [
+              107,
+              145,
+              103
+            ],
+            "rgb_norm": [
+              0.4196,
+              0.5686,
+              0.4039
+            ]
+          },
+          "absorption_rgb": [
+            0.3,
+            0.2,
+            0.34
+          ],
+          "opacity_range": [
+            0.58,
+            0.9
+          ]
+        }
+      },
+      "contour_inks": {
+        "izohips_rim": {
+          "hex": "#FFF8E8",
+          "rgb": [
+            255,
+            248,
+            232
+          ],
+          "rgb_norm": [
+            1.0,
+            0.9725,
+            0.9098
+          ],
+          "alpha": 0.56
+        },
+        "izohips_warm_rim": {
+          "hex": "#E8DAC0",
+          "rgb": [
+            232,
+            218,
+            192
+          ],
+          "rgb_norm": [
+            0.9098,
+            0.8549,
+            0.7529
+          ],
+          "alpha": 0.42
+        },
+        "izohips_crease": {
+          "hex": "#2C3A3F",
+          "rgb": [
+            44,
+            58,
+            63
+          ],
+          "rgb_norm": [
+            0.1725,
+            0.2275,
+            0.2471
+          ],
+          "alpha": 0.26
+        },
+        "izobat_step": {
+          "hex": "#EAF9F8",
+          "rgb": [
+            234,
+            249,
+            248
+          ],
+          "rgb_norm": [
+            0.9176,
+            0.9765,
+            0.9725
+          ],
+          "alpha": 0.38
+        },
+        "waterline_meniscus": {
+          "hex": "#EAF9F8",
+          "rgb": [
+            234,
+            249,
+            248
+          ],
+          "rgb_norm": [
+            0.9176,
+            0.9765,
+            0.9725
+          ],
+          "alpha": 0.92
+        }
+      },
+      "cutaway_plinth": {
+        "face_left": {
+          "hex": "#262D33",
+          "rgb": [
+            38,
+            45,
+            51
+          ],
+          "rgb_norm": [
+            0.149,
+            0.1765,
+            0.2
+          ]
+        },
+        "face_right": {
+          "hex": "#1C2227",
+          "rgb": [
+            28,
+            34,
+            39
+          ],
+          "rgb_norm": [
+            0.1098,
+            0.1333,
+            0.1529
+          ]
+        },
+        "base_deep": {
+          "hex": "#171C21",
+          "rgb": [
+            23,
+            28,
+            33
+          ],
+          "rgb_norm": [
+            0.0902,
+            0.1098,
+            0.1294
+          ]
+        },
+        "strata_band_a": {
+          "hex": "#343C42",
+          "rgb": [
+            52,
+            60,
+            66
+          ],
+          "rgb_norm": [
+            0.2039,
+            0.2353,
+            0.2588
+          ]
+        },
+        "strata_band_b": {
+          "hex": "#4A463E",
+          "rgb": [
+            74,
+            70,
+            62
+          ],
+          "rgb_norm": [
+            0.2902,
+            0.2745,
+            0.2431
+          ]
+        },
+        "fracture_seam": {
+          "hex": "#9B6B46",
+          "rgb": [
+            155,
+            107,
+            70
+          ],
+          "rgb_norm": [
+            0.6078,
+            0.4196,
+            0.2745
+          ]
+        },
+        "corner_rim": {
+          "hex": "#7D7668",
+          "rgb": [
+            125,
+            118,
+            104
+          ],
+          "rgb_norm": [
+            0.4902,
+            0.4627,
+            0.4078
+          ]
+        }
+      },
+      "ui_tokens": {
+        "bg": {
+          "hex": "#EAE6DC",
+          "rgb": [
+            234,
+            230,
+            220
+          ],
+          "rgb_norm": [
+            0.9176,
+            0.902,
+            0.8627
+          ]
+        },
+        "surface": {
+          "hex": "#F7F4EC",
+          "rgb": [
+            247,
+            244,
+            236
+          ],
+          "rgb_norm": [
+            0.9686,
+            0.9569,
+            0.9255
+          ]
+        },
+        "surface_2": {
+          "hex": "#EFECE3",
+          "rgb": [
+            239,
+            236,
+            227
+          ],
+          "rgb_norm": [
+            0.9373,
+            0.9255,
+            0.8902
+          ]
+        },
+        "dark_panel": {
+          "hex": "#1A2428",
+          "rgb": [
+            26,
+            36,
+            40
+          ],
+          "rgb_norm": [
+            0.102,
+            0.1412,
+            0.1569
+          ]
+        },
+        "text": {
+          "hex": "#1B2B2E",
+          "rgb": [
+            27,
+            43,
+            46
+          ],
+          "rgb_norm": [
+            0.1059,
+            0.1686,
+            0.1804
+          ]
+        },
+        "text_2": {
+          "hex": "#43565A",
+          "rgb": [
+            67,
+            86,
+            90
+          ],
+          "rgb_norm": [
+            0.2627,
+            0.3373,
+            0.3529
+          ]
+        },
+        "text_on_dark": {
+          "hex": "#F3EFE6",
+          "rgb": [
+            243,
+            239,
+            230
+          ],
+          "rgb_norm": [
+            0.9529,
+            0.9373,
+            0.902
+          ]
+        },
+        "muted_on_dark": {
+          "hex": "#B9C7C8",
+          "rgb": [
+            185,
+            199,
+            200
+          ],
+          "rgb_norm": [
+            0.7255,
+            0.7804,
+            0.7843
+          ]
+        },
+        "accent_teal": {
+          "hex": "#0F6E75",
+          "rgb": [
+            15,
+            110,
+            117
+          ],
+          "rgb_norm": [
+            0.0588,
+            0.4314,
+            0.4588
+          ]
+        },
+        "alert_ochre": {
+          "hex": "#9B4A1E",
+          "rgb": [
+            155,
+            74,
+            30
+          ],
+          "rgb_norm": [
+            0.6078,
+            0.2902,
+            0.1176
+          ]
+        },
+        "teal_light": {
+          "hex": "#7AD4D1",
+          "rgb": [
+            122,
+            212,
+            209
+          ],
+          "rgb_norm": [
+            0.4784,
+            0.8314,
+            0.8196
+          ]
+        }
+      },
+      "wcag_contrast_audit": {
+        "all_pass": true,
+        "minimum_ratio": 5.45,
+        "minimum_pair": "teal_on_card",
+        "pairs": {
+          "ink_on_stage": {
+            "fg": "#1B2B2E",
+            "bg": "#EAE6DC",
+            "ratio": 11.77,
+            "floor": 4.5,
+            "pass": true
+          },
+          "ink_on_card": {
+            "fg": "#1B2B2E",
+            "bg": "#F7F4EC",
+            "ratio": 13.35,
+            "floor": 4.5,
+            "pass": true
+          },
+          "secondary_on_card": {
+            "fg": "#43565A",
+            "bg": "#F7F4EC",
+            "ratio": 7.03,
+            "floor": 4.5,
+            "pass": true
+          },
+          "teal_on_card": {
+            "fg": "#0F6E75",
+            "bg": "#F7F4EC",
+            "ratio": 5.45,
+            "floor": 4.5,
+            "pass": true
+          },
+          "ochre_on_card": {
+            "fg": "#9B4A1E",
+            "bg": "#F7F4EC",
+            "ratio": 5.63,
+            "floor": 4.5,
+            "pass": true
+          },
+          "light_on_dark_panel": {
+            "fg": "#F3EFE6",
+            "bg": "#1A2428",
+            "ratio": 13.79,
+            "floor": 4.5,
+            "pass": true
+          },
+          "muted_on_dark_panel": {
+            "fg": "#B9C7C8",
+            "bg": "#1A2428",
+            "ratio": 9.09,
+            "floor": 4.5,
+            "pass": true
+          },
+          "teal_light_on_dark_panel": {
+            "fg": "#7AD4D1",
+            "bg": "#1A2428",
+            "ratio": 9.17,
+            "floor": 4.5,
+            "pass": true
+          }
+        }
+      }
+    }
+  }
+}

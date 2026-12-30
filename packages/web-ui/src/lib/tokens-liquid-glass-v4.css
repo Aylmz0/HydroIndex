@@ -1,0 +1,387 @@
+/* ============================================================================
+   HydroIndex — Design System v4 Full-Suite Liquid Glass Tokens
+   Layout: Concept 02 airy symmetrical architecture across all 7 routes
+   Default Theme: Light (sunlit-aqua) · Toggle: Dark (deep-sapphire)
+   Typography (bundled local OFL-1.1 WOFF2 only — zero remote fonts):
+     - Display: Fraunces (400-500, 12/12 Turkish)
+     - Body/UI: Bricolage Grotesque (400-600, 12/12 Turkish; Inter fallback)
+     - Mono:    JetBrains Mono (tabular-nums lining-nums, 400-600)
+   License: CC0-1.0 (stylesheet) · OFL-1.1 (fonts)
+   ========================================================================== */
+
+/* Local OFL-1.1 @font-face declarations for packages/web-ui/static/fonts/.
+   Splitting U+0131 (dotless i) onto -latin.woff2 keeps Turkish casing exact. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-02AF, U+1E00-1E9F;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-02AF, U+1E00-1E9F;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-600.woff2') format('woff2');
+}
+
+:root {
+  /* Locked hybrid typography */
+  --lg-font-display: 'Fraunces', Georgia, serif;
+  --lg-font-display-weight: 400;
+  --lg-font-display-tracking: -0.025em;
+  --lg-font-body: 'Bricolage Grotesque', 'Inter', system-ui, -apple-system, sans-serif;
+  --lg-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* 12-column symmetry, nav clearance, and 8px rhythm */
+  --lg-container-max: 1180px;
+  --lg-nav-max: 1120px;
+  --lg-nav-height: 52px;
+  --lg-nav-top: 24px;
+  --lg-nav-clearance: 92px;
+  --lg-gutter: 24px;
+  --lg-gutter-mobile: 16px;
+  --lg-space-1: 8px;
+  --lg-space-2: 16px;
+  --lg-space-3: 24px;
+  --lg-space-4: 32px;
+  --lg-space-6: 48px;
+  --lg-space-8: 64px;
+
+  /* Radii & interaction geometry */
+  --lg-radius-sm: 14px;
+  --lg-radius-md: 18px;
+  --lg-radius-card: 24px;
+  --lg-radius-drawer: 26px;
+  --lg-radius-pill: 9999px;
+  --lg-touch-min: 44px;
+  --lg-focus-width: 2px;
+  --lg-focus-offset: 2px;
+
+  /* Fluid spring-eased motion tokens (compositor-only) */
+  --lg-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --lg-ease-drift: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --lg-dur-fast: 180ms;
+  --lg-dur-med: 320ms;
+  --lg-dur-theme: 360ms;
+
+  /* Glass blur calibration tokens (issue #145) */
+  --lg-pill-blur: 22px;
+  --lg-pill-saturate: 190%;
+
+  /* Z-index contract: drawer always clears below floating pill nav */
+  --lg-z-backdrop: 0;
+  --lg-z-content: 10;
+  --lg-z-drawer-scrim: 45;
+  --lg-z-drawer: 50;
+  --lg-z-nav: 60;
+}
+
+/* ============================================================================
+   DEFAULT Light Theme: Sunlit Aqua (crystal-transparent sunlit water glass)
+   WCAG 2.1 AA verified over both solid fallback (#073044) and brightest
+   alpha-composited plume behind cards/drawer (#3196AE) and nav (#35A2BA).
+   ========================================================================== */
+:root,
+html[data-theme='light'],
+html[data-theme='sunlit-aqua'] {
+  color-scheme: light;
+  --lg-bg-solid: #0D4C64;
+  --lg-bg-gradient: linear-gradient(180deg, #2CA6BE 0%, #197D99 36%, #0F5570 72%, #093B52 100%);
+
+  /* Four luminous drifting underwater plumes for visible glass refraction */
+  --lg-plume-1: radial-gradient(ellipse at 50% 50%, rgba(232, 254, 255, 0.60) 0%, rgba(176, 240, 250, 0.42) 22%, rgba(124, 228, 242, 0.27) 44%, rgba(72, 200, 222, 0.10) 68%, transparent 92%);
+  --lg-plume-2: radial-gradient(ellipse at 50% 50%, rgba(100, 223, 238, 0.44) 0%, rgba(74, 204, 224, 0.27) 28%, rgba(56, 188, 212, 0.13) 58%, transparent 90%);
+  --lg-plume-3: radial-gradient(ellipse at 50% 50%, rgba(152, 242, 252, 0.46) 0%, rgba(112, 226, 240, 0.27) 28%, rgba(72, 200, 222, 0.11) 60%, transparent 90%);
+  --lg-plume-4: radial-gradient(ellipse at 50% 50%, rgba(72, 196, 220, 0.40) 0%, rgba(48, 164, 188, 0.21) 32%, rgba(28, 130, 158, 0.08) 62%, transparent 90%);
+  --lg-caustic-top: linear-gradient(90deg, transparent 6%, rgba(224, 253, 255, 0.48) 50%, transparent 94%);
+  --lg-bokeh-core: rgba(255, 255, 255, 0.94);
+  --lg-bokeh-core-soft: rgba(255, 255, 255, 0.68);
+  --lg-bokeh-edge: rgba(188, 246, 255, 0.26);
+
+  /* High-legibility optical ink tokens */
+  --lg-text-1: #FFFFFF;
+  --lg-text-2: #F1FCFD;
+  --lg-text-muted: #DFF5F9;
+  --lg-nav-link: #EAF8FB;
+  --lg-nav-active-bg: rgba(255, 255, 255, 0.24);
+  --lg-nav-active-fg: #FFFFFF;
+  --lg-icon-bg: rgba(255, 255, 255, 0.16);
+  --lg-icon-fg: #FFFFFF;
+  --lg-text-shadow-hero: 0 2px 24px rgba(3, 36, 52, 0.24);
+
+  /* Crystal-transparent optical glass stack (lighter than opaque navy slabs) */
+  --lg-glass-solid-fallback: #073044;
+  --lg-glass-fill: linear-gradient(152deg, rgba(255, 255, 255, 0.22) 0%, rgba(226, 250, 255, 0.06) 44%, rgba(168, 242, 254, 0.12) 100%), rgba(5, 44, 63, 0.46);
+  --lg-glass-nav-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%), rgba(5, 43, 61, 0.48);
+  --lg-glass-drawer-fill: linear-gradient(154deg, rgba(255, 255, 255, 0.21) 0%, rgba(226, 250, 255, 0.06) 46%, rgba(168, 242, 254, 0.11) 100%), rgba(4, 41, 59, 0.50);
+  --lg-glass-sec-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.06) 100%), rgba(4, 42, 60, 0.44);
+  --lg-glass-row-hover: rgba(255, 255, 255, 0.14);
+  --lg-glass-inset-bg: rgba(4, 34, 49, 0.34);
+  --lg-glass-row-bg: rgba(255, 255, 255, 0.10);
+  --lg-glass-row-border: rgba(255, 255, 255, 0.18);
+
+  /* Map-calibrated ocean glass (issue #138): denser fill for map overlays so
+     navbar, sidebar, labels and zoom controls hold >=7:1 text contrast over
+     live Esri tiles without the brightness(1.08) washout. */
+  --lg-glass-map-fill: rgba(6, 54, 76, 0.78);
+  --lg-glass-map-nav-fill: rgba(6, 54, 76, 0.78);
+  --lg-glass-map-filter: blur(20px) saturate(165%);
+  --lg-glass-map-text-muted: #F1FCFD;
+  --lg-glass-map-row: rgba(4, 34, 54, 0.42);
+  --lg-glass-map-row-border: rgba(255, 255, 255, 0.14);
+  --lg-glass-map-row-hover: rgba(255, 255, 255, 0.16);
+  --lg-glass-map-chip: rgba(255, 255, 255, 0.12);
+  --lg-glass-map-chip-border: rgba(255, 255, 255, 0.24);
+
+  --lg-blur: 24px;
+  --lg-saturate: 200%;
+  --lg-brightness: 1.08;
+  --lg-rim: linear-gradient(140deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.24) 26%, rgba(255, 255, 255, 0.06) 52%, rgba(182, 246, 255, 0.34) 82%, rgba(255, 255, 255, 0.46) 100%);
+  --lg-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.62), inset 0 -1px 0.5px rgba(168, 242, 254, 0.22), 0 22px 50px rgba(2, 26, 40, 0.26), 0 2px 10px rgba(2, 26, 40, 0.14);
+  --lg-shadow-hover: inset 0 1px 0.5px rgba(255, 255, 255, 0.76), inset 0 -1px 0.5px rgba(186, 248, 255, 0.30), 0 28px 58px rgba(2, 24, 38, 0.30), 0 4px 14px rgba(2, 24, 38, 0.16);
+  --lg-dome-highlight: radial-gradient(ellipse at 28% 36%, rgba(255, 255, 255, 0.28) 0%, rgba(226, 251, 255, 0.07) 48%, transparent 74%);
+  --lg-sheen-grad: linear-gradient(108deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.22) 48%, rgba(206, 248, 255, 0.08) 62%, rgba(255, 255, 255, 0) 80%);
+
+  --lg-divider: rgba(255, 255, 255, 0.18);
+  --lg-contour: #ECFCFF;
+  --lg-chart-line: #B8F5FA;
+  --lg-chart-area: rgba(184, 245, 250, 0.16);
+  --lg-chart-conflict: #FFD6A0;
+  --lg-chart-grid: rgba(255, 255, 255, 0.14);
+  --lg-scrim-bg: rgba(3, 28, 42, 0.34);
+
+  /* High-contrast primary and active pills (never dark-on-dark) */
+  --lg-cta-primary-bg: linear-gradient(180deg, #FFFFFF 0%, rgba(232, 249, 253, 0.94) 100%);
+  --lg-cta-primary-fg: #052C3E;
+  --lg-cta-primary-shadow: inset 0 1px 0 #FFFFFF, 0 12px 28px rgba(3, 30, 44, 0.24);
+  --lg-cta-secondary-bg: var(--lg-glass-sec-fill);
+  --lg-cta-secondary-fg: #FFFFFF;
+  --lg-pill-active-bg: linear-gradient(180deg, #FFFFFF 0%, rgba(232, 249, 253, 0.94) 100%);
+  --lg-pill-active-fg: #052C3E;
+  --lg-focus-ring: #FFFFFF;
+
+  /* Semantic evidence badges and warm translucent conflict cards */
+  --lg-badge-obs-bg: rgba(8, 68, 84, 0.78);
+  --lg-badge-obs-fg: #D8FCF8;
+  --lg-badge-obs-rim: rgba(186, 248, 242, 0.38);
+  --lg-badge-con-bg: rgba(71, 37, 15, 0.80);
+  --lg-badge-con-fg: #FFEBCD;
+  --lg-badge-con-rim: rgba(255, 212, 160, 0.42);
+  --lg-badge-sim-bg: rgba(14, 45, 64, 0.80);
+  --lg-badge-sim-fg: #E4F2FA;
+  --lg-badge-sim-rim: rgba(206, 232, 248, 0.34);
+
+  --lg-conflict-card-bg: linear-gradient(155deg, rgba(255, 190, 105, 0.32) 0%, rgba(232, 132, 40, 0.08) 52%, rgba(255, 168, 72, 0.18) 100%), rgba(96, 46, 8, 0.86);
+  --lg-conflict-card-rim: linear-gradient(140deg, rgba(255, 224, 176, 0.78) 0%, rgba(255, 184, 106, 0.34) 45%, rgba(255, 208, 148, 0.52) 100%);
+  --lg-conflict-text-1: #FFF4E6;
+  --lg-conflict-text-2: #FCE2C4;
+
+  /* Map palette harmonized to sunlit aqua */
+  --lg-map-sea: linear-gradient(180deg, #1E8BA6 0%, #105A74 52%, #0A3E56 100%);
+  --lg-map-canvas-bg: #0D4C64;
+  --lg-map-land: rgba(212, 246, 250, 0.24);
+  --lg-map-land-stroke: rgba(235, 253, 255, 0.56);
+  --lg-map-basin: rgba(255, 255, 255, 0.16);
+  --lg-map-river: rgba(164, 240, 250, 0.46);
+  --lg-map-pin: #FFFFFF;
+  --lg-map-pin-core: #0A6C82;
+
+  /* Compatibility aliases for existing HydroIndex --nv-* consumers */
+  --nv-bg: var(--lg-bg-solid);
+  --nv-surface: var(--lg-glass-solid-fallback);
+  --nv-surface-2: #0F4760;
+  --nv-text: var(--lg-text-1);
+  --nv-text-2: var(--lg-text-2);
+  --nv-text-muted: var(--lg-text-muted);
+  --nv-border: rgba(255, 255, 255, 0.20);
+  --nv-border-strong: rgba(255, 255, 255, 0.38);
+  --nv-focus: var(--lg-focus-ring);
+  --nv-bio: #B8F5FA;
+  --nv-teal: #5CD0DC;
+  --nv-gold: #FFEBCD;
+  --nv-link: #FFFFFF;
+  --nv-font-display: var(--lg-font-display);
+  --nv-font-body: var(--lg-font-body);
+  --nv-font-mono: var(--lg-font-mono);
+}
+
+/* ============================================================================
+   Alternate Dark Theme: Deep Sapphire (pelagic crystal smoked glass)
+   WCAG 2.1 AA verified over solid fallback (#06182C) and brightest plume
+   (#1F6294 cards/drawer/sec, #22689B nav).
+   ========================================================================== */
+html[data-theme='dark'],
+html[data-theme='deep-sapphire'] {
+  color-scheme: dark;
+  --lg-bg-solid: #041124;
+  --lg-bg-gradient: linear-gradient(180deg, #113F68 0%, #0A2748 30%, #061932 68%, #041124 100%);
+
+  /* Four luminous pelagic sapphire/cerulean plumes so dark glass visibly refracts */
+  --lg-plume-1: radial-gradient(ellipse at 50% 56%, rgba(154, 216, 250, 0.36) 0%, rgba(98, 170, 218, 0.26) 22%, rgba(46, 125, 182, 0.12) 48%, rgba(18, 74, 134, 0.04) 68%, transparent 90%);
+  --lg-plume-2: radial-gradient(ellipse at 50% 50%, rgba(38, 114, 168, 0.36) 0%, rgba(27, 91, 148, 0.20) 30%, rgba(18, 68, 118, 0.07) 62%, transparent 90%);
+  --lg-plume-3: radial-gradient(ellipse at 50% 50%, rgba(54, 139, 194, 0.36) 0%, rgba(38, 112, 168, 0.20) 30%, rgba(22, 82, 136, 0.07) 62%, transparent 90%);
+  --lg-plume-4: radial-gradient(ellipse at 50% 50%, rgba(30, 96, 146, 0.30) 0%, rgba(22, 78, 128, 0.14) 36%, rgba(14, 56, 102, 0.05) 62%, transparent 88%);
+  --lg-caustic-top: linear-gradient(90deg, transparent 6%, rgba(176, 228, 255, 0.42) 50%, transparent 94%);
+  --lg-bokeh-core: rgba(214, 240, 255, 0.88);
+  --lg-bokeh-core-soft: rgba(214, 240, 255, 0.62);
+  --lg-bokeh-edge: rgba(110, 188, 238, 0.22);
+
+  --lg-text-1: #F7FBFF;
+  --lg-text-2: #E2EEF9;
+  --lg-text-muted: #C8DCF0;
+  --lg-nav-link: #D8E8F7;
+  --lg-nav-active-bg: rgba(255, 255, 255, 0.18);
+  --lg-nav-active-fg: #FFFFFF;
+  --lg-icon-bg: rgba(255, 255, 255, 0.11);
+  --lg-icon-fg: #EEF6FF;
+  --lg-text-shadow-hero: 0 2px 26px rgba(0, 8, 22, 0.28);
+
+  --lg-glass-solid-fallback: #06182C;
+  --lg-glass-fill: linear-gradient(152deg, rgba(255, 255, 255, 0.15) 0%, rgba(206, 232, 255, 0.04) 46%, rgba(154, 218, 252, 0.09) 100%), rgba(6, 25, 47, 0.36);
+  --lg-glass-nav-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(6, 25, 47, 0.38);
+  --lg-glass-drawer-fill: linear-gradient(154deg, rgba(255, 255, 255, 0.16) 0%, rgba(206, 232, 255, 0.04) 46%, rgba(154, 218, 252, 0.10) 100%), rgba(6, 24, 45, 0.42);
+  --lg-glass-sec-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(6, 26, 48, 0.36);
+  --lg-glass-row-hover: rgba(200, 232, 255, 0.11);
+  --lg-glass-inset-bg: rgba(3, 14, 28, 0.38);
+  --lg-glass-row-bg: rgba(255, 255, 255, 0.10);
+  --lg-glass-row-border: rgba(255, 255, 255, 0.15);
+  --lg-glass-map-fill: rgba(6, 24, 48, 0.78);
+  --lg-glass-map-nav-fill: rgba(6, 24, 48, 0.78);
+  --lg-glass-map-filter: blur(20px) saturate(165%);
+  --lg-glass-map-text-muted: #E2EEF9;
+  --lg-glass-map-row: rgba(3, 16, 34, 0.44);
+  --lg-glass-map-row-border: rgba(255, 255, 255, 0.13);
+  --lg-glass-map-row-hover: rgba(255, 255, 255, 0.14);
+  --lg-glass-map-chip: rgba(255, 255, 255, 0.11);
+  --lg-glass-map-chip-border: rgba(255, 255, 255, 0.20);
+
+  --lg-blur: 24px;
+  --lg-saturate: 190%;
+  --lg-brightness: 1.08;
+  --lg-rim: linear-gradient(140deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.18) 28%, rgba(255, 255, 255, 0.05) 54%, rgba(164, 222, 255, 0.28) 84%, rgba(255, 255, 255, 0.36) 100%);
+  --lg-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.46), inset 0 -1px 0.5px rgba(154, 218, 252, 0.18), 0 24px 54px rgba(0, 6, 18, 0.40), 0 2px 10px rgba(0, 6, 18, 0.22);
+  --lg-shadow-hover: inset 0 1px 0.5px rgba(255, 255, 255, 0.60), inset 0 -1px 0.5px rgba(164, 222, 255, 0.24), 0 30px 62px rgba(0, 4, 14, 0.46), 0 4px 14px rgba(0, 4, 14, 0.26);
+  --lg-dome-highlight: radial-gradient(ellipse at 28% 36%, rgba(226, 244, 255, 0.22) 0%, rgba(164, 220, 255, 0.05) 48%, transparent 74%);
+  --lg-sheen-grad: linear-gradient(108deg, rgba(255, 255, 255, 0) 20%, rgba(220, 242, 255, 0.19) 48%, rgba(154, 218, 252, 0.06) 62%, rgba(255, 255, 255, 0) 80%);
+
+  --lg-divider: rgba(255, 255, 255, 0.13);
+  --lg-contour: #D2E6FA;
+  --lg-chart-line: #9CD8FA;
+  --lg-chart-area: rgba(156, 216, 250, 0.14);
+  --lg-chart-conflict: #FFD6A0;
+  --lg-chart-grid: rgba(255, 255, 255, 0.11);
+  --lg-scrim-bg: rgba(1, 10, 22, 0.44);
+
+  --lg-cta-primary-bg: linear-gradient(180deg, #F6FAFF 0%, rgba(226, 239, 252, 0.94) 100%);
+  --lg-cta-primary-fg: #06192E;
+  --lg-cta-primary-shadow: inset 0 1px 0 #FFFFFF, 0 12px 30px rgba(0, 6, 18, 0.36);
+  --lg-cta-secondary-bg: var(--lg-glass-sec-fill);
+  --lg-cta-secondary-fg: #F7FBFF;
+  --lg-pill-active-bg: linear-gradient(180deg, #F6FAFF 0%, rgba(226, 239, 252, 0.94) 100%);
+  --lg-pill-active-fg: #06192E;
+  --lg-focus-ring: #DCEBFA;
+
+  --lg-badge-obs-bg: rgba(8, 61, 74, 0.78);
+  --lg-badge-obs-fg: #CFFAF6;
+  --lg-badge-obs-rim: rgba(176, 244, 238, 0.34);
+  --lg-badge-con-bg: rgba(71, 37, 15, 0.80);
+  --lg-badge-con-fg: #FFEBCD;
+  --lg-badge-con-rim: rgba(255, 210, 158, 0.38);
+  --lg-badge-sim-bg: rgba(15, 41, 62, 0.80);
+  --lg-badge-sim-fg: #E2EFFA;
+  --lg-badge-sim-rim: rgba(186, 218, 246, 0.30);
+
+  --lg-conflict-card-bg: linear-gradient(155deg, rgba(255, 186, 102, 0.24) 0%, rgba(224, 126, 38, 0.06) 52%, rgba(255, 164, 70, 0.14) 100%), rgba(92, 42, 6, 0.84);
+  --lg-conflict-card-rim: linear-gradient(140deg, rgba(255, 220, 172, 0.68) 0%, rgba(255, 180, 102, 0.28) 45%, rgba(255, 204, 142, 0.44) 100%);
+  --lg-conflict-text-1: #FFF4E6;
+  --lg-conflict-text-2: #FCE2C4;
+
+  --lg-map-sea: linear-gradient(180deg, #0D3559 0%, #07203A 54%, #041326 100%);
+  --lg-map-canvas-bg: #061932;
+  --lg-map-land: rgba(130, 190, 238, 0.18);
+  --lg-map-land-stroke: rgba(176, 224, 255, 0.44);
+  --lg-map-basin: rgba(156, 216, 250, 0.12);
+  --lg-map-river: rgba(114, 198, 246, 0.40);
+  --lg-map-pin: #EBF6FF;
+  --lg-map-pin-core: #11588A;
+
+  --nv-bg: var(--lg-bg-solid);
+  --nv-surface: var(--lg-glass-solid-fallback);
+  --nv-surface-2: #0D2D4E;
+  --nv-text: var(--lg-text-1);
+  --nv-text-2: var(--lg-text-2);
+  --nv-text-muted: var(--lg-text-muted);
+  --nv-border: rgba(255, 255, 255, 0.15);
+  --nv-border-strong: rgba(255, 255, 255, 0.30);
+  --nv-focus: var(--lg-focus-ring);
+  --nv-bio: #9CD8FA;
+  --nv-teal: #58BCE0;
+  --nv-gold: #FFEBCD;
+  --nv-link: #F7FBFF;
+  --nv-font-display: var(--lg-font-display);
+  --nv-font-body: var(--lg-font-body);
+  --nv-font-mono: var(--lg-font-mono);
+}
+
+
+/* ============================================================================
+   Issue #145 — Mobile / touch GPU blur calibration.
+   Desktop (>= 769px, fine pointer) keeps full 24px surfaces and 20px map glass.
+   On coarse / narrow phones the fragment cost drops 4-6x at DPR3 while the
+   optical glass tokens, fills and WCAG AA contrast stay unchanged.
+   ========================================================================== */
+@media (max-width: 768px), (pointer: coarse) {
+  :root,
+  html[data-theme='light'],
+  html[data-theme='sunlit-aqua'],
+  html[data-theme='dark'],
+  html[data-theme='deep-sapphire'] {
+    --lg-blur: 10px;
+    --lg-glass-map-filter: blur(10px) saturate(150%);
+    --lg-pill-blur: 12px;
+    --lg-pill-saturate: 150%;
+  }
+}

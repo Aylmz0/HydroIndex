@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="zooplankton-shell" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#F4FDFD"/>
+      <stop offset="52%" stop-color="#D4EEF0"/>
+      <stop offset="100%" stop-color="#9CCFD4"/>
+    </linearGradient>
+    <linearGradient id="zooplankton-head" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#EAF8F9"/>
+      <stop offset="55%" stop-color="#C4E5E8"/>
+      <stop offset="100%" stop-color="#86BCC3"/>
+    </linearGradient>
+    <linearGradient id="zooplankton-pouch" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#DCEEB0"/>
+      <stop offset="55%" stop-color="#B5D18A"/>
+      <stop offset="100%" stop-color="#7FA568"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="112" rx="26" ry="4.5" fill="#1B363C" fill-opacity="0.13"/>
+  <g fill="none" stroke="#1B363C" stroke-width="1.6" stroke-linecap="round">
+    <path d="M50 42 C40 32 30 24 20 19"/>
+    <path d="M50 44 C41 40 32 36 23 34"/>
+    <path d="M50 44 C43 48 36 52 30 55"/>
+    <path d="M86 66 C96 70 104 76 110 82"/>
+    <path d="M88 74 C97 78 104 84 108 90"/>
+  </g>
+  <path d="M50 44 C58 36 72 36 82 45 C90 52 93 65 88 78 C84 90 77 100 72 108 C67 101 61 97 57 91 C49 81 45 66 47 55 C47 51 48 47 50 44 Z" fill="url(#zooplankton-shell)" fill-opacity="0.82" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="49" cy="43" r="10" fill="url(#zooplankton-head)" fill-opacity="0.88" stroke="#1B363C" stroke-width="2"/>
+  <circle cx="47" cy="41" r="3.2" fill="#1B363C"/>
+  <circle cx="46.2" cy="40" r="1" fill="#F4FDFD"/>
+  <path d="M72 108 C77 108 82 106 85 103" fill="none" stroke="#1B363C" stroke-width="2" stroke-linecap="round"/>
+  <path d="M72 108 C73 111 77 112 80 111 M72 108 C71 111 68 112 65 111" fill="none" stroke="#1B363C" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M52 48 C56 62 62 80 69 100" fill="none" stroke="#1B363C" stroke-opacity="0.45" stroke-width="1.4"/>
+  <ellipse cx="63" cy="79" rx="9.5" ry="12" fill="url(#zooplankton-pouch)" fill-opacity="0.7" stroke="#1B363C" stroke-opacity="0.45" stroke-width="1.2"/>
+  <g fill="none" stroke="#1B363C" stroke-opacity="0.42" stroke-width="1.2" stroke-linecap="round">
+    <path d="M54 58 C50 62 48 68 48 74"/>
+    <path d="M57 70 C51 76 47 82 46 88"/>
+    <path d="M61 82 C56 90 52 96 50 101"/>
+    <path d="M78 52 C82 60 83 70 80 80"/>
+  </g>
+  <path d="M57 40 C63 34 73 34 80 40 C72 37 64 37 57 40 Z" fill="#FFFFFF" fill-opacity="0.7"/>
+  <g fill="none" stroke="#1B363C" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round">
+    <path d="M56 52 C62 48 70 48 76 52"/>
+    <path d="M58 92 C64 94 70 94 76 91"/>
+  </g>
+</svg>

@@ -1,0 +1,617 @@
+{
+  "schema": 1,
+  "version": "3.0",
+  "license": "CC0-1.0",
+  "approved_concept": {
+    "id": "concept-1-nocturne-vitrine-atelier",
+    "name": "Nocturne Vitrine Atelier",
+    "aesthetic": "Dark-Mode Precision (warm museum vitrine refinement)",
+    "mechanics": [
+      "Exhibition Placard",
+      "Evidence Chain"
+    ]
+  },
+  "themes": {
+    "default": "nocturne_vitrine",
+    "toggle_available": "daylight_imhof",
+    "nocturne_vitrine": {
+      "color_scheme": "dark",
+      "surfaces": {
+        "ground": "#06171C",
+        "surface": "#0A2026",
+        "surface_elevated": "#0F2A30",
+        "petrol": "#12343A",
+        "drawer_solid": "#0B2026",
+        "drawer_glass_rgba": "rgba(11, 32, 38, 0.92)"
+      },
+      "text": {
+        "primary": "#F4EAD8",
+        "body": "#D6DFDA",
+        "muted": "#A9BEBC",
+        "on_accent": "#06171C"
+      },
+      "accents": {
+        "teal": "#58BEC0",
+        "bioluminescent": "#BFE0DC",
+        "gold": "#F4D8A2",
+        "amber": "#D98A54",
+        "slate_context": "#7E96A3",
+        "focus_ring": "#BFE0DC"
+      },
+      "borders": {
+        "subtle": "rgba(191, 224, 220, 0.22)",
+        "strong": "rgba(191, 224, 220, 0.52)",
+        "amber": "rgba(217, 138, 84, 0.62)"
+      },
+      "badges": {
+        "observed_evidence": {
+          "label_tr": "Gözlem",
+          "fg": "#BFE0DC",
+          "bg": "#0C2A30",
+          "border": "#58BEC0",
+          "icon": "shield-check"
+        },
+        "contradiction": {
+          "label_tr": "Çelişki",
+          "fg": "#F7D9BC",
+          "bg": "#2A1A12",
+          "border": "#D98A54",
+          "icon": "triangle-alert"
+        },
+        "simulated_context": {
+          "label_tr": "Model / Bağlam",
+          "fg": "#DCE6EB",
+          "bg": "#14262E",
+          "border": "#7E96A3",
+          "icon": "info"
+        }
+      },
+      "sky_atmosphere_ramps": {
+        "ilkbahar": [
+          "#0D2D38",
+          "#154A55",
+          "#0B2D36",
+          "#051318"
+        ],
+        "yaz": [
+          "#123640",
+          "#245C60",
+          "#134148",
+          "#06161B"
+        ],
+        "sonbahar": [
+          "#1A2B32",
+          "#4E493C",
+          "#20373C",
+          "#071419"
+        ],
+        "kis": [
+          "#12212E",
+          "#2A4352",
+          "#142B35",
+          "#051016"
+        ]
+      }
+    },
+    "daylight_imhof": {
+      "color_scheme": "light",
+      "note": "Data-only toggle preset reusing the exact same 56 sprites in entity-atlas-v3.webp (zero extra bytes).",
+      "surfaces": {
+        "ground": "#F4F6F4",
+        "surface": "#FFFFFF",
+        "surface_elevated": "#E9EFEF",
+        "petrol": "#DCE7E8",
+        "drawer_solid": "#FFFFFF",
+        "drawer_glass_rgba": "rgba(255, 255, 255, 0.94)"
+      },
+      "text": {
+        "primary": "#1B363C",
+        "body": "#354E54",
+        "muted": "#4B6268",
+        "on_accent": "#FFFFFF"
+      },
+      "accents": {
+        "teal": "#0F6E75",
+        "shallow_teal": "#7AC4C5",
+        "amber": "#A65D2E",
+        "slate_context": "#607884",
+        "focus_ring": "#0F6E75"
+      },
+      "borders": {
+        "subtle": "rgba(27, 54, 60, 0.16)",
+        "strong": "rgba(27, 54, 60, 0.42)",
+        "amber": "rgba(166, 93, 46, 0.56)"
+      },
+      "badges": {
+        "observed_evidence": {
+          "label_tr": "Gözlem",
+          "fg": "#0B5258",
+          "bg": "#E2F2F2",
+          "border": "#0F6E75",
+          "icon": "shield-check"
+        },
+        "contradiction": {
+          "label_tr": "Çelişki",
+          "fg": "#7A3C19",
+          "bg": "#FAF0E8",
+          "border": "#A65D2E",
+          "icon": "triangle-alert"
+        },
+        "simulated_context": {
+          "label_tr": "Model / Bağlam",
+          "fg": "#384D57",
+          "bg": "#EAEFF1",
+          "border": "#607884",
+          "icon": "info"
+        }
+      },
+      "sky_atmosphere_ramps": {
+        "ilkbahar": [
+          "#DCE9EA",
+          "#B8DAD9",
+          "#E8F0EE",
+          "#F4F6F4"
+        ],
+        "yaz": [
+          "#F1E9D6",
+          "#D2E2DF",
+          "#EBF1EF",
+          "#F4F6F4"
+        ],
+        "sonbahar": [
+          "#E6DACB",
+          "#C5C8C0",
+          "#E4EAE8",
+          "#F4F6F4"
+        ],
+        "kis": [
+          "#DCE5EC",
+          "#BFD0DB",
+          "#E2EBF0",
+          "#F4F6F4"
+        ]
+      }
+    }
+  },
+  "water_depth_optics": {
+    "oligotrophic_karst": {
+      "label_tr": "Berrak Karstik (Salda tipi)",
+      "surface": "#82E2DE",
+      "shallow": "#42BDC4",
+      "mid": "#218496",
+      "deep": "#124E60",
+      "abyssal": "#082530"
+    },
+    "soda_alkaline": {
+      "label_tr": "Sodalı / Alkalin (Van tipi)",
+      "surface": "#74CFD4",
+      "shallow": "#3E9CA8",
+      "mid": "#20687C",
+      "deep": "#123C4C",
+      "abyssal": "#081E28"
+    },
+    "hypersaline_pan": {
+      "label_tr": "Yüksek Tuzlu (Tuz tipi)",
+      "surface": "#F0DCD6",
+      "shallow": "#D6B4AE",
+      "mid": "#A88484",
+      "deep": "#6C5258",
+      "abyssal": "#34262B"
+    },
+    "mesotrophic_freshwater_river": {
+      "label_tr": "Tatlı Su / Akarsu / Sulak Alan",
+      "surface": "#78C4B4",
+      "shallow": "#449488",
+      "mid": "#246664",
+      "deep": "#143D40",
+      "abyssal": "#091F22"
+    },
+    "marine_coastal": {
+      "label_tr": "Deniz / Kıyı (Ege · Akdeniz · Karadeniz)",
+      "surface": "#6AC2DA",
+      "shallow": "#3292B6",
+      "mid": "#1A6084",
+      "deep": "#0E3958",
+      "abyssal": "#061D30"
+    }
+  },
+  "wcag_aa_audit": {
+    "standard": "WCAG 2.1 AA (relative luminance)",
+    "min_body_ratio_required": 4.5,
+    "min_ui_ratio_required": 3.0,
+    "all_passed": true,
+    "verified_ratios": {
+      "nocturne_primary_on_ground": 15.35,
+      "nocturne_body_on_surface": 12.37,
+      "nocturne_muted_on_elevated": 7.73,
+      "nocturne_muted_on_petrol": 6.83,
+      "nocturne_on_accent_on_bio": 13.0,
+      "nocturne_on_accent_on_gold": 13.24,
+      "nocturne_on_accent_on_teal": 8.32,
+      "nocturne_badge_observed": 10.73,
+      "nocturne_badge_contradiction": 12.44,
+      "nocturne_badge_simulated": 12.3,
+      "daylight_primary_on_ground": 11.79,
+      "daylight_body_on_surface": 8.86,
+      "daylight_muted_on_elevated": 5.56,
+      "daylight_badge_observed": 7.71,
+      "daylight_badge_contradiction": 7.51,
+      "daylight_badge_simulated": 7.65
+    }
+  },
+  "typography": {
+    "source_policy": "bundled_ofl_woff2_only_zero_remote_fonts",
+    "numeric_feature_settings": "tabular-nums lining-nums",
+    "families": [
+      {
+        "family": "Inter",
+        "slug": "inter",
+        "roles": [
+          "body",
+          "ui"
+        ],
+        "license": "OFL-1.1",
+        "variable": false,
+        "weight_range": null,
+        "weights": [
+          400,
+          500,
+          600,
+          700
+        ],
+        "files": [
+          {
+            "file": "library/fonts/inter/inter-400.woff2",
+            "sha256": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+            "weight": 400,
+            "subset": null,
+            "style": "normal"
+          },
+          {
+            "file": "library/fonts/inter/inter-500.woff2",
+            "sha256": "f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f",
+            "weight": 500,
+            "subset": null,
+            "style": "normal"
+          },
+          {
+            "file": "library/fonts/inter/inter-600.woff2",
+            "sha256": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
+            "weight": 600,
+            "subset": null,
+            "style": "normal"
+          },
+          {
+            "file": "library/fonts/inter/inter-700.woff2",
+            "sha256": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
+            "weight": 700,
+            "subset": null,
+            "style": "normal"
+          }
+        ]
+      },
+      {
+        "family": "JetBrains Mono",
+        "slug": "jetbrains-mono",
+        "roles": [
+          "mono",
+          "data"
+        ],
+        "license": "OFL-1.1",
+        "variable": false,
+        "weight_range": null,
+        "weights": [
+          400,
+          500,
+          600
+        ],
+        "files": [
+          {
+            "file": "library/fonts/jetbrains-mono/jetbrains-mono-400.woff2",
+            "sha256": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb",
+            "weight": 400,
+            "subset": null,
+            "style": "normal"
+          },
+          {
+            "file": "library/fonts/jetbrains-mono/jetbrains-mono-500.woff2",
+            "sha256": "cb182feeed4d798ff6961d3c79f7026279448fca0676438aaecb21f3fc39553a",
+            "weight": 500,
+            "subset": null,
+            "style": "normal"
+          },
+          {
+            "file": "library/fonts/jetbrains-mono/jetbrains-mono-600.woff2",
+            "sha256": "400c6bfda18d5d14acad1c15d6dcb9f8e13c015e7286317e0b9a482539bef147",
+            "weight": 600,
+            "subset": null,
+            "style": "normal"
+          }
+        ]
+      },
+      {
+        "family": "Fraunces",
+        "slug": "fraunces",
+        "roles": [
+          "display",
+          "editorial-display"
+        ],
+        "license": "OFL-1.1",
+        "variable": true,
+        "weight_range": "100 900",
+        "weights": [
+          400,
+          500,
+          600,
+          700
+        ],
+        "files": [
+          {
+            "file": "library/fonts/fraunces/fraunces-latin.woff2",
+            "sha256": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+            "weight": null,
+            "subset": "latin",
+            "style": "normal"
+          },
+          {
+            "file": "library/fonts/fraunces/fraunces-latin-ext.woff2",
+            "sha256": "a2930b27d13a228bd9ab6a49269b5f800237892ad560cb9dd7fab01b1620f88e",
+            "weight": null,
+            "subset": "latin-ext",
+            "style": "normal"
+          }
+        ]
+      }
+    ],
+    "scale": {
+      "hero_display": {
+        "family": "Fraunces",
+        "size": "clamp(2.4rem, 5.6vw, 4.8rem)",
+        "weight": 500,
+        "line_height": 1.0,
+        "tracking": "-0.02em"
+      },
+      "section_h2": {
+        "family": "Fraunces",
+        "size": "clamp(1.7rem, 2.8vw, 2.5rem)",
+        "weight": 500,
+        "line_height": 1.12,
+        "tracking": "-0.015em"
+      },
+      "card_h3": {
+        "family": "Fraunces",
+        "size": "clamp(1.2rem, 1.8vw, 1.55rem)",
+        "weight": 500,
+        "line_height": 1.2,
+        "tracking": "-0.01em"
+      },
+      "body": {
+        "family": "Inter",
+        "size": "clamp(0.96875rem, 1.05vw, 1.0625rem)",
+        "weight": 400,
+        "line_height": 1.55,
+        "min_px": 15.5
+      },
+      "ui_control": {
+        "family": "Inter",
+        "size": "0.9375rem",
+        "weight": 600,
+        "line_height": 1.2
+      },
+      "metric_mono": {
+        "family": "JetBrains Mono",
+        "size": "0.875rem",
+        "weight": 600,
+        "line_height": 1.35,
+        "tabular": true
+      },
+      "metadata_mono": {
+        "family": "JetBrains Mono",
+        "size": "0.8125rem",
+        "weight": 400,
+        "line_height": 1.4,
+        "min_px": 13,
+        "tabular": true
+      },
+      "caps_eyebrow": {
+        "family": "JetBrains Mono",
+        "size": "0.6875rem",
+        "weight": 600,
+        "line_height": 1.2,
+        "tracking": "0.16em",
+        "transform": "uppercase"
+      }
+    }
+  },
+  "components": {
+    "min_touch_target_px": 44,
+    "focus_ring": {
+      "width": "2px",
+      "style": "solid",
+      "offset": "2px",
+      "color_dark": "#BFE0DC",
+      "color_light": "#0F6E75"
+    },
+    "button_primary": {
+      "min_height_px": 44,
+      "padding_x_px": 20,
+      "radius_px": 999,
+      "active_press_transform": "translateY(1px)",
+      "shadow_dark": "0 6px 20px rgba(88,190,192,0.22)"
+    },
+    "button_secondary": {
+      "min_height_px": 44,
+      "padding_x_px": 18,
+      "radius_px": 999,
+      "border_width_px": 1.5,
+      "active_press_transform": "translateY(1px)"
+    },
+    "card_specimen": {
+      "radius_px": 14,
+      "padding_px": 20,
+      "border_width_px": 1,
+      "elevation_shadow": "0 18px 46px rgba(0,0,0,0.44)",
+      "hover_lift_px": -2
+    },
+    "pill_badge": {
+      "min_height_px": 26,
+      "padding_x_px": 10,
+      "radius_px": 6,
+      "font_size_px": 11.5,
+      "border_width_px": 1,
+      "never_color_only": true
+    },
+    "filter_chip": {
+      "min_height_px": 44,
+      "padding_x_px": 16,
+      "radius_px": 999,
+      "border_width_px": 1,
+      "selected_bg_dark": "#BFE0DC",
+      "selected_fg_dark": "#06171C"
+    },
+    "evidence_drawer_desktop": {
+      "width": "min(560px, 94vw)",
+      "radius_px": 16,
+      "padding_px": 24,
+      "bg_solid_fallback": "#0B2026",
+      "avoid_runtime_backdrop_blur": true
+    },
+    "bottom_sheet_mobile": {
+      "max_height": "82dvh",
+      "top_radius_px": 20,
+      "drag_handle_width_px": 42,
+      "drag_handle_height_px": 4,
+      "drag_handle_touch_area_px": 44,
+      "padding_px": 20
+    }
+  },
+  "motion": {
+    "reduced_motion_policy": "prefers_reduced_motion_reduce_disables_parallax_glide_and_shimmer_keeps_instant_opacity_swap",
+    "reduced_motion_duration_ms": 0,
+    "parallax_plane_factors": {
+      "sky_atmosphere": 0.25,
+      "midground_landform": 0.6,
+      "foreground_flora_fauna": 1.15
+    },
+    "parallax_max_travel_px": {
+      "desktop": 56,
+      "mobile": 24
+    },
+    "bird_glide": {
+      "duration_ms": 14000,
+      "ease": "cubic-bezier(0.37, 0, 0.63, 1)",
+      "vertical_drift_px": 14
+    },
+    "water_shimmer": {
+      "duration_ms": 4800,
+      "ease": "cubic-bezier(0.45, 0, 0.55, 1)",
+      "opacity_range": [
+        0.34,
+        0.68
+      ]
+    },
+    "seasonal_cross_fade": {
+      "duration_ms": 650,
+      "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "drawer_enter": {
+      "duration_ms": 380,
+      "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+    },
+    "drawer_exit": {
+      "duration_ms": 260,
+      "ease": "cubic-bezier(0.4, 0, 1, 1)"
+    },
+    "chip_press": {
+      "duration_ms": 140,
+      "ease": "cubic-bezier(0.2, 0, 0, 1)"
+    }
+  },
+  "icons": {
+    "package": "@lucide/svelte",
+    "version": "1.96.0",
+    "license": "ISC",
+    "framework": "Svelte 5 native",
+    "import_pattern": "import Icon from '@lucide/svelte/icons/<slug>';",
+    "default_size_px": 18,
+    "stroke_width": 1.75,
+    "map": {
+      "navigation": {
+        "home": "compass",
+        "atlas_map": "map",
+        "catalog": "layers",
+        "guide": "book-open",
+        "search": "search",
+        "close": "x",
+        "expand": "maximize-2",
+        "drawer_toggle": "panel-right",
+        "chevron_down": "chevron-down",
+        "chevron_up": "chevron-up",
+        "chevron_right": "chevron-right",
+        "external_source": "external-link",
+        "theme_dark": "moon",
+        "theme_light": "sun"
+      },
+      "archetypes": {
+        "lake": "droplets",
+        "reservoir": "dam",
+        "wetland": "sprout",
+        "river": "waves",
+        "sea": "anchor"
+      },
+      "seasons": {
+        "ilkbahar": "flower-2",
+        "yaz": "sun",
+        "sonbahar": "leaf",
+        "kis": "snowflake"
+      },
+      "climate_weather": {
+        "clear": "sun",
+        "partly_cloudy": "cloud-sun",
+        "overcast": "cloud",
+        "breeze": "wind",
+        "mist_fog": "cloud-fog",
+        "rain": "cloud-rain",
+        "temperature": "thermometer",
+        "snow_ridge": "mountain-snow"
+      },
+      "wildlife_habitat": {
+        "flora_forest": "trees",
+        "flora_pine": "tree-pine",
+        "geology_peak": "mountain",
+        "underwater_fish": "fish",
+        "bird": "bird",
+        "migratory_feather": "feather",
+        "turtle_amphibian": "turtle",
+        "benthic_shell": "shell"
+      },
+      "evidence_drawer": {
+        "observed": "shield-check",
+        "verified_badge": "badge-check",
+        "contradiction": "triangle-alert",
+        "alert_circle": "circle-alert",
+        "simulated_context": "info",
+        "citation_check": "circle-check",
+        "depth_ruler": "ruler",
+        "date_window": "calendar",
+        "sparkles_highlight": "sparkles"
+      },
+      "compare_and_controls": {
+        "compare": "git-compare-arrows",
+        "split_view": "columns-2",
+        "swap": "arrow-left-right",
+        "scale_balance": "scale",
+        "filters": "sliders-horizontal",
+        "funnel": "funnel",
+        "list_filter": "list-filter",
+        "visibility_on": "eye",
+        "visibility_off": "eye-off",
+        "reset_view": "rotate-ccw",
+        "map_pin": "map-pin",
+        "compass_heading": "navigation",
+        "zoom_in": "zoom-in",
+        "zoom_out": "zoom-out"
+      }
+    }
+  }
+}

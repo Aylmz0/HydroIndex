@@ -1,0 +1,10 @@
+[project]
+name = "hydroindex-temporal"
+version = "0.1.0"
+description = "Zamansal analiz (seri birlestirme, egilim, kirilma)"
+requires-python = ">=3.14"
+dependencies = [
+    "polars>=1.0",
+    "numpy>=1.26",
+    "ruptures>=1.1",
+]

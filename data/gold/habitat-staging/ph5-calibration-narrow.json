@@ -1,0 +1,1 @@
+{"tp": 198, "fp": 2, "skip": 0, "unlabeled": 0, "precision": 0.99, "min_precision": 0.95, "passed": true, "fp_by_mention_type": {"presence": 2}, "fp_by_habitat_zone": {"unproven": 2}}

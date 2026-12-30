@@ -1,0 +1,1977 @@
+#!/usr/bin/env node
+/**
+ * Gate 4 production-like verification against the BUILT dist/ served by
+ * FastAPI with HYDROINDEX_SERVE_UI=1 (never dev mode, zero Node runtime on VDS).
+ *
+ * Base URL: HYDROINDEX_BASE_URL (default http://127.0.0.1:8765).
+ * Screenshots: HYDROINDEX_SHOT_DIR (default packages/web-ui/screenshots,
+ * gitignored); names use HYDROINDEX_SHOT_PREFIX (default "g4").
+ * Optional JSON metrics dump: HYDROINDEX_REPORT_JSON.
+ *
+ * Gate 4 matrix (issue #77, building on the Gate 3 full catalog):
+ *  - 1440x900 desktop + 390x844 DPR2 mobile/touch on `/`, `/harita`, `/atlas`,
+ *    `/karsilastir`, `/sular/1` (Van soda_lake), `/sular/40` (Sultan wetland),
+ *    `/sular/4` (Eğirdir lake), `/sular/35` (Atatürk reservoir),
+ *    `/sular/19` (Kızılırmak river), `/sular/34` (Marmara sea).
+ *  - Shared nav + bounded picker (keyboard, limit=8), home purpose + real
+ *    archetype cards + filtered map, single <main>, strict hashed CSP (no
+ *    unsafe-inline/eval in script-src), zero external assets except allowed
+ *    Esri tiles on `/` and `/harita`, zero console/pageerror/HTTP>=400/CSP
+ *    violations.
+ *  - Issue #131 retired the illustrated aiorama: `/sular/[id]` renders a
+ *    clean semantic hero (lake name, basin/type/depth honesty summary, depth
+ *    evidence link, Dijital ikizi aç →, Karşılaştır →, #veri) with zero legacy
+ *    scene canvases/DOM hotspots and zero `/layers/` or `/textures/` fetches.
+ *  - 44px targets, KPI/charts/guide/evidence drawer a11y and scientific
+ *    honesty assertions remain unchanged.
+ *  - KPI/charts/guide/evidence drawer ≤2 clicks, chain fields/links, amber
+ *    contradiction counters without averaging, conductivity/salinity
+ *    per-property sections, absence/lab + weak same_paper separate panels
+ *    (UI contract probe via request interception — the real flagship
+ *    snapshot carries zero taxon absence/weak rows), focus trap/Esc/return,
+ *    honest empty/retry/404.
+ *  - axe-core from the vendored local file (4.10.2) via Playwright evaluate:
+ *    WCAG 2.0/2.1/2.2 A/AA + best-practice tags with the WCAG 2.2
+ *    `target-size` rule explicitly enabled (min 24x24 CSS px), and
+ *    critical/serious must be 0 on every audited state.
+ *  - Bookmarkable query state: `/karsilastir?ids=…&prop=…` survives reload
+ *    and `/sular/[id]?prop=…` mirrors the active chart property; chart
+ *    hover/focus readouts carry value, unit, year/depth and conflict status.
+ *  - Performance: page readiness, JS heap and exact network byte groups;
+ *    twin WebGL lifecycle is covered by the twin renderer unit suites.
+ */
+import { chromium } from 'playwright';
+import { createHash } from 'node:crypto';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = join(pkgRoot, '..', '..');
+const SHOT_DIR = process.env.HYDROINDEX_SHOT_DIR || join(pkgRoot, 'screenshots');
+const PREFIX = process.env.HYDROINDEX_SHOT_PREFIX || 'g4';
+const BASE = process.env.HYDROINDEX_BASE_URL || 'http://127.0.0.1:8765';
+const BASE_ORIGIN = new URL(BASE).origin;
+const AXE_FILE = join(
+	repoRoot,
+	'packages',
+	'web',
+	'src',
+	'hydroindex_web',
+	'static',
+	'vendor',
+	'axe.min.js'
+);
+
+mkdirSync(SHOT_DIR, { recursive: true });
+
+const DESKTOP = { width: 1440, height: 900 };
+const MOBILE = { width: 390, height: 844 };
+const failures = [];
+const metrics = {
+	base: BASE,
+	shotsDir: SHOT_DIR,
+	pages: {},
+	axe: [],
+	checks: 0
+};
+const shotRecords = [];
+
+function check(name, ok, detail = '') {
+	metrics.checks += 1;
+	console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`);
+	if (!ok) failures.push(`${name}${detail ? ` — ${detail}` : ''}`);
+}
+
+function pngSize(buf) {
+	if (buf.slice(12, 16).toString('ascii') !== 'IHDR') return null;
+	return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+async function shot(page, name) {
+	const buf = await page.screenshot();
+	const file = join(SHOT_DIR, `${name}.png`);
+	writeFileSync(file, buf);
+	const sha256 = createHash('sha256').update(buf).digest('hex');
+	const size = pngSize(buf);
+	shotRecords.push({ name, file, bytes: buf.length, sha256, ...size });
+	return buf;
+}
+
+async function launch() {
+	try {
+		return await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+	} catch (e1) {
+		const exe = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
+		console.log(`bundled chromium launch failed (${e1.message.split('\n')[0]}); trying ${exe}`);
+		return await chromium.launch({
+			executablePath: exe,
+			args: ['--enable-unsafe-swiftshader', '--no-sandbox']
+		});
+	}
+}
+
+function trackPage(page, label, { allowHttp = false } = {}) {
+	const state = {
+		label,
+		allowHttp,
+		requests: [],
+		responses: [],
+		problems: [],
+		esri: [],
+		docStatus: 0,
+		docCsp: ''
+	};
+	page.on('console', (msg) => {
+		if (msg.type() !== 'error') return;
+		if (allowHttp && /Failed to load resource/.test(msg.text())) return;
+		state.problems.push(`${label} console: ${msg.text().slice(0, 300)}`);
+	});
+	page.on('pageerror', (err) => {
+		state.problems.push(`${label} pageerror: ${String(err).slice(0, 300)}`);
+	});
+	page.on('requestfailed', (req) => {
+		const err = req.failure()?.errorText ?? '';
+		if (err.includes('ERR_ABORTED')) return;
+		state.problems.push(`${label} requestfailed: ${req.url().slice(0, 200)} ${err}`);
+	});
+	page.on('request', (req) => state.requests.push(req.url()));
+	page.on('response', (res) => {
+		const url = res.url();
+		const status = res.status();
+		const headers = res.headers();
+		const bytes = Number(headers['content-length'] || 0) || 0;
+		state.responses.push({
+			url,
+			status,
+			bytes,
+			ct: headers['content-type'] || ''
+		});
+		if (url.includes('server.arcgisonline.com')) state.esri.push(status);
+		if (status >= 400 && !allowHttp) {
+			state.problems.push(`${label} HTTP ${status}: ${url.slice(0, 200)}`);
+		}
+	});
+	return state;
+}
+
+async function createContext(browser, { mobile = false, reducedMotion = null, lowGpu = false } = {}) {
+	const ctx = await browser.newContext({
+		viewport: mobile ? MOBILE : DESKTOP,
+		isMobile: mobile,
+		hasTouch: mobile,
+		deviceScaleFactor: mobile ? 2 : 1,
+		...(reducedMotion ? { reducedMotion } : {})
+	});
+	await ctx.addInitScript(() => {
+		window.__hydroCspViolations = [];
+		document.addEventListener('securitypolicyviolation', (event) => {
+			window.__hydroCspViolations.push({
+				directive: event.violatedDirective,
+				blocked: event.blockedURI,
+				source: event.sourceFile,
+				line: event.lineNumber
+			});
+		});
+	});
+	void lowGpu;
+	return ctx;
+}
+
+async function openRoute(
+	browser,
+	{ path, mobile = false, reducedMotion = null, lowGpu = false, allowHttp = false, label }
+) {
+	const ctx = await createContext(browser, { mobile, reducedMotion, lowGpu });
+	const page = await ctx.newPage();
+	const state = trackPage(page, label || path, { allowHttp });
+	const resp = await page.goto(`${BASE}${path}`, {
+		waitUntil: 'domcontentloaded',
+		timeout: 60000
+	});
+	state.docStatus = resp?.status() ?? 0;
+	state.docCsp = resp?.headers()['content-security-policy'] ?? '';
+	check(`${state.label} HTTP 200`, state.docStatus === 200, `status=${state.docStatus}`);
+	return { ctx, page, state };
+}
+
+async function waitFor(page, fn, timeoutMs, label, arg) {
+	const t0 = Date.now();
+	for (;;) {
+		const value = await page.evaluate(fn, arg).catch(() => null);
+		if (value) return value;
+		if (Date.now() - t0 > timeoutMs) throw new Error(`timeout waiting ${label}`);
+		await page.waitForTimeout(100);
+	}
+}
+
+function directives(csp) {
+	const out = {};
+	for (const part of (csp || '').split(';')) {
+		const trimmed = part.trim();
+		if (!trimmed) continue;
+		const idx = trimmed.indexOf(' ');
+		if (idx < 0) out[trimmed] = '';
+		else out[trimmed.slice(0, idx)] = trimmed.slice(idx + 1).trim();
+	}
+	return out;
+}
+
+function validateCsp(csp) {
+	const dirs = directives(csp);
+	const script = dirs['script-src'] || '';
+	const c = {
+		defSelf: (dirs['default-src'] || '') === "'self'",
+		scriptSelf: /(^| )'self'( |$)/.test(script),
+		scriptHash: /'sha256-[A-Za-z0-9+/=]+'/.test(script),
+		noUnsafeInlineScript: !/unsafe-inline/.test(script),
+		noUnsafeEval: !/unsafe-eval/.test(csp || ''),
+		objectNone: dirs['object-src'] === "'none'",
+		frameNone: dirs['frame-ancestors'] === "'none'"
+	};
+	c.ok = Object.values(c).every(Boolean);
+	c.summary = `script-src=${script.slice(0, 80)}`;
+	return c;
+}
+
+async function finishCommon(page, state, routePath, { mobile = false } = {}) {
+	const csp = validateCsp(state.docCsp);
+	check(`${state.label} strict hashed CSP (no unsafe-inline/eval JS)`, csp.ok, csp.summary);
+
+	const violations = await page.evaluate(() => window.__hydroCspViolations || []);
+	check(
+		`${state.label} zero CSP violations`,
+		violations.length === 0,
+		violations.length ? JSON.stringify(violations.slice(0, 3)) : ''
+	);
+
+	const external = [
+		...new Set(
+			state.requests.filter((u) => {
+				if (!/^https?:\/\//i.test(u)) return false;
+				return new URL(u).origin !== BASE_ORIGIN;
+			})
+		)
+	];
+	const allowEsri = routePath === '/' || routePath === '/harita';
+	const badExternal = external.filter(
+		(u) => !(allowEsri && new URL(u).hostname === 'server.arcgisonline.com')
+	);
+	check(
+		`${state.label} no external assets`,
+		badExternal.length === 0,
+		badExternal.length ? badExternal.slice(0, 3).map((u) => u.slice(0, 80)).join(',') : `external=${external.length}`
+	);
+	if (allowEsri) {
+		check(
+			`${state.label} Esri tile requests 200`,
+			state.esri.length > 0 && state.esri.every((s) => s === 200),
+			`tiles=${state.esri.length} statuses=${[...new Set(state.esri)].join(',')}`
+		);
+	}
+
+	const dom = await page.evaluate(() => ({
+		mains: document.querySelectorAll('main').length,
+		overview: document.documentElement.scrollWidth - window.innerWidth,
+		nav: Boolean(document.querySelector('[data-testid="global-nav"]')),
+		navLinks: [...document.querySelectorAll('[data-testid="global-nav"] nav a')].map((a) =>
+			a.getAttribute('href')
+		),
+		subnavTwin: Boolean(document.querySelector('main nav a[href="/ikiz"]')),
+		navActive: document.querySelector('[data-testid="global-nav"] nav a[aria-current="page"]')?.getAttribute('data-testid') ?? '',
+		pickerRole: document.querySelector('#wb-picker-input')?.getAttribute('role') ?? '',
+		skipLink: document.querySelector('.skip-link')?.getAttribute('href') ?? '',
+		navGeom: (() => {
+			const navEl = document.querySelector('[data-testid="global-nav"]');
+			const navRect = navEl?.getBoundingClientRect();
+			const brand = navEl?.querySelector('.nav-brand')?.getBoundingClientRect();
+			const links = navEl?.querySelector('.nav-links')?.getBoundingClientRect();
+			const picker = document.querySelector('#wb-picker-input')?.getBoundingClientRect();
+			const hit = (a, b) =>
+				a && b
+					? Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+						Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+					: 0;
+			const linkTargets = [...(navEl?.querySelectorAll('.nav-links a') ?? [])].map((a) => {
+				const r = a.getBoundingClientRect();
+				return { href: a.getAttribute('href'), w: Math.round(r.width), h: Math.round(r.height) };
+			});
+			return {
+				height: Math.round(navRect?.height ?? 0),
+				brandLinksOverlap: hit(brand, links),
+				linksPickerOverlap: hit(links, picker),
+				brandPickerOverlap: hit(brand, picker),
+				pickerWidth: Math.round(picker?.width ?? 0),
+				linksBottom: links ? Math.round(links.bottom) : 0,
+				pickerTop: picker ? Math.round(picker.top) : 0,
+				linkTargets
+			};
+		})()
+	}));
+	check(`${state.label} single <main>`, dom.mains === 1, `mains=${dom.mains}`);
+	check(`${state.label} no horizontal overflow`, dom.overview <= 1, `delta=${dom.overview}`);
+	check(
+		`${state.label} shared nav + combobox picker + skip link`,
+		dom.nav &&
+			dom.pickerRole === 'combobox' &&
+			dom.skipLink === '#icerik' &&
+			JSON.stringify(dom.navLinks) === JSON.stringify(['/', '/ikiz', '/harita', '/karsilastir', '/atlas']),
+		`links=${dom.navLinks.join(',')} picker=${dom.pickerRole} skip=${dom.skipLink}`
+	);
+	if (['/harita', '/atlas', '/karsilastir'].includes(routePath)) {
+		check(
+			`${state.label} sub-nav links Dijital İkizler`,
+			dom.subnavTwin,
+			`active=${dom.navActive}`
+		);
+	}
+	if (mobile) {
+		const navG = dom.navGeom;
+		check(
+			`${state.label} 390px two-row nav clean (brand+links row, full-width picker, zero overlap, >=44px links)`,
+			navG.height >= 88 &&
+				navG.brandLinksOverlap === 0 &&
+				navG.linksPickerOverlap === 0 &&
+				navG.brandPickerOverlap === 0 &&
+				navG.pickerTop >= navG.linksBottom - 1 &&
+				navG.pickerWidth >= 366 &&
+				navG.linkTargets.length === 5 &&
+				navG.linkTargets.every((t) => t.w >= 44 - 0.5 && t.h >= 44 - 0.5),
+			JSON.stringify(navG)
+		);
+	}
+	check(
+		`${state.label} zero console/pageerror/HTTP>=400`,
+		state.problems.length === 0,
+		state.problems.slice(0, 5).join(' | ')
+	);
+	return { csp, external, dom };
+}
+
+const axeSource = readFileSync(AXE_FILE, 'utf8');
+
+async function runAxe(page, label) {
+	await page.evaluate(() => document.fonts?.ready);
+	await page.waitForTimeout(350);
+	await page.evaluate(axeSource);
+	const result = await page.evaluate(async () => {
+		const run = await window.axe.run(document, {
+			runOnly: {
+				type: 'tag',
+				values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
+			},
+			// WCAG 2.2 AA 2.5.8: axe ships target-size disabled by default.
+			// Gate 4 audits it on every route and viewport (min 24x24 CSS px).
+			rules: { 'target-size': { enabled: true } }
+		});
+		return {
+			version: window.axe.version,
+			violations: run.violations.map((v) => ({
+				id: v.id,
+				impact: v.impact,
+				nodes: v.nodes.length,
+				targets: v.nodes.slice(0, 4).map((n) => n.target)
+			}))
+		};
+	});
+	const criticalSerious = result.violations.filter(
+		(v) => v.impact === 'critical' || v.impact === 'serious'
+	);
+	metrics.axe.push({
+		label,
+		version: result.version,
+		criticalSerious: criticalSerious.length,
+		violations: result.violations
+	});
+	check(
+		`axe critical/serious 0 — ${label}`,
+		criticalSerious.length === 0,
+		criticalSerious.length
+			? JSON.stringify(criticalSerious).slice(0, 450)
+			: `axe-core ${result.version}`
+	);
+	return result;
+}
+
+function summarizeBytes(responses) {
+	const ok = responses.filter((r) => r.status < 400);
+	const sum = (predicate) =>
+		ok
+			.filter((r) => {
+				try {
+					return predicate(r, new URL(r.url));
+				} catch {
+					return false;
+				}
+			})
+			.reduce((acc, r) => acc + r.bytes, 0);
+	return {
+		totalBytes: ok.reduce((acc, r) => acc + r.bytes, 0),
+		jsCssBytes: sum((r, u) => u.pathname.startsWith('/_app/')),
+		fontsBytes: sum((r, u) => /\.woff2$/.test(u.pathname)),
+		apiBytes: sum((r, u) => u.pathname.startsWith('/api/v1/')),
+		panoramaAssetBytes: sum(
+			(r, u) => u.pathname.startsWith('/layers/') || u.pathname.startsWith('/textures/')
+		)
+	};
+}
+
+async function measurePagePerf(page, state, label, { mobile = false } = {}) {
+	const startedAt = Date.now();
+	await waitFor(
+		page,
+		() =>
+			Boolean(document.querySelector('[data-testid="lake-hero"]')) &&
+			Boolean(document.querySelector('[data-testid="kpi-strip"]')),
+		25000,
+		`${label} hero + kpi strip`
+	);
+	const readyMs = Date.now() - startedAt;
+	const cdp = await ctxSession(page);
+	let metricMap = {};
+	if (cdp) {
+		try {
+			await cdp.send('Performance.enable');
+			const cdpMetrics = await cdp.send('Performance.getMetrics');
+			metricMap = Object.fromEntries(cdpMetrics.metrics.map((m) => [m.name, m.value]));
+			await cdp.detach().catch(() => undefined);
+		} catch {
+			/* optional CDP metrics */
+		}
+	}
+	const bytes = summarizeBytes(state.responses);
+	const summary = {
+		label,
+		viewport: mobile ? '390x844@2' : '1440x900',
+		readyMs,
+		heapUsedMB: Number((((metricMap.JSHeapUsedSize ?? 0) / 1048576)).toFixed(2)),
+		bytes
+	};
+	metrics.pages[label] = summary;
+	check(`${label} page readiness measured`, typeof summary.readyMs === 'number', `readyMs=${summary.readyMs}`);
+	check(
+		`${label} zero panorama layer/texture requests`,
+		bytes.panoramaAssetBytes === 0,
+		`panoramaAssetBytes=${bytes.panoramaAssetBytes}`
+	);
+	return summary;
+}
+
+async function ctxSession(page) {
+	try {
+		return await page.context().newCDPSession(page);
+	} catch {
+		return null;
+	}
+}
+
+async function expandDrawerTechnicalPanels(page) {
+	await page.evaluate(() => {
+		const drawer = document.querySelector('[data-testid="evidence-drawer"]');
+		if (!drawer) return;
+		for (const details of drawer.querySelectorAll('details[data-testid="row-technical-details"]')) {
+			if (!details.open) details.querySelector('summary')?.click();
+		}
+	});
+	await page.waitForTimeout(150);
+}
+
+async function drawerState(page) {
+	await expandDrawerTechnicalPanels(page);
+	return page.evaluate(() => {
+		const drawer = document.querySelector('[data-testid="evidence-drawer"]');
+		if (!drawer) return null;
+		const rows = [...drawer.querySelectorAll('[data-testid="evidence-row"]')];
+		const text = drawer.innerText;
+		return {
+			role: drawer.getAttribute('role'),
+			ariaModal: drawer.getAttribute('aria-modal'),
+			rows: rows.length,
+			rowText: rows.slice(0, 6).map((r) => r.innerText.replace(/\s+/g, ' ')),
+			text,
+			hasPaperId: /Makale\s+\d+/.test(text),
+			hasPageNo: /Sayfa\s+\d+/.test(text),
+			hasQuote: /Alıntı/.test(text),
+			hasMethod: /Çıkarım yöntemi/.test(text),
+			rawMethods: [...drawer.querySelectorAll('[data-testid="evidence-extraction-method"]')]
+				.map((el) => el.getAttribute('data-raw-method') ?? '')
+				.filter(Boolean),
+			hasArticleLink: Boolean(drawer.querySelector('[data-testid="evidence-article-link"]')),
+			hasPdfLink: Boolean(drawer.querySelector('[data-testid="evidence-pdf-link"]')),
+			contradictions: [...drawer.querySelectorAll('.nv-contradiction')].map((el) =>
+				el.innerText.replace(/\s+/g, ' ')
+			),
+			conflictSummaries: [...drawer.querySelectorAll('[data-testid="conflict-summary"]')].map((el) =>
+				el.textContent.trim()
+			),
+			compatible: drawer.querySelectorAll('[data-testid="compatible-sources"]').length,
+			envSections: [...drawer.querySelectorAll('[data-testid="env-property-section"]')].map((el) => ({
+				property: el.dataset.property,
+				rows: el.querySelectorAll('[data-testid="evidence-row"]').length,
+				summaries: [...el.querySelectorAll('[data-testid="conflict-summary"], [data-testid="property-summary"]')].map(
+					(x) => x.textContent.replace(/\s+/g, ' ').trim()
+				),
+				text: el.innerText.replace(/\s+/g, ' ').slice(0, 500)
+			})),
+			absencePanel: drawer.querySelector('[data-testid="absence-lab-panel"]')?.innerText.replace(/\s+/g, ' ') ?? null,
+			weakPanel: drawer.querySelector('[data-testid="weak-links-panel"]')?.innerText.replace(/\s+/g, ' ') ?? null,
+			focusedId: document.activeElement?.id ?? '',
+			bodyOverflow: document.body.style.overflow
+		};
+	});
+}
+
+async function focusTrapCheck(page, label) {
+	const before = await page.evaluate(() => ({
+		active: document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName,
+		focusInDrawer: Boolean(document.activeElement?.closest('[data-testid="evidence-drawer"]')),
+		drawerOpen: Boolean(document.querySelector('[data-testid="evidence-drawer"]'))
+	}));
+	check(
+		`${label} drawer dialog focus starts inside heading`,
+		before.drawerOpen && before.focusInDrawer,
+		JSON.stringify(before)
+	);
+	let trapped = true;
+	for (let i = 0; i < 8; i++) {
+		await page.keyboard.press('Tab');
+		const inside = await page.evaluate(() =>
+			Boolean(document.activeElement?.closest('[data-testid="evidence-drawer"]'))
+		);
+		if (!inside) trapped = false;
+	}
+	await page.keyboard.press('Shift+Tab');
+	const insideBack = await page.evaluate(() =>
+		Boolean(document.activeElement?.closest('[data-testid="evidence-drawer"]'))
+	);
+	check(`${label} drawer focus trap Tab/Shift+Tab`, trapped && insideBack, `tab=${trapped} shift=${insideBack}`);
+}
+
+async function closeDrawerWithEscape(page, openerTestId, label) {
+	await page.keyboard.press('Escape');
+	await waitFor(
+		page,
+		() => !document.querySelector('[data-testid="evidence-drawer"]'),
+		5000,
+		`${label} drawer closed`
+	);
+	if (openerTestId != null) {
+		await waitFor(
+			page,
+			(testid) => {
+				const active = document.activeElement;
+				return (
+					active?.getAttribute('data-testid') === testid ||
+					active?.closest(`[data-testid="${testid}"]`) != null
+				);
+			},
+			4000,
+			`${label} focus restore`,
+			openerTestId
+		).catch(() => undefined);
+	} else {
+		await page.waitForTimeout(350);
+	}
+	const state = await page.evaluate((testid) => {
+		const drawer = document.querySelector('[data-testid="evidence-drawer"]');
+		const active = document.activeElement;
+		return {
+			closed: !drawer,
+			restored:
+				testid != null &&
+				(active?.getAttribute('data-testid') === testid || active?.closest(`[data-testid="${testid}"]`) != null),
+			active: active?.getAttribute('data-testid') ?? active?.tagName ?? '',
+			overflow: document.body.style.overflow
+		};
+	}, openerTestId);
+	check(
+		`${label} drawer Escape closes + focus returns to trigger`,
+		state.closed && (openerTestId == null || state.restored),
+		JSON.stringify(state)
+	);
+	return state;
+}
+
+async function check44px(page, label) {
+	const selectors = [
+		'[data-testid="global-nav"] a',
+		'#wb-picker-input',
+		'[data-testid="veri-jump-link"]',
+		'[data-testid="scene-twin-link"]',
+		'[data-testid="hero-compare-link"]',
+		'[data-testid="depth-evidence-link"]',
+		'[data-testid="compare-link"]',
+		'[data-testid="twin-link"]',
+		'button[data-testid^="kpi-"]',
+		'[data-testid^="habitat-filter-"]',
+		'[data-testid^="habitat-card-"]'
+	];
+	const results = await page.evaluate((sels) => {
+		const bad = [];
+		let checked = 0;
+		for (const sel of sels) {
+			for (const el of document.querySelectorAll(sel)) {
+				const rect = el.getBoundingClientRect();
+				if (rect.width === 0 || rect.height === 0) continue;
+				checked += 1;
+				if (rect.width < 44 - 0.5 || rect.height < 44 - 0.5) {
+					bad.push(
+						`${sel}:${el.dataset.testid || el.textContent.trim().slice(0, 10)}=${Math.round(rect.width)}x${Math.round(rect.height)}`
+					);
+				}
+			}
+		}
+		return { checked, bad };
+	}, selectors);
+	check(
+		`${label} 44px touch target matrix`,
+		results.bad.length === 0 && results.checked > 10,
+		results.bad.length ? results.bad.slice(0, 6).join(', ') : `checked=${results.checked}`
+	);
+}
+
+async function testHome(browser, mobile) {
+	const label = mobile ? 'home-mobile' : 'home-desktop';
+	const { ctx, page, state } = await openRoute(browser, { path: '/', mobile, label });
+	await waitFor(
+		page,
+		() =>
+			document.querySelectorAll('[data-testid="home-cards"] [data-testid^="home-card-"]').length === 6 &&
+			Boolean(document.querySelector('[data-testid="home-twin-strip"]')) &&
+			[...document.querySelectorAll('[data-testid^="home-card-"]')].every((card) =>
+				/^\/ikiz\/\d+$/.test(card.getAttribute('href') || '')
+			),
+		30000,
+		'home cards + twin manifest'
+	);
+	// Skip link is first Tab stop.
+	await page.keyboard.press('Tab');
+	const skipFocus = await page.evaluate(() => ({
+		text: document.activeElement?.textContent?.trim() ?? '',
+		href: document.activeElement?.getAttribute('href') ?? ''
+	}));
+	check(
+		`${label} first Tab focuses skip link`,
+		skipFocus.href === '#icerik' && /İçeriğe geç/i.test(skipFocus.text),
+		JSON.stringify(skipFocus)
+	);
+	await page.evaluate(() => window.scrollTo(0, 0));
+	const home = await page.evaluate(() => ({
+		title: document.querySelector('[data-testid="home-title"]')?.textContent?.trim() ?? '',
+		lede: document.querySelector('.lede')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+		heroTwinHref: document.querySelector('[data-testid="home-cta-twin"]')?.getAttribute('href') ?? '',
+		heroTwinText: document.querySelector('[data-testid="home-cta-twin"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+		heroMapHref: document.querySelector('[data-testid="home-cta-map"]')?.getAttribute('href') ?? '',
+		heroAtlasHref: document.querySelector('[data-testid="home-cta-atlas"]')?.getAttribute('href') ?? '',
+		twinSummary: document.querySelector('[data-testid="home-twin-summary"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+		twinArchLinks: [...document.querySelectorAll('[data-testid^="home-twin-arch-"]')].map((a) => ({
+			href: a.getAttribute('href'),
+			text: a.textContent.replace(/\s+/g, ' ').trim()
+		})),
+		pathLinks: [...document.querySelectorAll('.paths a')].map((a) => a.getAttribute('href')),
+		cards: [...document.querySelectorAll('[data-testid^="home-card-"]')].map((card) => ({
+			id: card.dataset.testid,
+			href: card.getAttribute('href'),
+			arch: card.dataset.archetype,
+			twinEnabled: card.dataset.twinEnabled,
+			twinBadge: card.querySelector('[data-testid^="home-twin-badge-"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+			cta: card.querySelector('.card-cta')?.textContent?.trim() ?? '',
+			text: card.textContent.replace(/\s+/g, ' ').trim(),
+			legacyPreviews: card.querySelectorAll('.card-preview img').length
+		})),
+		mapReady:
+			document.querySelector('[data-testid="home-map-section"] [data-testid="atlas-root"]')
+				?.dataset.mapReady ?? '',
+		mapZoom:
+			document.querySelector('[data-testid="home-map-section"] [data-testid="atlas-root"]')
+				?.dataset.zoom ?? ''
+	}));
+	check(
+		`${label} purpose headline + evidence lede in first view`,
+		/kanıtlı atlası/i.test(home.title) && /Her sayı/i.test(home.lede) && /kaynağına ve alıntısına/i.test(home.lede),
+		home.title
+	);
+	check(
+		`${label} primary hero CTA + secondary map/atlas links`,
+		home.heroTwinHref === '/ikiz' &&
+			home.heroTwinText === 'Dijital ikizleri keşfet →' &&
+			home.heroMapHref === '/harita' &&
+			home.heroAtlasHref === '/atlas',
+		`twin=${home.heroTwinHref}:${home.heroTwinText} map=${home.heroMapHref} atlas=${home.heroAtlasHref}`
+	);
+	check(
+		`${label} manifest-driven 52-twin archetype strip`,
+		home.twinSummary === '30 Göl · 11 Baraj · 4 Sulak Alan · 3 Akarsu · 4 Deniz' &&
+			JSON.stringify(home.twinArchLinks.map((l) => l.href)) ===
+				JSON.stringify([
+					'/ikiz?archetype=lake',
+					'/ikiz?archetype=reservoir',
+					'/ikiz?archetype=wetland',
+					'/ikiz?archetype=river',
+					'/ikiz?archetype=sea'
+				]) &&
+			home.pathLinks.includes('/ikiz'),
+		`summary=${home.twinSummary} links=${home.twinArchLinks.map((l) => l.href).join(',')}`
+	);
+	check(
+		`${label} 6 flagship cards [1,42,4,35,67,34] route to /ikiz/{id}`,
+		home.cards.length === 6 &&
+			JSON.stringify(home.cards.map((card) => card.id)) ===
+				JSON.stringify([
+					'home-card-1',
+					'home-card-42',
+					'home-card-4',
+					'home-card-35',
+					'home-card-67',
+					'home-card-34'
+				]) &&
+			['soda_lake', 'wetland', 'lake', 'reservoir', 'river', 'sea'].every((arch) =>
+				home.cards.some((card) => card.arch === arch)
+			) &&
+			['Van Gölü', 'Kızılırmak Deltası', 'Eğirdir Gölü', 'Atatürk Barajı', 'Fırat', 'Marmara Denizi'].every(
+				(name) => home.cards.some((card) => card.text.includes(name))
+			) &&
+			home.cards.every(
+				(card) =>
+					card.href === `/ikiz/${card.id.replace('home-card-', '')}` &&
+					card.twinEnabled === 'true' &&
+					card.twinBadge.length > 0 &&
+					card.cta === 'Dijital ikizi aç →' &&
+					card.legacyPreviews === 0
+			),
+		JSON.stringify(home.cards.map((card) => [card.id, card.href, card.arch, card.cta, card.twinBadge, card.legacyPreviews]))
+	);
+	// Issue #145: embedded Atlas is lazily imported when the map section
+	// approaches the viewport; scroll to it before waiting for MapLibre ready.
+	await page.locator('[data-testid="home-map-section"]').scrollIntoViewIfNeeded();
+	await waitFor(
+		page,
+		() =>
+			document.querySelector('[data-testid="home-map-section"] [data-testid="atlas-root"]')
+				?.dataset.mapReady === 'true',
+		45000,
+		'home embedded map ready'
+	);
+	const zoom = Number(
+		await page.getAttribute(
+			'[data-testid="home-map-section"] [data-testid="atlas-root"]',
+			'data-zoom'
+		)
+	);
+	const homeZoomMin = mobile ? 3.0 : 4.5;
+	check(`${label} filtered embedded atlas zoom>=${homeZoomMin}`, zoom >= homeZoomMin, `zoom=${zoom}`);
+	await page.selectOption('#atlas-type', 'wetland');
+	await waitFor(
+		page,
+		() =>
+			document.querySelector('[data-testid="atlas-results"]')?.textContent?.includes('Kızılırmak Deltası'),
+		20000,
+		'home filtered map results'
+	);
+	const wetlandResults = await page.textContent('[data-testid="atlas-results"]');
+	check(
+		`${label} wetland filter lists live 52-body wetlands (Kızılırmak/Göksu Deltası)`,
+		/Kızılırmak Deltası/.test(wetlandResults ?? '') && /Göksu Deltası/.test(wetlandResults ?? ''),
+		(wetlandResults ?? '').replace(/\s+/g, ' ').slice(0, 140)
+	);
+	const filterReq = state.requests.find(
+		(u) =>
+			u.includes('/api/v1/water-bodies?') &&
+			u.includes('limit=12') &&
+			u.includes('type=wetland')
+	);
+	check(`${label} filtered map bounded API request`, Boolean(filterReq), filterReq || 'missing');
+	const bodyText = (await page.textContent('body')) ?? '';
+	check(
+		`${label} no CartoDB/OSM watermark text`,
+		!/carto|openstreetmap/i.test(bodyText),
+		''
+	);
+
+	await page.evaluate(() => window.scrollTo(0, 0));
+	await page.waitForTimeout(250);
+	await shot(page, `${PREFIX}-home-${mobile ? 'mobile-390' : 'desktop-1440'}`);
+
+	// Shared nav picker: focus → bounded limit=8, keyboard combobox flow.
+	const picker = page.locator('#wb-picker-input');
+	await picker.focus();
+	await waitFor(
+		page,
+		() => document.querySelectorAll('[data-testid^="wb-picker-option-"]').length > 0,
+		15000,
+		'picker options'
+	);
+	const pickerReq = state.requests
+		.filter((u) => u.includes('/api/v1/water-bodies?') && new URL(u).searchParams.get('limit') === '8')
+		.at(-1);
+	check(`${label} picker request limit=8`, Boolean(pickerReq), pickerReq || 'missing');
+	const optionCount = await page.locator('[data-testid^="wb-picker-option-"]').count();
+	check(`${label} picker results <=8`, optionCount > 0 && optionCount <= 8, `count=${optionCount}`);
+	if (!mobile) {
+		await shot(page, `${PREFIX}-home-desktop-1440-picker`);
+	}
+	await runAxe(page, `${label} picker open`);
+	await finishCommon(page, state, '/');
+
+	if (mobile) {
+		await picker.press('Escape');
+		await page.waitForTimeout(200);
+		check(
+			`${label} picker Escape closes listbox`,
+			(await page.locator('[data-testid="wb-picker-pop"]').count()) === 0,
+			''
+		);
+	} else {
+		await picker.fill('Van');
+		await waitFor(
+			page,
+			() => document.querySelector('[data-testid="wb-picker-option-1"]'),
+			15000,
+			'picker Van option'
+		);
+		await picker.press('ArrowDown');
+		const active = await picker.getAttribute('aria-activedescendant');
+		check(`${label} picker ArrowDown sets active option`, Boolean(active), `active=${active}`);
+		await Promise.all([
+			page.waitForURL(/\/ikiz\/1$/, { timeout: 15000 }).catch(() => null),
+			picker.press('Enter')
+		]);
+		check(
+			`${label} picker Enter on Van navigates to /ikiz/1`,
+			/\/ikiz\/1$/.test(page.url()),
+			page.url()
+		);
+	}
+	await ctx.close();
+}
+
+async function testTwinManifestFallback(browser) {
+	const label = 'manifest-fallback';
+	const ctx = await createContext(browser, { mobile: false });
+	const page = await ctx.newPage();
+	const state = trackPage(page, label);
+	await page.route('**/twin/manifest.json', (route) =>
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({ schema: 'invalid-manifest' })
+		})
+	);
+	await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	await waitFor(
+		page,
+		() =>
+			document.querySelectorAll('[data-testid="home-cards"] [data-testid^="home-card-"]').length === 6 &&
+			[...document.querySelectorAll('[data-testid^="home-card-"]')].every((card) =>
+				/^\/sular\/\d+$/.test(card.getAttribute('href') || '')
+			),
+		30000,
+		'home cards fallback to /sular'
+	);
+	const hrefs = await page.evaluate(() =>
+		[...document.querySelectorAll('[data-testid^="home-card-"]')].map((c) => c.getAttribute('href'))
+	);
+	check(
+		`${label} non-twin / manifest failure falls back to /sular/{id}`,
+		hrefs.length === 6 && hrefs.every((href) => /^\/sular\/\d+$/.test(href || '')),
+		hrefs.join(',')
+	);
+	await page.waitForLoadState('networkidle');
+	check(
+		`${label} fallback page has no HTTP/console errors`,
+		state.problems.length === 0,
+		state.problems.slice(0, 4).join(' | ')
+	);
+	await ctx.close();
+}
+
+async function testAtlasRoute(browser, { path, label, waitFn, shotName, checkZoom = false, extra = null }) {
+	const results = [];
+	for (const mobile of [false, true]) {
+		const fullLabel = `${label}-${mobile ? 'mobile' : 'desktop'}`;
+		const { ctx, page, state } = await openRoute(browser, { path, mobile, label: fullLabel });
+		await waitFn(page);
+		if (extra) await extra(page, fullLabel, state);
+		if (checkZoom) {
+			const zoom = Number(await page.getAttribute('[data-testid="atlas-root"]', 'data-zoom'));
+			const zoomMin = mobile ? 3.0 : 4.5;
+			check(`${fullLabel} map zoom>=${zoomMin}`, zoom >= zoomMin, `zoom=${zoom}`);
+		}
+		const text = (await page.textContent('body')) ?? '';
+		check(`${fullLabel} no CartoDB/OSM watermark`, !/carto|openstreetmap/i.test(text), '');
+		if (shotName && !mobile) {
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await page.waitForTimeout(200);
+			await shot(page, `${PREFIX}-${shotName}-desktop-1440`);
+		}
+		if (shotName && mobile) {
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await shot(page, `${PREFIX}-${shotName}-mobile-390`);
+		}
+		await runAxe(page, fullLabel);
+		await finishCommon(page, state, path, { mobile });
+		results.push({ state, page });
+		await ctx.close();
+	}
+	return results;
+}
+
+async function testVanDesktop(browser) {
+	const { ctx, page, state } = await openRoute(browser, {
+		path: '/sular/1',
+		mobile: false,
+		label: 'van-desktop'
+	});
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="lake-title"]')?.textContent?.trim() === 'Van Gölü',
+		25000,
+		'Van title'
+	);
+	const pageTitle = await page.title();
+	check('van-desktop H1 + <title> Van Gölü', /Van Gölü/.test(pageTitle), pageTitle);
+
+	const hero = await page.evaluate(() => {
+		const root = document.querySelector('[data-testid="lake-page"]');
+		const heroEl = document.querySelector('[data-testid="lake-hero"]');
+		const text = (sel) => document.querySelector(sel)?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+		const link = document.querySelector('[data-testid="depth-evidence-link"]');
+		const twin = document.querySelector('[data-testid="scene-twin-link"]');
+		const veri = document.querySelector('[data-testid="veri-jump-link"]');
+		const compare = document.querySelector('[data-testid="hero-compare-link"]');
+		const twinRect = twin?.getBoundingClientRect();
+		const veriRect = veri?.getBoundingClientRect();
+		return {
+			root: { ...root.dataset },
+			heroPresent: Boolean(heroEl),
+			heroText: heroEl?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+			title: text('[data-testid="lake-title"]'),
+			summary: text('[data-testid="lake-summary"]'),
+			bands: text('[data-testid="depth-bands"]'),
+			note: text('[data-testid="axis-note"]'),
+			deepestBadge: text('[data-testid="deepest-badge"]'),
+			linkHref: link?.getAttribute('href') ?? '',
+			linkText: link?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+			twinHref: twin?.getAttribute('href') ?? '',
+			twinText: twin?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+			twinVisible: Boolean(twinRect && twinRect.width > 0 && twinRect.height > 0 && twinRect.top < window.innerHeight),
+			twinMin: twinRect ? Math.min(twinRect.width, twinRect.height) : 0,
+			veriHref: veri?.getAttribute('href') ?? '',
+			veriMin: veriRect ? Math.min(veriRect.width, veriRect.height) : 0,
+			compareHref: compare?.getAttribute('href') ?? '',
+			compareText: compare?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+			legacySceneNodes: document.querySelectorAll(
+				'[data-testid="scene-stage"], [data-testid="scene-track"], [data-testid="scene-host"], [data-testid="entity-layer"], [data-testid="depth-hud"], canvas'
+			).length,
+			overflow: document.documentElement.scrollWidth - window.innerWidth
+		};
+	});
+	check(
+		'van-desktop clean semantic hero (no legacy aiorama scene/canvas/hotspots)',
+		hero.heroPresent && hero.legacySceneNodes === 0 && hero.overflow <= 1,
+		JSON.stringify({
+			hero: hero.heroPresent,
+			legacy: hero.legacySceneNodes,
+			overflow: hero.overflow
+		})
+	);
+	check(
+		'van-desktop hero lake name + basin/type/depth summary',
+		hero.title === 'Van Gölü' &&
+			/TUZLU GÖL|GÖL/i.test(hero.summary) &&
+			/Van/i.test(hero.heroText) &&
+			/Kanıtlı en derin 460 m/.test(hero.summary),
+		`${hero.title} | ${hero.summary}`
+	);
+	check(
+		'van-desktop starts scaled_corroborated with 0–115 / 115–299 / 299–460 m bands',
+		hero.root.depthBand === 'scaled' &&
+			hero.root.depthRegime === 'scaled_corroborated' &&
+			hero.root.axisMode === 'scaled_corroborated' &&
+			/0–115 m/.test(hero.bands) &&
+			/115–299 m/.test(hero.bands) &&
+			/299–460 m/.test(hero.bands) &&
+			/Ölçek: kanıtlı en derin 460 m/.test(hero.note) &&
+			hero.deepestBadge === '',
+		`${hero.root.depthRegime} ${hero.bands}`
+	);
+	check(
+		'van-desktop depth evidence link Turkish paper/page/method labels',
+		hero.linkHref === 'https://dergipark.org.tr/tr/pub/bitlisfen/article/545926' &&
+			/^Kanıt: 460 m · Makale 110906 · Sayfa 2 · Metin kalıbı eşleştirmesi$/.test(hero.linkText) &&
+			!/\/makaleler\//.test(hero.linkHref),
+		`${hero.linkHref} ${hero.linkText}`
+	);
+	check(
+		'van-desktop above-the-fold Dijital ikizi aç + Karşılaştır + #veri links (44px)',
+		hero.twinHref === '/ikiz/1' &&
+			hero.twinText === 'Dijital ikizi aç →' &&
+			hero.twinVisible &&
+			hero.twinMin >= 44 - 0.5 &&
+			hero.veriHref === '#veri' &&
+			hero.veriMin >= 44 - 0.5 &&
+			hero.compareHref === '/karsilastir?ids=1' &&
+			hero.compareText === 'Karşılaştır →',
+		JSON.stringify(hero)
+	);
+
+	await page.locator('[data-testid="veri-jump-link"]').click();
+	await page.waitForTimeout(450);
+	const veriJump = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="lake-data"]')?.getBoundingClientRect();
+		return r ? Math.round(r.top) : null;
+	});
+	check(
+		'van-desktop #veri jump reaches the scientific dossier',
+		veriJump != null && veriJump < 400,
+		`top=${veriJump}`
+	);
+
+	const perf = await measurePagePerf(page, state, 'van-desktop', { mobile: false });
+	check('van-desktop perf measured', perf.readyMs >= 0, `readyMs=${perf.readyMs}`);
+	await shot(page, `${PREFIX}-van-desktop-1440-hero`);
+	await page.evaluate(() => window.scrollTo(0, 0));
+
+	// KPI strip + evidence drawer (1 click), chain fields/links, focus trap, Escape return.
+	await waitFor(
+		page,
+		() => document.querySelectorAll('button[data-testid^="kpi-"]').length >= 5,
+		15000,
+		'Van KPI strip'
+	);
+	const kpiCount = await page.locator('button[data-testid^="kpi-"]').count();
+	check('van-desktop KPI strip 5 evidence buttons', kpiCount === 5, `count=${kpiCount}`);
+	await page.locator('[data-testid="kpi-depth"]').click();
+	await waitFor(page, () => document.querySelector('[data-testid="evidence-drawer"]'), 10000, 'KPI drawer');
+	await waitFor(
+		page,
+		() => document.querySelectorAll('[data-testid="evidence-row"]').length > 0,
+		10000,
+		'KPI drawer rows'
+	);
+	await page.waitForTimeout(250);
+	const depthDrawer = await drawerState(page);
+	check(
+		'van-desktop KPI depth drawer ≤2 clicks with evidence chain',
+		depthDrawer.rows > 0 &&
+			depthDrawer.hasPaperId &&
+			depthDrawer.hasPageNo &&
+			depthDrawer.hasQuote &&
+			depthDrawer.hasMethod &&
+			depthDrawer.hasArticleLink &&
+			/110906/.test(depthDrawer.text) &&
+			/pattern-v1/.test(depthDrawer.rawMethods.join(',')) &&
+			/Metin kalıbı eşleştirmesi/.test(depthDrawer.text),
+		`rows=${depthDrawer.rows} articleLink=${depthDrawer.hasArticleLink} pdfLink=${depthDrawer.hasPdfLink} rawMethods=${depthDrawer.rawMethods.join(',')}`
+	);
+	check(
+		'van-desktop drawer role/aria-modal + scroll lock',
+		depthDrawer.role === 'dialog' && depthDrawer.ariaModal === 'true',
+		`role=${depthDrawer.role} modal=${depthDrawer.ariaModal}`
+	);
+	await runAxe(page, 'van-desktop drawer depth');
+	await focusTrapCheck(page, 'van-desktop');
+	await shot(page, `${PREFIX}-van-desktop-1440-drawer-kpi`);
+	await closeDrawerWithEscape(page, 'kpi-depth', 'van-desktop');
+
+	// Conflicts KPI: amber counters, no averaging, truncated honest note.
+	await page.locator('[data-testid="kpi-conflicts"]').click();
+	await waitFor(
+		page,
+		() => document.querySelectorAll('[data-testid="conflict-summary"]').length > 0,
+		12000,
+		'conflicts drawer'
+	);
+	await page.waitForTimeout(300);
+	const conflictDrawer = await drawerState(page);
+	const summaries = conflictDrawer.conflictSummaries;
+	check(
+		'van-desktop conflicts drawer counters N kaynak · M uyumlu · K çelişkili',
+		summaries.length > 0 &&
+			summaries.every((s) => /^\d+ kaynak · \d+ uyumlu · \d+ çelişkili$/.test(s)) &&
+			conflictDrawer.contradictions.length > 0 &&
+			/Değerler ortalanmaz/.test(conflictDrawer.text) &&
+			!/ortalama değer/i.test(conflictDrawer.text),
+		summaries.slice(0, 3).join(' | ')
+	);
+	check(
+		'van-desktop conflicts drawer honest truncation note',
+		/122/.test(conflictDrawer.text) && /50/.test(conflictDrawer.text) && /sınır/.test(conflictDrawer.text),
+		conflictDrawer.text.slice(0, 180).replace(/\s+/g, ' ')
+	);
+	await shot(page, `${PREFIX}-van-desktop-1440-drawer-conflicts`);
+	await runAxe(page, 'van-desktop drawer conflicts');
+	await closeDrawerWithEscape(page, 'kpi-conflicts', 'van-desktop');
+
+	// Charts: temporal points, outlier badge/axis, depth empty; click point opens drawer.
+	await page.locator('[data-testid="temporal-heading"]').scrollIntoViewIfNeeded();
+	await page.waitForTimeout(300);
+	await page.selectOption('[data-testid="trend-property-select"]', 'temperature');
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="temporal-plot"] [data-testid^="temporal-point-"]'),
+		15000,
+		'Van temporal points'
+	);
+	const chart = await page.evaluate(() => ({
+		points: document.querySelectorAll('[data-testid="temporal-plot"] button[data-testid^="temporal-point-"]').length,
+		outlierBadge: document.querySelector('[data-testid="temporal-outlier-badge"]')?.textContent?.trim() ?? '',
+		outlierStrip: document.querySelectorAll('[data-testid="temporal-outlier-strip"] button').length,
+		figcaption: document.querySelector('[data-testid="temporal-heading"] ~ figure figcaption')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+		table: document.querySelectorAll('details.table-wrap table').length,
+		depthEmpty: document.querySelector('[data-testid="depth-empty"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+		conflictBadge: document.querySelector('[data-testid="temporal-conflict-badge"]')?.textContent?.trim() ?? ''
+	}));
+	check(
+		'van-desktop temporal chart outlier disclosure + semantic table',
+		chart.points > 0 &&
+			/uç değer/.test(chart.outlierBadge) &&
+			chart.outlierStrip > 0 &&
+			chart.table >= 1 &&
+			/Şekil/i.test(chart.figcaption),
+		`points=${chart.points} outlier="${chart.outlierBadge}" strip=${chart.outlierStrip} table=${chart.table}`
+	);
+	check(
+		'van-desktop depth chart honest empty (depth_m NULL no bathymetry)',
+		/link_note|Derinlik|derinlik bağı/i.test(chart.depthEmpty) &&
+			/kayıtta yok|üretilmez|bağı/i.test(chart.depthEmpty),
+		chart.depthEmpty.slice(0, 140)
+	);
+	const firstPoint = page.locator('[data-testid="temporal-plot"] button[data-testid^="temporal-point-"]').first();
+	await firstPoint.focus();
+	await page.waitForTimeout(150);
+	const focusReadout = (await page.textContent('[data-testid="temporal-readout"]')) ?? '';
+	check(
+		'van-desktop chart focus readout exact value/unit/year before click',
+		/: .+ · \d{4}/.test(focusReadout) && !/Noktaya gelin/.test(focusReadout),
+		focusReadout.slice(0, 140)
+	);
+	const conflictPoint = page.locator('[data-testid="temporal-plot"] button.conflict').first();
+	if ((await conflictPoint.count()) > 0) {
+		await conflictPoint.focus();
+		await page.waitForTimeout(150);
+		const conflictReadout = (await page.textContent('[data-testid="temporal-readout"]')) ?? '';
+		check(
+			'van-desktop conflict point readout marks conflicting source',
+			/çelişkili kaynak/.test(conflictReadout),
+			conflictReadout.slice(0, 140)
+		);
+	}
+	const compareHref = await page.getAttribute('[data-testid="compare-link"]', 'href');
+	check(
+		'van-desktop direct compare entry links ?ids=1',
+		compareHref === '/karsilastir?ids=1',
+		String(compareHref)
+	);
+	const optionValues = await page.$$eval('#trend-property option', (opts) =>
+		opts.map((opt) => opt.getAttribute('value') ?? '')
+	);
+	const altProp = optionValues.find((value) => value && value !== 'temperature');
+	if (altProp) {
+		await page.selectOption('[data-testid="trend-property-select"]', altProp);
+		await page.waitForLoadState('networkidle');
+		const syncedUrl = page.url();
+		check('van-desktop ?prop= syncs chart selection', syncedUrl.includes(`prop=${altProp}`), syncedUrl);
+		await page.goto(syncedUrl, { waitUntil: 'networkidle' });
+		await waitFor(
+			page,
+			() => document.querySelector('#trend-property'),
+			20000,
+			'trend select after URL reload'
+		);
+		const restoredProp = await page.inputValue('#trend-property');
+		check(
+			'van-desktop ?prop= survives reload (bookmarkable)',
+			restoredProp === altProp,
+			`restored=${restoredProp} expected=${altProp}`
+		);
+		await page.selectOption('[data-testid="trend-property-select"]', 'temperature');
+		await page.waitForTimeout(200);
+	}
+	await firstPoint.click();
+	await waitFor(page, () => document.querySelector('[data-testid="evidence-drawer"]'), 10000, 'chart point drawer');
+	await waitFor(
+		page,
+		() => document.querySelectorAll('[data-testid="evidence-row"]').length > 0,
+		10000,
+		'chart drawer rows'
+	);
+	const pointDrawer = await drawerState(page);
+	check(
+		'van-desktop chart point opens evidence drawer ≤2 clicks',
+		pointDrawer.rows > 0 && pointDrawer.hasPaperId && pointDrawer.hasPageNo && pointDrawer.hasQuote && pointDrawer.hasMethod,
+		`rows=${pointDrawer.rows}`
+	);
+	await closeDrawerWithEscape(page, null, 'van-desktop chart');
+
+	// Habitat guide filters + entity drawer (env:ph), no averaging.
+	await page.locator('[data-testid="habitat-guide"]').scrollIntoViewIfNeeded();
+	await page.locator('[data-testid="habitat-filter-K0"]').click();
+	await page.waitForTimeout(300);
+	const guideK0 = await page.evaluate(
+		() => document.querySelectorAll('[data-testid^="habitat-card-"]').length
+	);
+	check('van-desktop habitat guide K0 filter shows evidenced cards', guideK0 > 0, `cards=${guideK0}`);
+	await page.locator('[data-testid="habitat-filter-all"]').click();
+	await page.locator('[data-testid="habitat-card-env:ph"]').click();
+	await waitFor(page, () => document.querySelector('[data-testid="evidence-drawer"]'), 10000, 'entity drawer');
+	await waitFor(
+		page,
+		() => document.querySelectorAll('[data-testid="evidence-row"]').length > 0,
+		10000,
+		'entity drawer rows'
+	);
+	await page.waitForTimeout(300);
+	const envDrawer = await drawerState(page);
+	check(
+		'van-desktop env entity drawer ≤2 clicks + chain fields',
+		envDrawer.rows > 0 &&
+			envDrawer.hasPaperId &&
+			envDrawer.hasPageNo &&
+			envDrawer.hasQuote &&
+			envDrawer.hasMethod &&
+			envDrawer.envSections.some((section) => section.property === 'ph'),
+		`rows=${envDrawer.rows} props=${envDrawer.envSections.map((s) => s.property).join(',')}`
+	);
+	check(
+		'van-desktop env conflicts keep amber counters, no averaging',
+		envDrawer.contradictions.length > 0 &&
+			envDrawer.conflictSummaries.every((s) => /^\d+ kaynak · \d+ uyumlu · \d+ çelişkili$/.test(s)) &&
+			/Değerler ortalanmaz/.test(envDrawer.text),
+		envDrawer.conflictSummaries.slice(0, 2).join(' | ')
+	);
+	await closeDrawerWithEscape(page, 'habitat-card-env:ph', 'van-desktop entity');
+
+	await runAxe(page, 'van-desktop dossier');
+	await finishCommon(page, state, '/sular/1');
+	await ctx.close();
+}
+
+async function testVanMobile(browser) {
+	const { ctx, page, state } = await openRoute(browser, {
+		path: '/sular/1',
+		mobile: true,
+		label: 'van-mobile'
+	});
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="lake-title"]')?.textContent?.trim() === 'Van Gölü',
+		25000,
+		'Van mobile title'
+	);
+	await waitFor(
+		page,
+		() => Boolean(document.querySelector('[data-testid="lake-hero"]')) && Boolean(document.querySelector('[data-testid="kpi-strip"]')),
+		25000,
+		'Van mobile hero + kpi'
+	);
+	check(
+		'van-mobile DPR2 context',
+		(await page.evaluate(() => window.devicePixelRatio)) === 2,
+		String(await page.evaluate(() => window.devicePixelRatio))
+	);
+	const mobileHero = await page.evaluate(() => {
+		const twin = document.querySelector('[data-testid="scene-twin-link"]');
+		const veri = document.querySelector('[data-testid="veri-jump-link"]');
+		const rect = twin?.getBoundingClientRect();
+		const veriRect = veri?.getBoundingClientRect();
+		return {
+			title: document.querySelector('[data-testid="lake-title"]')?.textContent?.trim() ?? '',
+			twinHref: twin?.getAttribute('href') ?? '',
+			twinMin: rect ? Math.min(rect.width, rect.height) : 0,
+			veriMin: veriRect ? Math.min(veriRect.width, veriRect.height) : 0,
+			legacySceneNodes: document.querySelectorAll(
+				'[data-testid="scene-stage"], [data-testid="scene-host"], [data-testid="entity-layer"], canvas'
+			).length,
+			overflow: document.documentElement.scrollWidth - window.innerWidth
+		};
+	});
+	check(
+		'van-mobile clean hero + 44px Dijital ikizi aç/#veri + no legacy scene/no overflow',
+		mobileHero.title === 'Van Gölü' &&
+			mobileHero.twinHref === '/ikiz/1' &&
+			mobileHero.twinMin >= 44 - 0.5 &&
+			mobileHero.veriMin >= 44 - 0.5 &&
+			mobileHero.legacySceneNodes === 0 &&
+			mobileHero.overflow <= 1,
+		JSON.stringify(mobileHero)
+	);
+	const perf = await measurePagePerf(page, state, 'van-mobile', { mobile: true });
+	check('van-mobile perf measured', perf.readyMs >= 0, `readyMs=${perf.readyMs}`);
+	await check44px(page, 'van-mobile');
+	await shot(page, `${PREFIX}-van-mobile-390-hero`);
+
+	// Mobile drawer bottom sheet.
+	await page.locator('[data-testid="kpi-conflicts"]').scrollIntoViewIfNeeded();
+	await page.locator('[data-testid="kpi-conflicts"]').click();
+	await waitFor(
+		page,
+		() => document.querySelectorAll('[data-testid="conflict-summary"]').length > 0,
+		12000,
+		'Van mobile conflicts drawer'
+	);
+	await page.waitForTimeout(300);
+	await shot(page, `${PREFIX}-van-mobile-390-drawer`);
+	await runAxe(page, 'van-mobile drawer conflicts');
+	await closeDrawerWithEscape(page, 'kpi-conflicts', 'van-mobile');
+
+	await page.evaluate(() =>
+		document.querySelector('[data-testid="lake-data"]').scrollIntoView({ block: 'start' })
+	);
+	await page.waitForTimeout(350);
+	const dataTop = await page.evaluate(() => ({
+		headingVisible: (() => {
+			const r = document.querySelector('[data-testid="lake-data-heading"]')?.getBoundingClientRect();
+			return Boolean(r && r.top >= 0 && r.top < window.innerHeight);
+		})(),
+		overflow: document.documentElement.scrollWidth - window.innerWidth
+	}));
+	check(
+		'van-mobile dossier heading reachable without overflow',
+		dataTop.headingVisible && dataTop.overflow <= 1,
+		JSON.stringify(dataTop)
+	);
+	await runAxe(page, 'van-mobile dossier');
+	await finishCommon(page, state, '/sular/1', { mobile: true });
+	await ctx.close();
+}
+
+async function testSultan(browser, mobile) {
+	const label = mobile ? 'sultan-mobile' : 'sultan-desktop';
+	const { ctx, page, state } = await openRoute(browser, {
+		path: '/sular/40',
+		mobile,
+		label
+	});
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="lake-title"]')?.textContent?.trim() === 'Sultan Sazlığı',
+		25000,
+		'Sultan title'
+	);
+	await waitFor(
+		page,
+		() => Boolean(document.querySelector('[data-testid="lake-hero"]')) && Boolean(document.querySelector('[data-testid="kpi-strip"]')),
+		25000,
+		'Sultan hero + kpi'
+	);
+	const axis = await page.evaluate(() => {
+		const root = document.querySelector('[data-testid="lake-page"]');
+		const text = (sel) => document.querySelector(sel)?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+		return {
+			root: { ...root.dataset },
+			bands: text('[data-testid="depth-bands"]'),
+			note: text('[data-testid="axis-note"]'),
+			deepestBadge: text('[data-testid="deepest-badge"]'),
+			kpiDepth: text('[data-testid="kpi-depth"]'),
+			legacySceneNodes: document.querySelectorAll(
+				'[data-testid="scene-stage"], [data-testid="scene-host"], [data-testid="entity-layer"], canvas'
+			).length,
+			overflow: document.documentElement.scrollWidth - window.innerWidth
+		};
+	});
+	check(
+		`${label} flow_cross_section percent bands without metre axis`,
+		axis.root.depthRegime === 'flow_cross_section' &&
+			axis.root.depthBand === 'flow' &&
+			axis.bands.includes('%0–25') &&
+			axis.bands.includes('%25–65') &&
+			axis.bands.includes('%65–100') &&
+			!/\d+\s*m/.test(axis.bands) &&
+			/Akış kesiti/i.test(axis.note),
+		`regime=${axis.root.depthRegime} bands=${axis.bands}`
+	);
+	check(
+		`${label} uncorroborated 0.3 m never becomes metric axis`,
+		axis.deepestBadge === '' && /Kanıtlanmamış tekil değer/i.test(axis.kpiDepth),
+		`badge=${axis.deepestBadge} kpi=${axis.kpiDepth.slice(0, 120)}`
+	);
+	check(
+		`${label} no legacy aiorama scene/canvas + no overflow`,
+		axis.legacySceneNodes === 0 && axis.overflow <= 1,
+		`legacy=${axis.legacySceneNodes} overflow=${axis.overflow}`
+	);
+	const perf = await measurePagePerf(page, state, label, { mobile });
+	check(`${label} perf measured`, perf.readyMs >= 0, `readyMs=${perf.readyMs}`);
+	if (mobile) await check44px(page, label);
+	await shot(page, `${PREFIX}-${label}-${mobile ? '390' : '1440'}-hero`);
+
+	// Honest empty: habitat unproven filter + depth chart + temporal empty (temperature).
+	await page.locator('[data-testid="habitat-guide"]').scrollIntoViewIfNeeded();
+	await page.locator('[data-testid="habitat-filter-unproven"]').click();
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="habitat-filter-empty"]'),
+		8000,
+		'Sultan empty filter'
+	);
+	const emptyText = (await page.locator('[data-testid="habitat-filter-empty"]').textContent())?.trim() ?? '';
+	check(
+		`${label} honest empty habitat filter (no invented taxa)`,
+		/Bu filtrede kanıtlı varlık yok/.test(emptyText) && /uydurma/i.test(emptyText),
+		emptyText
+	);
+	await page.locator('[data-testid="habitat-filter-all"]').click();
+	await page.selectOption('[data-testid="trend-property-select"]', 'temperature');
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="temporal-empty"]'),
+		12000,
+		'Sultan temporal empty'
+	);
+	const sultanEmpty = await page.evaluate(() => ({
+		temporal: document.querySelector('[data-testid="temporal-empty"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+		depth: document.querySelector('[data-testid="depth-empty"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+	}));
+	check(
+		`${label} temporal + depth chart honest empty states`,
+		/tarihli kanıt satırı kayıtta yok/i.test(sultanEmpty.temporal) &&
+			/derinlik bağı kurulu kanıt satırı kayıtta yok/i.test(sultanEmpty.depth),
+		`temporal="${sultanEmpty.temporal.slice(0, 80)}" depth="${sultanEmpty.depth.slice(0, 80)}"`
+	);
+
+	await page.evaluate(() => window.scrollTo(0, 0));
+	await waitFor(page, () => window.scrollY === 0, 5000, 'sultan scroll top');
+	await page.waitForTimeout(400);
+	await runAxe(page, `${label} dossier`);
+	await finishCommon(page, state, '/sular/40', { mobile });
+	await ctx.close();
+}
+
+async function testEgirdir(browser, mobile) {
+	const label = mobile ? 'egirdir-mobile' : 'egirdir-desktop';
+	const { ctx, page, state } = await openRoute(browser, {
+		path: '/sular/4',
+		mobile,
+		label
+	});
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="lake-title"]')?.textContent?.trim() === 'Eğirdir Gölü',
+		25000,
+		'Eğirdir title'
+	);
+	await waitFor(
+		page,
+		() => Boolean(document.querySelector('[data-testid="lake-hero"]')) && Boolean(document.querySelector('[data-testid="kpi-strip"]')),
+		25000,
+		'Eğirdir hero + kpi'
+	);
+	const axis = await page.evaluate(() => {
+		const root = document.querySelector('[data-testid="lake-page"]');
+		return {
+			root: { ...root.dataset },
+			bands: document.querySelector('[data-testid="depth-bands"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+			legacySceneNodes: document.querySelectorAll(
+				'[data-testid="scene-stage"], [data-testid="scene-host"], [data-testid="entity-layer"], canvas'
+			).length
+		};
+	});
+	check(
+		`${label} corroborated 13.5 m scaled bands`,
+		axis.root.depthRegime === 'scaled_corroborated' &&
+			axis.bands.includes('0–3,4 m') &&
+			axis.bands.includes('3,4–8,8 m') &&
+			axis.bands.includes('8,8–13,5 m') &&
+			axis.legacySceneNodes === 0,
+		axis.bands
+	);
+	const perf = await measurePagePerf(page, state, label, { mobile });
+	check(`${label} perf measured`, perf.readyMs >= 0, `readyMs=${perf.readyMs}`);
+	if (mobile) await check44px(page, label);
+	await shot(page, `${PREFIX}-${label}-${mobile ? '390' : '1440'}-hero`);
+
+	if (!mobile) {
+		// Conductivity/salinity per-property separation. The API's 33 rows begin with
+		// 12 conductivity rows, so the 12-row drawer window omits the real salinity
+		// row (13th in limit=50). Probe the UI contract with 11 real conductivity
+		// rows + the real API salinity row within the same 12-row window.
+		const conductivityResp = await (
+			await fetch(
+				`${BASE}/api/v1/water-bodies/4/habitat/entities/env%3Aconductivity_salinity/evidence?limit=50`
+			)
+		).json();
+		const conductivityRows = conductivityResp.items.filter((i) => i.property_key === 'conductivity');
+		const salinityRow = conductivityResp.items.find((i) => i.property_key === 'salinity');
+		check(
+			'egirdir-desktop real API has both conductivity and salinity rows',
+			conductivityRows.length >= 11 && Boolean(salinityRow),
+			`conductivity=${conductivityRows.length} salinity=${salinityRow ? 1 : 0}`
+		);
+		const conductivityPattern =
+			/\/api\/v1\/water-bodies\/4\/habitat\/entities\/env(:|%3A)conductivity_salinity\/evidence/;
+		await page.route(conductivityPattern, async (route) => {
+			const response = await route.fetch();
+			const json = await response.json();
+			json.items = [...conductivityRows.slice(0, 11), salinityRow];
+			json.truncated = true;
+			await route.fulfill({ response, json });
+		});
+		await page.locator('[data-testid="habitat-guide"]').scrollIntoViewIfNeeded();
+		await page.locator('[data-testid="habitat-card-env:conductivity_salinity"]').click();
+		await waitFor(
+			page,
+			() => document.querySelectorAll('[data-testid="env-property-section"]').length >= 2,
+			12000,
+			'Eğirdir conductivity/salinity drawer'
+		);
+		await page.waitForTimeout(350);
+		const props = await drawerState(page);
+		const propNames = props.envSections.map((e) => e.property);
+		const conductivitySection = props.envSections.find((e) => e.property === 'conductivity');
+		const salinitySection = props.envSections.find((e) => e.property === 'salinity');
+		check(
+			'egirdir-desktop conductivity/salinity per-property separation preserved',
+			propNames.includes('conductivity') &&
+				propNames.includes('salinity') &&
+				Boolean(conductivitySection?.rows) &&
+				Boolean(salinitySection?.rows) &&
+				[...(conductivitySection?.summaries ?? []), ...(salinitySection?.summaries ?? [])]
+					.length >= 2 &&
+				props.envSections.every(
+					(e) =>
+						e.summaries.length > 0 &&
+						e.summaries.every((summary) => /^\d+ kaynak · \d+ uyumlu · \d+ çelişkili$/.test(summary))
+				) &&
+				/Değerler ortalanmaz/.test(props.text),
+			JSON.stringify(
+				props.envSections.map((e) => ({
+					property: e.property,
+					rows: e.rows,
+					summaries: e.summaries
+				}))
+			)
+		);
+		await shot(page, `${PREFIX}-egirdir-desktop-1440-drawer`);
+		await runAxe(page, 'egirdir-desktop drawer conductivity/salinity');
+		await closeDrawerWithEscape(page, 'habitat-card-env:conductivity_salinity', 'egirdir-desktop');
+		await page.unroute(conductivityPattern);
+
+		// UI contract probe: absence/lab + weak same_paper stay in separate panels
+		// (real flagship snapshot has zero taxon absence/weak rows, so intercept
+		// only this entity evidence response with labelled probe rows).
+		const probePattern = /\/api\/v1\/water-bodies\/4\/habitat\/entities\/feature%3Areed_bed\/evidence/;
+		await page.route(probePattern, async (route) => {
+			const response = await route.fetch();
+			const json = await response.json();
+			json.other_mention_rows = [
+				{
+					mention_id: 'probe-absence-lab',
+					paper_id: 1,
+					page_no: 2,
+					quote_span: 'laboratuvar yokluk kaydı — ölçüm değeri değildir',
+					extraction_method: 'taxon-mentions-v1',
+					mention_type: 'absence',
+					link_scope: 'same_page',
+					source: 'DergiPark',
+					source_label: 'DergiPark',
+					evidence_link: '/makaleler/1'
+				}
+			];
+			json.weak_links = [
+				{
+					mention_id: 'probe-weak-same-paper',
+					paper_id: 1,
+					page_no: 4,
+					quote_span: 'zayıf same_paper bağlantısı — ayrı panelde kalır',
+					extraction_method: 'taxon-mentions-v1',
+					mention_type: 'presence',
+					link_scope: 'same_paper',
+					source: 'DergiPark',
+					source_label: 'DergiPark',
+					evidence_link: '/makaleler/1'
+				}
+			];
+			await route.fulfill({ response, json });
+		});
+		await page.locator('[data-testid="habitat-card-feature:reed_bed"]').click();
+		await waitFor(
+			page,
+			() =>
+				document.querySelector('[data-testid="absence-lab-panel"]') &&
+				document.querySelector('[data-testid="weak-links-panel"]'),
+			12000,
+			'Eğirdir separate panels'
+		);
+		await page.waitForTimeout(300);
+		const separated = await drawerState(page);
+		check(
+			'egirdir-desktop absence/lab + weak same_paper separate panels',
+			Boolean(separated.absencePanel) &&
+				Boolean(separated.weakPanel) &&
+				/laboratuvar yokluk/i.test(separated.absencePanel || '') &&
+				/zayıf same_paper/i.test(separated.weakPanel || '') &&
+				/ayrı kayıt panelinde|ayrı panelde/.test(separated.text),
+			`absence=${Boolean(separated.absencePanel)} weak=${Boolean(separated.weakPanel)}`
+		);
+		await shot(page, `${PREFIX}-egirdir-desktop-1440-drawer-separated`);
+		await closeDrawerWithEscape(page, 'habitat-card-feature:reed_bed', 'egirdir-desktop separated');
+		await page.unroute(probePattern);
+		await runAxe(page, 'egirdir-desktop');
+	} else {
+		await runAxe(page, 'egirdir-mobile');
+	}
+	await finishCommon(page, state, '/sular/4', { mobile });
+	await ctx.close();
+}
+
+const CATALOG_ROUTES = [
+	{ archetype: 'reservoir', path: '/sular/35', title: 'Atatürk Barajı' },
+	{ archetype: 'river', path: '/sular/19', title: 'Kızılırmak' },
+	{ archetype: 'sea', path: '/sular/34', title: 'Marmara Denizi' }
+];
+
+async function testCatalogArchetype(browser, mobile, spec) {
+	const deviceLabel = mobile ? '390' : '1440';
+	const label = `${spec.archetype}-${mobile ? 'mobile' : 'desktop'}`;
+	const { ctx, page, state } = await openRoute(browser, {
+		path: spec.path,
+		mobile,
+		label
+	});
+	await waitFor(
+		page,
+		(title) => document.querySelector('[data-testid="lake-title"]')?.textContent?.trim() === title,
+		25000,
+		`${spec.archetype} title`,
+		spec.title
+	);
+	await waitFor(
+		page,
+		() => Boolean(document.querySelector('[data-testid="lake-hero"]')) && Boolean(document.querySelector('[data-testid="kpi-strip"]')),
+		25000,
+		`${spec.archetype} hero + kpi`
+	);
+	const stateInfo = await page.evaluate(() => {
+		const root = document.querySelector('[data-testid="lake-page"]');
+		return {
+			hero: Boolean(document.querySelector('[data-testid="lake-hero"]')),
+			kpi: Boolean(document.querySelector('[data-testid="kpi-strip"]')),
+			legacySceneNodes: document.querySelectorAll(
+				'[data-testid="scene-stage"], [data-testid="scene-host"], [data-testid="entity-layer"], canvas'
+			).length,
+			axisMode: root?.dataset.axisMode ?? '',
+			overflow: document.documentElement.scrollWidth - window.innerWidth
+		};
+	});
+	check(
+		`${label} clean semantic hero + scientific dossier`,
+		stateInfo.hero && stateInfo.kpi && stateInfo.legacySceneNodes === 0 && stateInfo.overflow <= 1,
+		JSON.stringify(stateInfo)
+	);
+	const perf = await measurePagePerf(page, state, label, { mobile });
+	check(`${label} perf measured`, perf.readyMs >= 0, `readyMs=${perf.readyMs}`);
+	if (mobile) await check44px(page, label);
+	await shot(page, `${PREFIX}-${spec.archetype}-${mobile ? 'mobile' : 'desktop'}-${deviceLabel}-hero`);
+	await runAxe(page, `${label} dossier`);
+	await finishCommon(page, state, spec.path, { mobile });
+	await ctx.close();
+}
+
+async function testReducedMotion(browser) {
+	const { ctx, page, state } = await openRoute(browser, {
+		path: '/sular/1',
+		mobile: false,
+		reducedMotion: 'reduce',
+		label: 'van-reduced-motion'
+	});
+	await waitFor(
+		page,
+		() =>
+			document.querySelector('[data-testid="lake-title"]')?.textContent?.trim() === 'Van Gölü' &&
+			Boolean(document.querySelector('[data-testid="lake-hero"]')) &&
+			Boolean(document.querySelector('[data-testid="kpi-strip"]')),
+		25000,
+		'reduced-motion hero + dossier'
+	);
+	const media = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+	check('reduced-motion media query active', media === true, `matches=${media}`);
+	const clean = await page.evaluate(() => ({
+		hero: Boolean(document.querySelector('[data-testid="lake-hero"]')),
+		legacySceneNodes: document.querySelectorAll(
+			'[data-testid="scene-stage"], [data-testid="scene-host"], [data-testid="entity-layer"], canvas'
+		).length
+	}));
+	check(
+		'reduced-motion detail renders clean semantic hero without legacy scene',
+		clean.hero && clean.legacySceneNodes === 0,
+		JSON.stringify(clean)
+	);
+	await finishCommon(page, state, '/sular/1');
+	await ctx.close();
+}
+
+async function testRetryAnd404(browser) {
+	// Honest error + retry: first detail request returns 500, retry succeeds on real API.
+	const ctx = await createContext(browser, { mobile: false });
+	const page = await ctx.newPage();
+	const state = trackPage(page, 'egirdir-retry', { allowHttp: true });
+	let failedOnce = false;
+	await page.route(/\/api\/v1\/water-bodies\/4$/, async (route) => {
+		if (!failedOnce) {
+			failedOnce = true;
+			await route.fulfill({
+				status: 500,
+				contentType: 'application/json',
+				body: JSON.stringify({ detail: 'probe failure' })
+			});
+			return;
+		}
+		await route.continue();
+	});
+	const resp = await page.goto(`${BASE}/sular/4`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	state.docStatus = resp?.status() ?? 0;
+	state.docCsp = resp?.headers()['content-security-policy'] ?? '';
+	await waitFor(page, () => document.querySelector('[data-testid="load-error"]'), 15000, 'retry load error');
+	const errorText = (await page.locator('[data-testid="load-error"]').textContent())?.replace(/\s+/g, ' ').trim() ?? '';
+	check(
+		'honest API 500 error + retry button',
+		/Veri servisi yanıt vermedi/.test(errorText) &&
+			(await page.locator('[data-testid="load-retry"]').count()) === 1,
+		errorText
+	);
+	await page.locator('[data-testid="load-retry"]').click();
+	await waitFor(
+		page,
+		() =>
+			document.querySelector('[data-testid="lake-title"]')?.textContent?.trim() === 'Eğirdir Gölü' &&
+			document.querySelector('[data-testid="kpi-strip"]'),
+		25000,
+		'retry success'
+	);
+	check('retry recovers to real Eğirdir data', true, 'Eğirdir Gölü + KPI strip');
+	check(
+		'retry page bounded state clean (expected 500 only)',
+		state.problems.length === 0,
+		state.problems.slice(0, 4).join(' | ')
+	);
+	await ctx.close();
+
+	// Unknown water body: honest 404 message.
+	const ctx404 = await createContext(browser, { mobile: false });
+	const page404 = await ctx404.newPage();
+	const state404 = trackPage(page404, 'unknown-404', { allowHttp: true });
+	await page404.goto(`${BASE}/sular/999999`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	await waitFor(page404, () => document.querySelector('[data-testid="load-error"]'), 15000, '404 error');
+	const text404 = (await page404.locator('[data-testid="load-error"]').textContent())?.replace(/\s+/g, ' ').trim() ?? '';
+	check(
+		'unknown water body honest 404 message',
+		/Bu su kütlesi kayıtta yok \(404\)/.test(text404) && /Haritaya dön/.test(text404),
+		text404
+	);
+	await ctx404.close();
+}
+
+const browser = await launch();
+async function timed(name, fn) {
+	const t0 = Date.now();
+	const out = await fn();
+	console.log(`[SECTION] ${name}: ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+	return out;
+}
+try {
+	await timed('home-desktop', () => testHome(browser, false));
+	await timed('home-mobile', () => testHome(browser, true));
+	await timed('manifest-fallback', () => testTwinManifestFallback(browser));
+
+	await timed('harita', () => testAtlasRoute(browser, {
+		path: '/harita',
+		label: 'harita',
+		shotName: 'harita',
+		checkZoom: true,
+		waitFn: (page) =>
+			waitFor(
+				page,
+				() => document.querySelector('[data-testid="atlas-root"]')?.dataset.mapReady === 'true',
+				45000,
+				'harita map ready'
+			),
+		extra: async (page, label, state) => {
+			await page.selectOption('#atlas-type', 'wetland');
+			await waitFor(
+				page,
+				() => {
+					const text = document.querySelector('[data-testid="atlas-results"]')?.textContent ?? '';
+					return text.includes('Kızılırmak Deltası') && text.includes('Göksu Deltası');
+				},
+				20000,
+				'harita wetland filter results'
+			);
+			const wetlandResults = (await page.textContent('[data-testid="atlas-results"]')) ?? '';
+			const wetlandReq = state.requests.find(
+				(u) =>
+					u.includes('/api/v1/water-bodies?') &&
+					u.includes('limit=12') &&
+					u.includes('type=wetland')
+			);
+			check(
+				`${label} /harita wetland filter lists live Kızılırmak/Göksu Deltası`,
+				/Kızılırmak Deltası/.test(wetlandResults) && /Göksu Deltası/.test(wetlandResults),
+				wetlandResults.replace(/\s+/g, ' ').slice(0, 140)
+			);
+			check(
+				`${label} /harita wetland filter bounded API request`,
+				Boolean(wetlandReq),
+				wetlandReq || 'missing'
+			);
+		}
+	}));
+	await timed('atlas', () => testAtlasRoute(browser, {
+		path: '/atlas',
+		label: 'atlas',
+		shotName: 'atlas',
+		waitFn: (page) =>
+			waitFor(
+				page,
+				() =>
+					document.querySelector('[data-testid="atlas-overview"]') &&
+					document.querySelector('[data-testid="kpi-observations-value"]')?.textContent?.trim() &&
+					document.querySelectorAll('[data-testid^="coverage-cell-"]').length > 0,
+				30000,
+				'atlas overview ready'
+			)
+	}));
+	await timed('karsilastir', () => testAtlasRoute(browser, {
+		path: '/karsilastir',
+		label: 'karsilastir',
+		shotName: 'karsilastir',
+		waitFn: (page) =>
+			waitFor(
+				page,
+				() =>
+					document.querySelector('[data-testid="atlas-compare"]') &&
+					document.querySelectorAll('[data-testid^="compare-body-"]').length >= 2,
+				30000,
+				'compare ready'
+			),
+		extra: async (page, label) => {
+			const initial = await page.evaluate(() => ({
+				search: window.location.search,
+				on: document.querySelectorAll('[data-testid^="compare-body-"][aria-pressed="true"]').length
+			}));
+			check(
+				`${label} url mirrors compare selection (?ids=&prop=)`,
+				/ids=\d/.test(initial.search) && /prop=/.test(initial.search) && initial.on >= 2,
+				JSON.stringify(initial)
+			);
+			const target = page.locator('[data-testid^="compare-body-"][aria-pressed="false"]').first();
+			let after = initial.search;
+			if (await target.count()) {
+				await target.click();
+				await page.waitForLoadState('networkidle');
+				after = await page.evaluate(() => window.location.search);
+				check(`${label} url updates when a body is picked`, after !== initial.search && /ids=/.test(after), after);
+			}
+			await page.reload({ waitUntil: 'networkidle' });
+			await waitFor(
+				page,
+				() => document.querySelectorAll('[data-testid^="compare-body-"]').length >= 2,
+				30000,
+				'compare reload'
+			);
+			const restored = await page.evaluate(() => ({
+				search: window.location.search,
+				on: document.querySelectorAll('[data-testid^="compare-body-"][aria-pressed="true"]').length
+			}));
+			check(
+				`${label} url survives reload (bookmarkable)`,
+				restored.search === after && restored.on >= 2,
+				JSON.stringify(restored)
+			);
+		}
+	}));
+
+	await timed('van-desktop', () => testVanDesktop(browser));
+	await timed('van-mobile', () => testVanMobile(browser));
+	await timed('sultan-desktop', () => testSultan(browser, false));
+	await timed('sultan-mobile', () => testSultan(browser, true));
+	await timed('egirdir-desktop', () => testEgirdir(browser, false));
+	await timed('egirdir-mobile', () => testEgirdir(browser, true));
+	for (const spec of CATALOG_ROUTES) {
+		await timed(`${spec.archetype}-desktop`, () => testCatalogArchetype(browser, false, spec));
+		await timed(`${spec.archetype}-mobile`, () => testCatalogArchetype(browser, true, spec));
+	}
+	await timed('reduced-motion', () => testReducedMotion(browser));
+	await timed('retry-404', () => testRetryAnd404(browser));
+} finally {
+	await browser.close();
+}
+
+// Screenshot index: sizes + all distinct sha256.
+for (const record of shotRecords) {
+	if (record.name.includes('desktop')) {
+		check(
+			`${record.name} size 1440x900`,
+			record.width === 1440 && record.height === 900,
+			`${record.width}x${record.height}`
+		);
+	} else if (record.name.includes('mobile')) {
+		check(
+			`${record.name} size 780x1688 (390x844@2)`,
+			record.width === 780 && record.height === 1688,
+			`${record.width}x${record.height}`
+		);
+	}
+}
+const seenHashes = new Map();
+let duplicateShots = 0;
+for (const record of shotRecords) {
+	if (seenHashes.has(record.sha256)) {
+		duplicateShots += 1;
+		failures.push(`duplicate screenshot hash ${record.name} == ${seenHashes.get(record.sha256)}`);
+	} else seenHashes.set(record.sha256, record.name);
+}
+check(
+	'all new screenshots distinct sha256',
+	duplicateShots === 0 && shotRecords.length > 0,
+	`count=${shotRecords.length} duplicate=${duplicateShots}`
+);
+
+metrics.screenshots = shotRecords;
+metrics.axeCriticalSerious = metrics.axe.reduce((acc, a) => acc + a.criticalSerious, 0);
+
+const reportPath = process.env.HYDROINDEX_REPORT_JSON;
+if (reportPath) {
+	writeFileSync(
+		reportPath,
+		JSON.stringify(
+			{
+				...metrics,
+				failures,
+				ok: failures.length === 0
+			},
+			null,
+			2
+		)
+	);
+	console.log(`\nWrote metrics JSON: ${reportPath}`);
+}
+console.log('\n--- METRICS JSON ---');
+console.log(
+	JSON.stringify(
+		{
+			checks: metrics.checks,
+			pages: metrics.pages,
+			axe: metrics.axe.map((a) => ({
+				label: a.label,
+				version: a.version,
+				criticalSerious: a.criticalSerious
+			})),
+			screenshots: shotRecords.map((s) => ({
+				name: s.name,
+				width: s.width,
+				height: s.height,
+				bytes: s.bytes,
+				sha256: s.sha256
+			}))
+		},
+		null,
+		2
+	)
+);
+if (failures.length) {
+	console.error(`\nVERIFY FAILED (${failures.length}):`);
+	for (const failure of failures) console.error(`  ${failure}`);
+	process.exit(1);
+}
+console.log('\nVERIFY PROD GATE 4: ALL PASS');

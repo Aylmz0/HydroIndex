@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HydroIndex prototip{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('prototype-assets', path='prototype.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <a class="p04-skip" href="#main">İçeriğe geç</a>
+  <header class="p04-header">
+    <div class="p04-shell p04-header-inner">
+      <a class="p04-brand" href="{{ url_for('prototype_home') }}">HydroIndex <span>2B atlas</span></a>
+      <nav class="p04-nav" aria-label="Prototip gezinmesi">
+        <a href="{{ url_for('prototype_home') }}"{% if active_page == 'home' %} aria-current="page"{% endif %}>Keşfet</a>
+        <a href="{{ url_for('prototype_habitat') }}"{% if active_page == 'habitat' %} aria-current="page"{% endif %}>Habitat sahnesi</a>
+        <a href="{{ url_for('prototype_water_detail') }}?body=1"{% if active_page == 'detail' %} aria-current="page"{% endif %}>Su detayı</a>
+        <a href="{{ url_for('prototype_research') }}"{% if active_page == 'research' %} aria-current="page"{% endif %}>Araştır</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="p04-shell p04-main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="p04-footer">
+    <div class="p04-shell">
+      <p>Prototip verisi: <code>{{ source_db }}</code></p>
+      <p>Snapshot SHA-256: <code>{{ snapshot_sha256 }}</code></p>
+      <p>Bu sayfalar üretim paneli değildir; görsel ve etkileşim onayı içindir.</p>
+    </div>
+  </footer>
+</body>
+</html>

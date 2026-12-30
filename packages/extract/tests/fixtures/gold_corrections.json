@@ -1,0 +1,13 @@
+[
+  {
+    "oai": "oai:dergipark.org.tr:article/411182",
+    "page_no": 6,
+    "quote": "WHO (2011) 600-",
+    "value": 600,
+    "from_unit": "µS/cm",
+    "to_unit": "mg/L",
+    "from_property": "conductivity",
+    "to_property": "concentration",
+    "reason": "native WordBox places 600- under the TDS mg/l column, not EC (μS/cm)"
+  }
+]

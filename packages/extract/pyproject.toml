@@ -1,0 +1,24 @@
+[project]
+name = "hydroindex-extract"
+version = "0.1.0"
+description = "Metin isleme, varlik tanima, olcum cikarimi"
+requires-python = ">=3.14"
+dependencies = [
+    "liteparse>=2.0",
+    "rapidfuzz>=3.0",
+    "polars>=1.0",
+    "pyarrow>=15.0",
+    "loguru>=0.7.3",
+    "hydroindex-core",
+    "hydroindex-ecology",
+    "hydroindex-normalize",
+]
+
+[project.scripts]
+hydroindex-extract = "hydroindex_extract.cli:main"
+hydroindex-audit-measurements = "hydroindex_extract.audit_measurement_quality:main"
+hydroindex-audit-body-links = "hydroindex_extract.audit_body_links:main"
+hydroindex-apply-body-links = "hydroindex_extract.apply_body_links:main"
+hydroindex-audit-taxonomy-evidence = "hydroindex_extract.audit_taxonomy_evidence:main"
+hydroindex-apply-taxonomy-evidence = "hydroindex_extract.apply_taxonomy_evidence:main"
+hydroindex-migrate-depth-link = "hydroindex_extract.migrate_depth_link:main"

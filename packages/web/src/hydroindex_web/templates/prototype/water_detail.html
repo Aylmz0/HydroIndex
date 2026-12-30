@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ body.name_tr }} — HydroIndex prototip{% endblock %}
+{% block content %}
+<nav class="p04-breadcrumb" aria-label="Sayfa yolu">
+  <a href="{{ url_for('prototype_home') }}">Keşfet</a> <span>/</span> <span>{{ body.name_tr }}</span>
+</nav>
+<header class="p04-detail-head">
+  <div>
+    <p class="p04-eyebrow">{{ body.type }} · {{ body.source_id }}</p>
+    <h1>{{ body.name_tr }}</h1>
+    <p class="p04-lead">Çevre ölçümleri, kaynakları ve yaşam/değer katmanlarının üretimde nasıl görüneceğini gösteren sabit örnek.</p>
+  </div>
+  <dl class="p04-facts p04-facts-inline">
+    <div><dt>Havza</dt><dd>{{ body.basin or 'Veri yok' }}</dd></div>
+    <div><dt>Alan</dt><dd>{% if body.area_km2 %}{{ '%.0f'|format(body.area_km2) }} km²{% else %}Veri yok{% endif %}</dd></div>
+    <div><dt>Temsil noktası</dt><dd>{{ '%.4f'|format(body.lat) }}, {{ '%.4f'|format(body.lon) }}</dd></div>
+  </dl>
+</header>
+
+<nav class="p04-tabs" aria-label="Su varlığı bölümleri">
+  <a href="#cevre">Çevre</a>
+  <a href="#yasam">Yaşam</a>
+  <a href="#deger">Değer</a>
+  <a href="#baski">Baskı</a>
+</nav>
+
+<section id="cevre" class="p04-section" aria-labelledby="environment-title">
+  <div class="p04-section-head">
+    <div><p class="p04-eyebrow">Ölçümler</p><h2 id="environment-title">Çevre</h2></div>
+    <p>Her satır makale, sayfa, alıntı ve yöntem taşır.</p>
+  </div>
+  <div class="p04-measure-grid">
+    {% for property_key, items in grouped.items() %}
+    <article class="p04-measure-card">
+      <h3>{{ property_key }}</h3>
+      {% for row in items[:4] %}
+      <div class="p04-measure-row">
+        <strong><a href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer">{{ row.value }} {{ row.unit_raw }}</a></strong>
+        <span>{{ row.time_start or 'Tarihsiz' }} · s.{{ row.page_no }}</span>
+      </div>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+  <div class="p04-table-wrap">
+    <table class="p04-table">
+      <caption>Örnek ölçümler ve kanıt zinciri</caption>
+      <thead><tr><th scope="col">Özellik</th><th scope="col">Değer</th><th scope="col">Zaman</th><th scope="col">Kaynak</th><th scope="col">Kanıt</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <th scope="row">{{ row.property_key }}</th>
+          <td><a href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer">{{ row.value }} {{ row.unit_raw }}</a><small>{{ row.value_si }} {{ row.unit_si }}</small></td>
+          <td>{{ row.time_start or 'Tarihsiz' }}</td>
+          <td>{{ row.title }}<small>{{ row.short_name }} · makale {{ row.paper_id }}</small></td>
+          <td>
+            <details>
+              <summary>Sayfa {{ row.page_no }} ve alıntı</summary>
+              <blockquote>{{ row.quote_span }}</blockquote>
+              <p>Yöntem: <code>{{ row.extraction_method }}</code></p>
+            </details>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="yasam" class="p04-section p04-empty-section" aria-labelledby="life-title">
+  <p class="p04-eyebrow">Yaşam</p><h2 id="life-title">Tür kayıtları henüz yayına hazır değil</h2>
+  <p>Canlı tabloda 64 takson bağı var; hiçbirinde su varlığı veya sayfa bağı yok. Literatürde geçen tür occurrence sayılmaz.</p>
+</section>
+<section id="deger" class="p04-section p04-empty-section" aria-labelledby="value-title">
+  <p class="p04-eyebrow">Değer</p><h2 id="value-title">Hizmet ve değer kanıtı bekleniyor</h2>
+  <p>Ekosistem hizmeti sınıfı, hizmet akışı ve ölçülmüş değer ayrı kayıtlardır. Bu örnekte para değeri üretilmez.</p>
+</section>
+<section id="baski" class="p04-section p04-empty-section" aria-labelledby="pressure-title">
+  <p class="p04-eyebrow">Baskı</p><h2 id="pressure-title">Baskı kaydı yok</h2>
+  <p>Kirlilik, ötrofikasyon, istilacı tür ve aşırı kullanım yalnız kaynak ve kanıtla eklenir.</p>
+</section>
+{% endblock %}

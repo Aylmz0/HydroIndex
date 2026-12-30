@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="trait_pin-lens" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="58%" stop-color="#E8F0F0"/>
+      <stop offset="100%" stop-color="#B6CBCB"/>
+    </linearGradient>
+    <linearGradient id="trait_pin-stem" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#F4F6F4"/>
+      <stop offset="58%" stop-color="#DCE7E7"/>
+      <stop offset="100%" stop-color="#9CB5B6"/>
+    </linearGradient>
+    <linearGradient id="trait_pin-ring" x1="0.12" y1="0.1" x2="0.88" y2="0.9">
+      <stop offset="0%" stop-color="#55A7AA"/>
+      <stop offset="55%" stop-color="#2D7D82"/>
+      <stop offset="100%" stop-color="#17585E"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="110" rx="20" ry="4.5" fill="#1B363C" fill-opacity="0.16"/>
+  <path d="M57 76 L64 106 L71 76 Z" fill="url(#trait_pin-stem)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="64" cy="50" r="31" fill="url(#trait_pin-lens)" stroke="#1B363C" stroke-width="2.4"/>
+  <circle cx="64" cy="50" r="24" fill="none" stroke="url(#trait_pin-ring)" stroke-width="2.6"/>
+  <circle cx="64" cy="50" r="16.5" fill="#F4F6F4" fill-opacity="0.65" stroke="#1B363C" stroke-opacity="0.35" stroke-width="1.4"/>
+  <g stroke="#2D7D82" stroke-width="1.8" stroke-linecap="round">
+    <path d="M64 38 L64 47 M64 53 L64 62 M52 50 L61 50 M67 50 L76 50"/>
+  </g>
+  <circle cx="64" cy="50" r="3.4" fill="#2D7D82" stroke="#1B363C" stroke-width="1.4"/>
+  <path d="M43 40 C48 31 56 26 65 25" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M78 76 C83 80 86 86 87 92" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

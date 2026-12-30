@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Panel — Dergipark Miner{% endblock %}
+{% block content %}
+<article>
+    <header><h2>Genel Durum</h2></header>
+    <div class="stat-grid">
+        <div class="stat-card"><div class="value">{{ stats.total_journals }}</div><div class="label">Toplam Dergi</div></div>
+        <div class="stat-card"><div class="value">{{ stats.total_articles }}</div><div class="label">Toplam Makale</div></div>
+        <div class="stat-card"><div class="value">{{ stats.journals_with_articles }}</div><div class="label">Hasat Edilen Dergi</div></div>
+        <div class="stat-card"><div class="value">{{ stats.open_access }}</div><div class="label">Açık Erişim</div></div>
+        <div class="stat-card"><div class="value">{{ stats.with_pdf }}</div><div class="label">PDF'li</div></div>
+        <div class="stat-card"><div class="value">{{ stats.with_doi }}</div><div class="label">DOI'lu</div></div>
+    </div>
+    {% if stats.date_min %}
+    <p class="muted">Yayın aralığı: <span class="mono">{{ stats.date_min }}</span> → <span class="mono">{{ stats.date_max }}</span></p>
+    {% endif %}
+</article>
+
+<section>
+    <h3>Son Hasat Edilen Dergiler</h3>
+    {% if recent_rows %}
+    <div class="table-wrap">
+    <table>
+        <thead><tr><th>Dergi</th><th>Makale</th><th>PDF</th><th>Son Yayın</th></tr></thead>
+        <tbody>
+        {% for j in recent_rows %}
+            <tr>
+                <td><a href="/journals/{{ j.short_name }}">{{ j.name or j.short_name }}</a></td>
+                <td class="num">{{ j.harvested }}</td>
+                <td class="num">{{ j.pdfs }}</td>
+                <td class="mono">{{ j.latest_date or "—" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="muted">Henüz veri yok — ilk hasat başlatılmamış.</p>
+    {% endif %}
+</section>
+{% endblock %}

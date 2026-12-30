@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="buoy-collar" x1="0.12" y1="0.1" x2="0.88" y2="0.9">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#D9E3E5"/>
+      <stop offset="100%" stop-color="#8FAEB5"/>
+    </linearGradient>
+    <linearGradient id="buoy-shell" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#F6E3A6"/>
+      <stop offset="52%" stop-color="#E6B84C"/>
+      <stop offset="100%" stop-color="#B07F22"/>
+    </linearGradient>
+    <linearGradient id="buoy-mast" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#EFF4F5"/>
+      <stop offset="55%" stop-color="#C6D4D8"/>
+      <stop offset="100%" stop-color="#7E989F"/>
+    </linearGradient>
+    <linearGradient id="buoy-solar" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#5A8FA6"/>
+      <stop offset="52%" stop-color="#2D6279"/>
+      <stop offset="100%" stop-color="#173C4E"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="108" rx="38" ry="7" fill="#1B363C" fill-opacity="0.16"/>
+  <g fill="none" stroke="#1B363C" stroke-opacity="0.35" stroke-width="1.4" stroke-linecap="round">
+    <path d="M18 94 C28 88 38 88 48 94"/>
+    <path d="M80 94 C90 88 100 88 110 94"/>
+    <path d="M28 101 C38 96 48 96 58 101"/>
+    <path d="M72 101 C82 96 92 96 102 101"/>
+  </g>
+  <ellipse cx="64" cy="90" rx="30" ry="10" fill="url(#buoy-collar)" stroke="#1B363C" stroke-width="2.2"/>
+  <path d="M34 88 C36 78 46 72 64 72 C82 72 92 78 94 88" fill="url(#buoy-shell)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M40 84 C46 78 54 76 64 76 C74 76 82 78 88 84" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+  <path d="M52 74 L76 74 L73 40 L55 40 Z" fill="url(#buoy-mast)" stroke="#1B363C" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M55 58 L73 58 M54 48 L74 48" fill="none" stroke="#1B363C" stroke-opacity="0.42" stroke-width="1.2"/>
+  <path d="M42 84 L58 58 M86 84 L70 58" fill="none" stroke="#1B363C" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M72 44 L92 36 L98 46 L78 54 Z" fill="url(#buoy-solar)" stroke="#1B363C" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M79 44 L84 40 M84 47 L89 43 M76 51 L81 47" fill="none" stroke="#8FC0D2" stroke-opacity="0.7" stroke-width="1"/>
+  <rect x="56" y="26" width="16" height="12" rx="2" fill="url(#buoy-mast)" stroke="#1B363C" stroke-width="2"/>
+  <path d="M58 34 L58 38 L70 38 L70 34" fill="none" stroke="#1B363C" stroke-width="1.6"/>
+  <path d="M64 26 L64 16" fill="none" stroke="#1B363C" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="64" cy="14" r="3.2" fill="#E6B84C" stroke="#1B363C" stroke-width="1.6"/>
+  <path d="M70 22 L78 12" fill="none" stroke="#1B363C" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="79" cy="11" r="2" fill="#B54921" stroke="#1B363C" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,907 @@
+/* Production 2.5D Living Diorama & 3-Column Atlas Styles (Faz H: PH.9–PH.12).
+ * Concept 1 (Stratified Limnology Relief, Stage 2 #29): local OFL-1.1 WOFF2
+ * only — no CDN/external requests. Palette stays on the WCAG AA panel tokens.
+ */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/fraunces-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/fraunces-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/inter-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/inter-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/inter-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/inter-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-600.woff2") format("woff2");
+}
+
+.hab-prod-section {
+  /* Habitat-scoped bridge to the Concept C tokens in panel.css. */
+  --hab-surface: var(--surface-card);
+  --hab-ground: var(--surface-ground);
+  --hab-ink: var(--ink-primary);
+  --hab-ink-muted: var(--ink-secondary);
+  --hab-border: var(--border-ui);
+  --hab-border-soft: var(--line-soft);
+  --hab-focus: var(--focus-ring);
+  --hab-depth-surface: var(--depth-epilimnion);
+  --hab-depth-mid: var(--depth-metalimnion);
+  --hab-depth-deep: var(--depth-hypolimnion);
+  --hab-depth-sediment: var(--depth-benthic);
+  /* Concept 1 scoped type tokens (fonts above); fallbacks keep panel look. */
+  --hab-font-display: "Fraunces", Georgia, serif;
+  --hab-font-ui: "Inter", system-ui, sans-serif;
+  --hab-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--hab-font-ui);
+  margin: 18px 0 32px;
+  min-width: 0;
+}
+
+.hab-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.hab-header-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.hab-header-copy h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.hab-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hab-notice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.hab-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hab-badge-schematic {
+  background: color-mix(in srgb, var(--hab-water-shallow) 22%, var(--hab-surface));
+  color: var(--hab-ink);
+  border: 1px solid var(--hab-water-shallow);
+}
+
+.hab-badge-season {
+  background: var(--hab-ground);
+  color: var(--hab-ink);
+  border: 1px solid var(--hab-border);
+}
+
+.hab-badge-spatial {
+  background: color-mix(in srgb, var(--hab-water-mid) 16%, var(--hab-surface));
+  color: var(--hab-ink);
+  border: 1px solid var(--hab-water-mid);
+}
+
+.hab-badge-warn {
+  background: var(--conflict-bg);
+  color: var(--conflict);
+  border: 1px solid color-mix(in srgb, var(--conflict) 35%, var(--hab-surface));
+}
+
+.hab-zoom-group {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.hab-btn {
+  background: color-mix(in srgb, var(--hab-surface) 94%, transparent);
+  color: var(--hab-ink);
+  border: 1px solid var(--hab-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 11px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+  width: auto;
+  transition: border-color 0.14s ease;
+}
+
+.hab-btn:hover {
+  background: color-mix(in srgb, var(--hab-water-shallow) 14%, var(--hab-surface));
+  border-color: var(--hab-focus);
+  color: var(--hab-ink);
+}
+
+.hab-btn[aria-expanded="true"],
+.hab-btn[aria-pressed="true"] {
+  /* Deep-teal active fill: 7.6:1 against white; no background fade so the
+     white label never sits on a low-contrast mid-transition color. */
+  background: var(--hab-depth-deep);
+  color: #ffffff;
+  border-color: var(--hab-depth-deep);
+}
+
+.hab-btn-icon {
+  min-width: 34px;
+  padding: 6px 9px;
+  text-align: center;
+}
+
+/* 3-Column Airy Scientific Atlas Layout */
+.hab-stage-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 292px;
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+.hab-side-panel,
+.hab-drawer {
+  background: color-mix(in srgb, var(--hab-surface) 94%, transparent);
+  border: 1px solid var(--hab-border);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  box-shadow: var(--elevation-card);
+  min-width: 0;
+}
+
+.hab-panel-title {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hab-ink);
+}
+
+.hab-left-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.hab-toolbar-primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hab-panels {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hab-subpanel {
+  border-top: 1px solid var(--hab-border-soft);
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.hab-subpanel[hidden] {
+  display: none;
+}
+
+.hab-subpanel-title {
+  font-weight: 700;
+  color: var(--hab-ink);
+  font-size: 0.84rem;
+}
+
+.hab-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.hab-chip {
+  background: var(--hab-ground);
+  color: var(--hab-ink);
+  border: 1px solid var(--hab-border);
+  border-radius: var(--radius-sm);
+  padding: 5px 9px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+  width: auto;
+}
+
+.hab-chip:hover {
+  background: color-mix(in srgb, var(--hab-water-shallow) 14%, var(--hab-surface));
+  color: var(--hab-ink);
+}
+
+.hab-chip[aria-pressed="true"] {
+  background: var(--hab-depth-deep);
+  color: #ffffff;
+  border-color: var(--hab-depth-deep);
+}
+
+.hab-period-label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.84rem;
+  color: var(--hab-ink);
+  max-width: 100%;
+}
+
+.hab-subpanel input[type="range"] {
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hab-layer-status {
+  background: color-mix(in srgb, var(--hab-water-shallow) 12%, var(--hab-surface));
+  border: 1px solid var(--hab-water-shallow);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 0.82rem;
+  color: var(--hab-ink);
+  display: grid;
+  gap: 6px;
+}
+
+.hab-layer-status[hidden] {
+  display: none;
+}
+
+.hab-zone-stops {
+  border-top: 1px solid var(--hab-border-soft);
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.hab-stops-label {
+  width: 100%;
+  font-size: 0.76rem;
+  color: var(--hab-ink-muted);
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hab-stops-label::before {
+  content: "";
+  display: block;
+  height: 4px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--hab-depth-surface),
+    var(--hab-depth-mid),
+    var(--hab-depth-deep),
+    var(--hab-depth-sediment)
+  );
+}
+
+.hab-stop-btn {
+  background: var(--hab-surface);
+  color: var(--hab-depth-deep);
+  border: 1px solid var(--hab-border);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  width: auto;
+}
+
+.hab-stop-btn:hover {
+  background: color-mix(in srgb, var(--hab-water-shallow) 16%, var(--hab-surface));
+  color: var(--hab-ink);
+}
+
+/* Center Hero Diorama Viewport */
+.hab-viewport {
+  position: relative;
+  height: 540px;
+  min-height: 360px;
+  border: 1px solid var(--hab-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--hab-ground);
+  touch-action: none;
+  cursor: grab;
+  min-width: 0;
+}
+
+.hab-viewport:active {
+  cursor: grabbing;
+}
+
+.hab-viewport:focus-visible,
+.hab-btn:focus-visible,
+.hab-chip:focus-visible,
+.hab-stop-btn:focus-visible,
+.hab-pin:focus-visible,
+.hab-list-entity-btn:focus-visible {
+  outline: 3px solid var(--hab-focus);
+  outline-offset: 2px;
+}
+
+#hab-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hab-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Frosted Scientific Callout Badges connected by dashed leader lines */
+.hab-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(-9999px, -9999px, 0);
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--hab-surface) 96%, transparent);
+  color: var(--hab-ink);
+  border: 1px solid var(--hab-border);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgb(27 54 60 / 12%);
+  display: grid;
+  gap: 1px;
+  max-width: 185px;
+  width: auto;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.hab-pin[hidden] {
+  display: none;
+}
+
+.hab-pin-title {
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--hab-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hab-pin-meta {
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--hab-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hab-pin:hover,
+.hab-pin[aria-expanded="true"] {
+  background: var(--hab-depth-deep);
+  border-color: var(--hab-depth-deep);
+  box-shadow: 0 8px 22px rgb(27 54 60 / 24%);
+  z-index: 4;
+}
+
+.hab-pin:hover .hab-pin-title,
+.hab-pin:hover .hab-pin-meta,
+.hab-pin[aria-expanded="true"] .hab-pin-title,
+.hab-pin[aria-expanded="true"] .hab-pin-meta {
+  color: #ffffff;
+}
+
+.hab-pin-trait {
+  border-color: color-mix(in srgb, var(--conflict) 35%, var(--hab-surface));
+  border-left: 3px solid var(--conflict);
+  background: var(--conflict-bg);
+}
+
+.hab-pin-trait .hab-pin-title {
+  color: var(--conflict);
+}
+
+.hab-pin-trait:hover,
+.hab-pin-trait[aria-expanded="true"] {
+  background: var(--conflict);
+  border-color: var(--conflict);
+}
+
+.hab-unproven-strip {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  max-width: 220px;
+  background: color-mix(in srgb, var(--hab-surface) 96%, transparent);
+  border: 1px dashed var(--hab-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  z-index: 3;
+  box-shadow: 0 4px 12px rgb(27 54 60 / 8%);
+}
+
+.hab-unproven-title {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hab-ink);
+}
+
+.hab-unproven-items {
+  display: grid;
+  gap: 5px;
+}
+
+.hab-unproven-items .hab-pin {
+  position: static;
+  transform: none;
+  max-width: none;
+}
+
+.hab-empty-banner {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  max-width: 440px;
+  background: color-mix(in srgb, var(--hab-surface) 96%, transparent);
+  border: 1px solid var(--hab-border);
+  border-left: 4px solid var(--hab-depth-deep);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  z-index: 3;
+  box-shadow: var(--elevation-card);
+}
+
+.hab-empty-banner[hidden] {
+  display: none;
+}
+
+.hab-threshold-banner {
+  border-left-color: var(--conflict);
+}
+
+.hab-empty-banner p {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+
+/* Right Column: Default Evidenced Sources Panel & Interactive Entity Drawer */
+.hab-right-col {
+  min-width: 0;
+}
+
+.hab-sources-panel {
+  max-height: 540px;
+  overflow-y: auto;
+}
+
+.hab-sources-sub {
+  margin: 0 0 10px;
+  color: var(--hab-ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.hab-sources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.hab-source-item {
+  background: var(--hab-ground);
+  border: 1px solid var(--hab-border-soft);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.hab-source-item:hover {
+  border-color: var(--hab-border);
+}
+
+.hab-source-item a {
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.hab-source-item a:hover {
+  text-decoration: underline;
+}
+
+.hab-source-meta {
+  font-size: 0.75rem;
+  color: var(--hab-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hab-sources-foot {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.hab-drawer {
+  max-height: 540px;
+  overflow-y: auto;
+}
+
+.hab-drawer[hidden],
+.hab-sources-panel[hidden] {
+  display: none;
+}
+
+.hab-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+  border-bottom: 1px solid var(--hab-border);
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.hab-drawer-head h3 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.hab-drawer-eyebrow {
+  margin: 0 0 4px;
+  color: var(--hab-focus);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hab-drawer-sci {
+  margin: 4px 0 0;
+  color: var(--hab-ink-muted);
+  font-style: italic;
+  font-size: 0.88rem;
+}
+
+.hab-drawer-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.hab-drawer-conflicts {
+  background: var(--conflict-bg);
+  color: var(--conflict);
+  border: 1px solid color-mix(in srgb, var(--conflict) 35%, var(--hab-surface));
+  border-left: 3px solid var(--conflict);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.hab-drawer-body h4 {
+  font-size: 0.92rem;
+  margin: 14px 0 8px;
+  color: var(--hab-ink);
+}
+
+.hab-evidence-card {
+  background: var(--hab-ground);
+  border: 1px solid var(--hab-border-soft);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+}
+
+.hab-evidence-card blockquote {
+  margin: 6px 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--hab-water-shallow);
+  color: var(--hab-ink);
+}
+
+.hab-evidence-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--hab-ink-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hab-drawer-license {
+  margin-top: 12px;
+  border-top: 1px solid var(--hab-border-soft);
+  padding-top: 10px;
+  color: var(--hab-ink-muted);
+  font-size: 0.78rem;
+}
+
+.hab-legend-note {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  color: var(--hab-ink-muted);
+}
+
+.hab-list-section {
+  margin-top: 16px;
+  background: color-mix(in srgb, var(--hab-surface) 96%, transparent);
+  border: 1px solid var(--hab-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--elevation-card);
+}
+
+.hab-list-section[hidden] {
+  display: none;
+}
+
+.hab-list-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hab-list-card {
+  border: 1px solid var(--hab-border-soft);
+  border-radius: var(--radius);
+  padding: 12px;
+  background: var(--hab-ground);
+}
+
+.hab-list-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.hab-list-entity-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--hab-surface);
+  color: var(--hab-ink);
+  border: 1px solid var(--hab-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+
+.hab-list-entity-btn:hover {
+  background: color-mix(in srgb, var(--hab-water-shallow) 14%, var(--hab-surface));
+  color: var(--hab-ink);
+}
+
+.hab-list-entity-btn span {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.hab-list-entity-btn small {
+  color: var(--hab-ink-muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 1120px) {
+  .hab-stage-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hab-viewport {
+    order: 1;
+    height: 440px;
+  }
+
+  .hab-left-panel {
+    order: 2;
+  }
+
+  .hab-right-col {
+    order: 3;
+  }
+
+  .hab-sources-panel,
+  .hab-drawer {
+    max-height: none;
+  }
+
+  .hab-list-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .hab-viewport {
+    height: 360px;
+  }
+
+  .hab-pin {
+    max-width: 88px;
+    padding: 3px 7px;
+    border-radius: 7px;
+  }
+
+  .hab-pin-title {
+    font-size: 0.68rem;
+  }
+
+  .hab-pin-meta {
+    display: none;
+  }
+
+  .hab-unproven-strip {
+    max-width: 140px;
+    padding: 6px 8px;
+  }
+
+  .hab-list-groups {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hab-prod-section *,
+  .hab-prod-section *::before,
+  .hab-prod-section *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .hab-header-actions,
+  .hab-left-panel,
+  .hab-viewport,
+  .hab-right-col,
+  .hab-list-section,
+  .hab-legend-note {
+    display: none;
+  }
+}
+
+/* Stage 2 #29: Concept 1 atlas plate, layer switcher, source badges, citation. */
+.hab-prod-section #habitat-baslik {
+  font-family: var(--hab-font-display);
+}
+.hab-atlas-plate {
+  margin: 8px 0 4px;
+}
+.hab-atlas-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--hab-border-soft);
+  border-radius: 10px;
+}
+.hab-atlas-plate figcaption {
+  font-family: var(--hab-font-mono);
+  font-size: 0.8rem;
+  color: var(--hab-ink-muted);
+  margin-top: 4px;
+}
+.hab-source-badge {
+  display: inline-block;
+  font-family: var(--hab-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid var(--hab-border);
+  border-radius: 999px;
+  padding: 0 6px;
+  margin-left: 6px;
+  color: var(--hab-ink);
+  background: var(--hab-surface);
+}
+.hab-source-gbif {
+  border-color: var(--hab-focus);
+  color: var(--hab-focus);
+}
+.hab-citation {
+  font-size: 0.85rem;
+  border-left: 3px solid var(--hab-border);
+  padding-left: 8px;
+  margin: 6px 0;
+}
+.hab-citation p {
+  margin: 2px 0;
+}
+.hab-citation .hab-citation-note {
+  color: var(--hab-ink-muted);
+  font-style: italic;
+}

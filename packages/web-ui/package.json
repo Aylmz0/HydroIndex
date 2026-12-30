@@ -1,0 +1,44 @@
+{
+	"name": "@hydroindex/web-ui",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"description": "Production HydroIndex static frontend: Svelte 5 + SvelteKit adapter-static + MapLibre GL + Three.js. FOSS only; FastAPI serves dist/ (zero Node runtime on VDS).",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "node scripts/serve.mjs",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test:catalog": "node --test src/lib/catalog.test.ts",
+		"test:depth": "node --test src/lib/depth.test.ts",
+		"test:evidence": "node --test src/lib/entityEvidence.test.ts src/lib/evidence.test.ts",
+		"test:viewport": "node --test src/lib/renderViewport.test.ts src/lib/inflate.test.ts",
+		"test:ux": "node --test src/lib/ux.test.ts",
+		"test:copy": "node --test src/lib/copy.test.ts",
+		"test:twin": "node --test src/lib/twinSchema.test.ts src/lib/twinRenderer.test.ts src/lib/twinRoutes.test.ts src/lib/twinAssembler.test.ts",
+		"test:assembler": "node --test src/lib/twinAssembler.test.ts",
+		"test:links": "node --test src/lib/linkAudit.test.ts",
+		"license-audit": "node scripts/license-audit.mjs",
+		"asset-budget": "node scripts/asset-budget.mjs",
+		"verify:prod": "node scripts/verify-prod.mjs",
+		"test:design": "node --test src/lib/designSystem.test.ts",
+		"test:data": "node --test src/lib/dataCache.test.ts"
+	},
+	"dependencies": {
+		"@lucide/svelte": "1.96.0",
+		"maplibre-gl": "^5.0.0",
+		"three": "^0.188.0"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-static": "^3.0.11",
+		"@sveltejs/kit": "^2.70.4",
+		"@sveltejs/vite-plugin-svelte": "^5.1.1",
+		"@types/node": "^22.20.8",
+		"@types/three": "^0.188.0",
+		"playwright": "^1.66.0",
+		"svelte": "^5.61.0",
+		"svelte-check": "^4.8.0",
+		"typescript": "^5.9.3",
+		"vite": "^6.4.6"
+	}
+}

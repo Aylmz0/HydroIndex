@@ -1,0 +1,874 @@
+{
+  "schema": 1,
+  "version": "1.0",
+  "approved_concept": "concept-2-nocturne-monolith",
+  "mapping_contract": "metric_elevation_depth_worldcover_shore_zone_evidence_only",
+  "worldcover_labels": {
+    "10": "tree_cover",
+    "20": "shrubland",
+    "30": "grassland",
+    "40": "cropland",
+    "50": "built_up",
+    "60": "bare_sparse",
+    "70": "snow_ice",
+    "80": "permanent_water",
+    "90": "herbaceous_wetland",
+    "95": "mangroves",
+    "100": "moss_lichen"
+  },
+  "atlas": {
+    "file": "entity-atlas-v1.webp",
+    "width": 2048,
+    "height": 1024,
+    "cell_size": 256,
+    "columns": 8,
+    "rows": 4,
+    "power_of_two": true,
+    "format": "image/webp",
+    "alpha_mode": "alphaTest_0.45_or_alphaToCoverage",
+    "blend_exception": "aqua_pelagic_shimmer uses alpha_blend",
+    "bytes": 215670,
+    "sha256": "844e5d27a8de8ae43ccc7a90da91d417e80d4bedee5a06f9a4460552d70eb299"
+  },
+  "guild_counts": {
+    "flora": 6,
+    "geology_shore": 5,
+    "aquatic_benthic": 3,
+    "fauna_evidence_gated": 3,
+    "total": 17
+  },
+  "entities": [
+    {
+      "id": "flora_pinus_nigra",
+      "guild": "flora",
+      "name_tr": "Anadolu Karaçamı",
+      "biome_tags": [
+        "montane_forest",
+        "karst_crater",
+        "salda",
+        "egirdir",
+        "taurus"
+      ],
+      "elevation_range_m": [
+        400,
+        1950
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 38,
+      "worldcover_classes": [
+        10
+      ],
+      "shore_zone": "upland_terrace",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.0,
+        "v0": 0.0,
+        "u1": 0.125,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_m": 14.0,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_pinus_nigra.svg",
+      "source_png": "source/png/flora_pinus_nigra.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2241,
+        "rgb_std": 41.32
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "flora_cedrus_libani",
+      "guild": "flora",
+      "name_tr": "Toros Sediri",
+      "biome_tags": [
+        "montane_forest",
+        "karst_crater",
+        "taurus",
+        "salda"
+      ],
+      "elevation_range_m": [
+        900,
+        2200
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 40,
+      "worldcover_classes": [
+        10
+      ],
+      "shore_zone": "upland_terrace",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.125,
+        "v0": 0.0,
+        "u1": 0.25,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_m": 18.0,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_cedrus_libani.svg",
+      "source_png": "source/png/flora_cedrus_libani.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.3107,
+        "rgb_std": 42.19
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "flora_steppe_shrub",
+      "guild": "flora",
+      "name_tr": "Anadolu Bozkır Geveni",
+      "biome_tags": [
+        "steppe",
+        "volcanic_caldera",
+        "van",
+        "tuz",
+        "central_anatolia"
+      ],
+      "elevation_range_m": [
+        600,
+        2400
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 32,
+      "worldcover_classes": [
+        20,
+        30,
+        60
+      ],
+      "shore_zone": "upland_terrace",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.25,
+        "v0": 0.0,
+        "u1": 0.375,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.92
+      },
+      "scale_m": 1.4,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_steppe_shrub.svg",
+      "source_png": "source/png/flora_steppe_shrub.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1639,
+        "rgb_std": 41.05
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "flora_riparian_willow",
+      "guild": "flora",
+      "name_tr": "Kıyı Söğüdü / Kavak",
+      "biome_tags": [
+        "riparian",
+        "freshwater",
+        "wetland",
+        "egirdir",
+        "river"
+      ],
+      "elevation_range_m": [
+        0,
+        1850
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 18,
+      "worldcover_classes": [
+        10,
+        90,
+        30
+      ],
+      "shore_zone": "riparian_bank",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.375,
+        "v0": 0.0,
+        "u1": 0.5,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_m": 9.5,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_riparian_willow.svg",
+      "source_png": "source/png/flora_riparian_willow.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2263,
+        "rgb_std": 49.68
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "flora_reedbed",
+      "guild": "flora",
+      "name_tr": "Kıyı Sazlığı (Phragmites)",
+      "biome_tags": [
+        "wetland",
+        "freshwater_littoral",
+        "egirdir",
+        "delta"
+      ],
+      "elevation_range_m": [
+        0,
+        1750
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 8,
+      "worldcover_classes": [
+        90,
+        80
+      ],
+      "shore_zone": "emergent_littoral",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.5,
+        "v0": 0.0,
+        "u1": 0.625,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "scale_m": 3.2,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_reedbed.svg",
+      "source_png": "source/png/flora_reedbed.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1777,
+        "rgb_std": 40.24
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "flora_halophyte",
+      "guild": "flora",
+      "name_tr": "Tuzcul Deniz Börülcesi (Salicornia)",
+      "biome_tags": [
+        "saline_pan",
+        "soda_shore",
+        "tuz",
+        "acigol"
+      ],
+      "elevation_range_m": [
+        850,
+        1700
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 5,
+      "worldcover_classes": [
+        60,
+        90,
+        30
+      ],
+      "shore_zone": "saline_flat",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 1280,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.625,
+        "v0": 0.0,
+        "u1": 0.75,
+        "v1": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.92
+      },
+      "scale_m": 0.65,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/flora_halophyte.svg",
+      "source_png": "source/png/flora_halophyte.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1595,
+        "rgb_std": 51.4
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "geo_volcanic_basalt",
+      "guild": "geology_shore",
+      "name_tr": "Volkanik Bazalt Kayalığı",
+      "biome_tags": [
+        "volcanic_caldera",
+        "soda_lake",
+        "van",
+        "eastern_anatolia"
+      ],
+      "elevation_range_m": [
+        800,
+        3200
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 55,
+      "worldcover_classes": [
+        60,
+        20,
+        30
+      ],
+      "shore_zone": "volcanic_caldera",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.0,
+        "v0": 0.25,
+        "u1": 0.125,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.93
+      },
+      "scale_m": 6.5,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_volcanic_basalt.svg",
+      "source_png": "source/png/geo_volcanic_basalt.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2766,
+        "rgb_std": 38.44
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "geo_karst_limestone",
+      "guild": "geology_shore",
+      "name_tr": "Karstik Kireçtaşı Çıkıntısı",
+      "biome_tags": [
+        "karst_crater",
+        "freshwater",
+        "salda",
+        "egirdir",
+        "taurus"
+      ],
+      "elevation_range_m": [
+        0,
+        2600
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 50,
+      "worldcover_classes": [
+        60,
+        20,
+        10
+      ],
+      "shore_zone": "karst_slope",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.125,
+        "v0": 0.25,
+        "u1": 0.25,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.93
+      },
+      "scale_m": 5.5,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_karst_limestone.svg",
+      "source_png": "source/png/geo_karst_limestone.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.237,
+        "rgb_std": 30.56
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "geo_hydromagnesite_shelf",
+      "guild": "geology_shore",
+      "name_tr": "Salda Hidromanyezit Kıyı Rafı",
+      "biome_tags": [
+        "oligotrophic_karst",
+        "salda"
+      ],
+      "elevation_range_m": [
+        1120,
+        1165
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 10,
+      "worldcover_classes": [
+        60,
+        80
+      ],
+      "shore_zone": "littoral_shelf",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.25,
+        "v0": 0.25,
+        "u1": 0.375,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "scale_m": 8.0,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_hydromagnesite_shelf.svg",
+      "source_png": "source/png/geo_hydromagnesite_shelf.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2488,
+        "rgb_std": 23.78
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "geo_microbialite_tower",
+      "guild": "geology_shore",
+      "name_tr": "Van Gölü Mikrobiyalit Kulesi",
+      "biome_tags": [
+        "soda_lake",
+        "van"
+      ],
+      "elevation_range_m": [
+        -40,
+        -1
+      ],
+      "elevation_reference": "m_relative_to_waterline",
+      "slope_max_deg": 25,
+      "worldcover_classes": [
+        80
+      ],
+      "shore_zone": "submerged_benthic",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 768,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.375,
+        "v0": 0.25,
+        "u1": 0.5,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "scale_m": 12.0,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_microbialite_tower.svg",
+      "source_png": "source/png/geo_microbialite_tower.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.2403,
+        "rgb_std": 47.62
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "geo_salt_crust",
+      "guild": "geology_shore",
+      "name_tr": "Tuz Poligon Kabuğu",
+      "biome_tags": [
+        "saline_pan",
+        "tuz",
+        "acigol"
+      ],
+      "elevation_range_m": [
+        890,
+        960
+      ],
+      "elevation_reference": "m_asl",
+      "slope_max_deg": 3,
+      "worldcover_classes": [
+        60,
+        80
+      ],
+      "shore_zone": "saline_flat",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 1024,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.5,
+        "v0": 0.25,
+        "u1": 0.625,
+        "v1": 0.5
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.86
+      },
+      "scale_m": 7.5,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/geo_salt_crust.svg",
+      "source_png": "source/png/geo_salt_crust.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.273,
+        "rgb_std": 24.86
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "aqua_macrophyte",
+      "guild": "aquatic_benthic",
+      "name_tr": "Batık Su Bitkisi Yatağı (Makrofit)",
+      "biome_tags": [
+        "mesotrophic_freshwater",
+        "wetland",
+        "egirdir",
+        "beysehir"
+      ],
+      "elevation_range_m": [
+        -12,
+        -0.3
+      ],
+      "elevation_reference": "m_relative_to_waterline",
+      "slope_max_deg": 15,
+      "worldcover_classes": [
+        80,
+        90
+      ],
+      "shore_zone": "photic_submerged",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 0,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.0,
+        "v0": 0.5,
+        "u1": 0.125,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.94
+      },
+      "scale_m": 2.4,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/aqua_macrophyte.svg",
+      "source_png": "source/png/aqua_macrophyte.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1901,
+        "rgb_std": 56.72
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "aqua_littoral_cobble",
+      "guild": "aquatic_benthic",
+      "name_tr": "Kıyı Çakıl ve Taş Tabanı",
+      "biome_tags": [
+        "freshwater",
+        "karst_crater",
+        "soda_lake",
+        "river"
+      ],
+      "elevation_range_m": [
+        -4,
+        2
+      ],
+      "elevation_reference": "m_relative_to_waterline",
+      "slope_max_deg": 22,
+      "worldcover_classes": [
+        80,
+        60
+      ],
+      "shore_zone": "littoral_shore",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 256,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.125,
+        "v0": 0.5,
+        "u1": 0.25,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "scale_m": 2.8,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/aqua_littoral_cobble.svg",
+      "source_png": "source/png/aqua_littoral_cobble.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.1588,
+        "rgb_std": 34.63
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "aqua_pelagic_shimmer",
+      "guild": "aquatic_benthic",
+      "name_tr": "Pelajik Yüzey Işıltısı / Akıntı İzi",
+      "biome_tags": [
+        "soda_lake",
+        "oligotrophic_karst",
+        "mesotrophic_freshwater",
+        "open_water"
+      ],
+      "elevation_range_m": [
+        -1,
+        0.2
+      ],
+      "elevation_reference": "m_relative_to_waterline",
+      "slope_max_deg": 2,
+      "worldcover_classes": [
+        80
+      ],
+      "shore_zone": "open_pelagic",
+      "evidence_required": false,
+      "sprite_rect": {
+        "x": 512,
+        "y": 512,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.25,
+        "v0": 0.5,
+        "u1": 0.375,
+        "v1": 0.75
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_m": 16.0,
+      "blend_mode": "alpha_blend",
+      "source_svg": "source/svg/aqua_pelagic_shimmer.svg",
+      "source_png": "source/png/aqua_pelagic_shimmer.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0291,
+        "rgb_std": 42.35
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "fauna_pearl_mullet",
+      "guild": "fauna_evidence_gated",
+      "name_tr": "İnci Kefali (Alburnus tarichi)",
+      "biome_tags": [
+        "soda_lake",
+        "van"
+      ],
+      "elevation_range_m": [
+        -60,
+        -0.5
+      ],
+      "elevation_reference": "m_relative_to_waterline",
+      "slope_max_deg": 90,
+      "worldcover_classes": [
+        80
+      ],
+      "shore_zone": "pelagic_submerged",
+      "evidence_required": true,
+      "sprite_rect": {
+        "x": 0,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.0,
+        "v0": 0.75,
+        "u1": 0.125,
+        "v1": 1.0
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_m": 0.85,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_pearl_mullet.svg",
+      "source_png": "source/png/fauna_pearl_mullet.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0695,
+        "rgb_std": 48.56
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "fauna_waterfowl_flamingo",
+      "guild": "fauna_evidence_gated",
+      "name_tr": "Allı Turna / Flamingo (Phoenicopterus roseus)",
+      "biome_tags": [
+        "saline_pan",
+        "wetland",
+        "tuz",
+        "acigol",
+        "delta"
+      ],
+      "elevation_range_m": [
+        -0.6,
+        2.0
+      ],
+      "elevation_reference": "m_relative_to_waterline",
+      "slope_max_deg": 5,
+      "worldcover_classes": [
+        80,
+        90,
+        60
+      ],
+      "shore_zone": "shallow_saline_lagoon",
+      "evidence_required": true,
+      "sprite_rect": {
+        "x": 256,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.125,
+        "v0": 0.75,
+        "u1": 0.25,
+        "v1": 1.0
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "scale_m": 1.5,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_waterfowl_flamingo.svg",
+      "source_png": "source/png/fauna_waterfowl_flamingo.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0565,
+        "rgb_std": 57.56
+      },
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "fauna_freshwater_fish",
+      "guild": "fauna_evidence_gated",
+      "name_tr": "Tatlı Su Balığı Loncası (Kayıtlı Tür)",
+      "biome_tags": [
+        "mesotrophic_freshwater",
+        "wetland",
+        "egirdir",
+        "beysehir",
+        "river"
+      ],
+      "elevation_range_m": [
+        -35,
+        -0.5
+      ],
+      "elevation_reference": "m_relative_to_waterline",
+      "slope_max_deg": 90,
+      "worldcover_classes": [
+        80
+      ],
+      "shore_zone": "pelagic_submerged",
+      "evidence_required": true,
+      "sprite_rect": {
+        "x": 512,
+        "y": 768,
+        "w": 256,
+        "h": 256
+      },
+      "uv_rect": {
+        "u0": 0.25,
+        "v0": 0.75,
+        "u1": 0.375,
+        "v1": 1.0
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale_m": 0.75,
+      "blend_mode": "alpha_test",
+      "source_svg": "source/svg/fauna_freshwater_fish.svg",
+      "source_png": "source/png/fauna_freshwater_fish.png",
+      "alpha_qa": {
+        "perimeter_max_alpha": 0,
+        "alphatest_coverage": 0.0626,
+        "rgb_std": 45.54
+      },
+      "license": "CC0-1.0"
+    }
+  ]
+}

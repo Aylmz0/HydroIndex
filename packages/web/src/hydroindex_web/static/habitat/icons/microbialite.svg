@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="microbialite-band" x1="0.12" y1="0.1" x2="0.88" y2="0.92">
+      <stop offset="0%" stop-color="#E3C69C"/>
+      <stop offset="52%" stop-color="#C9A77C"/>
+      <stop offset="100%" stop-color="#8F6A45"/>
+    </linearGradient>
+    <linearGradient id="microbialite-band-dark" x1="0.12" y1="0.1" x2="0.88" y2="0.92">
+      <stop offset="0%" stop-color="#C9A77C"/>
+      <stop offset="55%" stop-color="#A47C55"/>
+      <stop offset="100%" stop-color="#6E4B32"/>
+    </linearGradient>
+    <linearGradient id="microbialite-cap" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#EEDDBC"/>
+      <stop offset="55%" stop-color="#D8BA92"/>
+      <stop offset="100%" stop-color="#B08A5F"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="110" rx="46" ry="6" fill="#1B363C" fill-opacity="0.16"/>
+  <path d="M8 106 C8 94 16 84 28 82 C40 84 48 94 48 106 Z" fill="url(#microbialite-band-dark)" stroke="#3F2E22" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M15 106 C15 97 21 89 28 87 C35 89 41 97 41 106 Z" fill="url(#microbialite-cap)"/>
+  <path d="M21 106 C21 100 24 95 28 93 C32 95 35 100 35 106 Z" fill="url(#microbialite-band)"/>
+  <path d="M79 106 C79 88 87 74 99 72 C110 74 117 88 117 106 Z" fill="url(#microbialite-band-dark)" stroke="#3F2E22" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M85 106 C85 92 91 81 99 79 C106 81 112 92 112 106 Z" fill="url(#microbialite-band)"/>
+  <path d="M91 106 C91 96 94 89 99 87 C103 89 107 96 107 106 Z" fill="url(#microbialite-cap)"/>
+  <path d="M96 106 C96 100 97 95 99 93 C101 95 103 100 103 106 Z" fill="url(#microbialite-band-dark)"/>
+  <path d="M18 106 C18 74 34 48 58 44 C82 48 98 74 98 106 Z" fill="url(#microbialite-band)" stroke="#3F2E22" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M25 106 C25 78 39 56 58 52 C77 56 91 78 91 106 Z" fill="url(#microbialite-band-dark)"/>
+  <path d="M32 106 C32 82 44 64 58 60 C72 64 84 82 84 106 Z" fill="url(#microbialite-cap)"/>
+  <path d="M39 106 C39 88 48 72 58 68 C68 72 77 88 77 106 Z" fill="url(#microbialite-band)"/>
+  <path d="M46 106 C46 92 52 80 58 76 C64 80 70 92 70 106 Z" fill="url(#microbialite-band-dark)"/>
+  <path d="M52 106 C52 98 55 90 58 87 C61 90 64 98 64 106 Z" fill="url(#microbialite-cap)"/>
+  <g fill="none" stroke="#3F2E22" stroke-opacity="0.42" stroke-width="1.2" stroke-linecap="round">
+    <path d="M22 94 C34 88 44 88 52 94"/>
+    <path d="M28 84 C38 79 46 79 54 84"/>
+    <path d="M34 106 C34 84 46 64 58 60"/>
+    <path d="M82 106 C82 94 90 84 99 81"/>
+    <path d="M11 104 C20 100 31 100 40 104"/>
+  </g>
+  <g fill="#5E4530" fill-opacity="0.45">
+    <circle cx="40" cy="96" r="1.5"/><circle cx="52" cy="90" r="1.2"/>
+    <circle cx="66" cy="88" r="1.4"/><circle cx="74" cy="96" r="1.8"/>
+    <circle cx="30" cy="100" r="1.2"/><circle cx="88" cy="98" r="1.4"/>
+    <circle cx="103" cy="97" r="1.2"/><circle cx="60" cy="100" r="1.1"/>
+  </g>
+  <g fill="#F0DEBC" fill-opacity="0.5">
+    <circle cx="46" cy="86" r="1.2"/><circle cx="60" cy="78" r="1.1"/>
+    <circle cx="70" cy="82" r="1.2"/><circle cx="94" cy="88" r="1.1"/>
+  </g>
+</svg>

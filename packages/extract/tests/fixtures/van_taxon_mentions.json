@@ -1,0 +1,215 @@
+{
+  "description": "Audited Van Gölü golden cases for PH.4 taxon mention extraction",
+  "stub_taxonomy": {
+    "Alburnus tarichi": {
+      "scientific_name": "Alburnus tarichi (Güldenstädt, 1814)",
+      "canonical_name": "Alburnus tarichi",
+      "rank": "species",
+      "taxon_id": "gbif:2361843",
+      "kingdom": "Animalia",
+      "source": "gbif",
+      "match_type": "EXACT",
+      "match_confidence": 99,
+      "taxonomic_status": "ACCEPTED"
+    },
+    "Chalcalburnus tarichi": {
+      "scientific_name": "Chalcalburnus tarichi (Güldenstädt, 1814)",
+      "canonical_name": "Chalcalburnus tarichi",
+      "rank": "species",
+      "taxon_id": "gbif:2361844",
+      "kingdom": "Animalia",
+      "source": "gbif",
+      "match_type": "EXACT",
+      "match_confidence": 98,
+      "taxonomic_status": "SYNONYM"
+    },
+    "Notonecta viridis": {
+      "scientific_name": "Notonecta viridis Delcourt, 1909",
+      "canonical_name": "Notonecta viridis",
+      "rank": "species",
+      "taxon_id": "gbif:2020312",
+      "kingdom": "Animalia",
+      "source": "gbif",
+      "match_type": "EXACT",
+      "match_confidence": 99,
+      "taxonomic_status": "ACCEPTED"
+    },
+    "Microchironomus deribae": {
+      "scientific_name": "Microchironomus deribae (Freeman, 1957)",
+      "canonical_name": "Microchironomus deribae",
+      "rank": "species",
+      "taxon_id": "gbif:1448302",
+      "kingdom": "Animalia",
+      "source": "gbif",
+      "match_type": "EXACT",
+      "match_confidence": 97,
+      "taxonomic_status": "ACCEPTED"
+    },
+    "Halocladius fucicola": {
+      "scientific_name": "Halocladius fucicola (Edwards, 1926)",
+      "canonical_name": "Halocladius fucicola",
+      "rank": "species",
+      "taxon_id": "gbif:1449201",
+      "kingdom": "Animalia",
+      "source": "gbif",
+      "match_type": "EXACT",
+      "match_confidence": 97,
+      "taxonomic_status": "ACCEPTED"
+    },
+    "Cyprinus carpio": {
+      "scientific_name": "Cyprinus carpio Linnaeus, 1758",
+      "canonical_name": "Cyprinus carpio",
+      "rank": "species",
+      "taxon_id": "gbif:2366596",
+      "kingdom": "Animalia",
+      "source": "gbif",
+      "match_type": "EXACT",
+      "match_confidence": 99,
+      "taxonomic_status": "ACCEPTED"
+    },
+    "Larus armenicus": {
+      "scientific_name": "Larus armenicus Buturlin, 1934",
+      "canonical_name": "Larus armenicus",
+      "rank": "species",
+      "taxon_id": "gbif:2481140",
+      "kingdom": "Animalia",
+      "source": "gbif",
+      "match_type": "EXACT",
+      "match_confidence": 99,
+      "taxonomic_status": "ACCEPTED"
+    },
+    "Arctodiaptomus spinosus": {
+      "scientific_name": "Arctodiaptomus spinosus (Daday, 1891)",
+      "canonical_name": "Arctodiaptomus spinosus",
+      "rank": "species",
+      "taxon_id": "gbif:2119518",
+      "kingdom": "Animalia",
+      "source": "gbif",
+      "match_type": "EXACT",
+      "match_confidence": 99,
+      "taxonomic_status": "ACCEPTED"
+    },
+    "Higher Only": {
+      "scientific_name": "Animalia",
+      "canonical_name": "Animalia",
+      "rank": "kingdom",
+      "taxon_id": "gbif:1",
+      "kingdom": "Animalia",
+      "source": "gbif",
+      "match_type": "HIGHERRANK",
+      "match_confidence": 90,
+      "taxonomic_status": "ACCEPTED"
+    }
+  },
+  "cases": [
+    {
+      "id": "real_270_binomial",
+      "paper_id": "270",
+      "page_no": 1,
+      "text": "This study was carried out to determine some population parameters of tarek (Alburnus tarichi Güldenstädt, 1814) in Lake Van pelagic waters.",
+      "expected_taxa": ["Alburnus tarichi"],
+      "expected_mention_type": "presence",
+      "expected_zone": "pelagic",
+      "expected_link_scope": "same_page"
+    },
+    {
+      "id": "real_16564_vernacular",
+      "paper_id": "16564",
+      "page_no": 1,
+      "text": "Van Gölü Türkiye'nin en büyük gölüdür ve bünyesinde endemik bir balık türü olan inci kefali yaşar.",
+      "expected_taxa": ["Alburnus tarichi"],
+      "expected_mention_type": "presence",
+      "expected_zone": "unproven",
+      "expected_link_scope": "same_page"
+    },
+    {
+      "id": "real_82728_chalcalburnus",
+      "paper_id": "82728",
+      "page_no": 2,
+      "text": "Van Gölü suyunun doğal kalitesi ile su ürünü konumundaki Chalcalburnus tarichi örnekleri incelenmiştir.",
+      "expected_taxa": ["Chalcalburnus tarichi"],
+      "expected_mention_type": "presence",
+      "expected_zone": "unproven",
+      "expected_link_scope": "same_page"
+    },
+    {
+      "id": "real_668233_nbsp_littoral",
+      "paper_id": "668233",
+      "page_no": 1,
+      "text": "Van Gölü kıyı şeridinin littoral habitatlarını tanımlamak için saptanan Notonecta\u00a0viridis Delcourt,1909, Microchironomus deribae (Freeman, 1957),Halocladius fucicola (Edwards, 1926) türleri kaydedildi.",
+      "expected_taxa": ["Notonecta viridis", "Microchironomus deribae", "Halocladius fucicola"],
+      "expected_mention_type": "presence",
+      "expected_zone": "littoral",
+      "expected_link_scope": "same_page"
+    },
+    {
+      "id": "real_139708_van_baligi_pelagic",
+      "paper_id": "139708",
+      "page_no": 1,
+      "text": "Anadrom bir balık olan Van balığı üremesini tamamladıktan sonra açık su orta kesimine döner.",
+      "expected_taxa": ["Alburnus tarichi"],
+      "expected_mention_type": "presence",
+      "expected_zone": "pelagic",
+      "expected_link_scope": "same_paper"
+    },
+    {
+      "id": "culinary_false_positive",
+      "paper_id": "9001",
+      "page_no": 3,
+      "text": "Akşam yemekte ızgara kefal ve salata lokantada servis edildi.",
+      "expected_taxa": []
+    },
+    {
+      "id": "author_and_place_false_positives",
+      "paper_id": "9002",
+      "page_no": 4,
+      "text": "Referanslarda Do Baehr, 2009, Ara Lacepede, 1799, Meri Rheims & Jäger, 2022, Russia, Nigeria, Lake Van, Van Gölü, Eastern Anatolia ve Higher Only geçmektedir.",
+      "expected_taxa": []
+    },
+    {
+      "id": "mention_absence",
+      "paper_id": "9003",
+      "page_no": 5,
+      "text": "Van Gölü tabanında ve dip sediment örneklerinde Cyprinus carpio bulunmamaktadır.",
+      "expected_taxa": ["Cyprinus carpio"],
+      "expected_mention_type": "absence",
+      "expected_zone": "benthic"
+    },
+    {
+      "id": "mention_laboratory",
+      "paper_id": "9004",
+      "page_no": 2,
+      "text": "Laboratuvar ortamında in vitro koşullarda Alburnus tarichi dokuları test edildi.",
+      "expected_taxa": ["Alburnus tarichi"],
+      "expected_mention_type": "laboratory",
+      "expected_zone": "unproven"
+    },
+    {
+      "id": "mention_introduced",
+      "paper_id": "9005",
+      "page_no": 3,
+      "text": "Havzadaki sığ kıyı sularına Cyprinus carpio stoklama ve aşılama yoluyla sonradan bırakıldı.",
+      "expected_taxa": ["Cyprinus carpio"],
+      "expected_mention_type": "introduced",
+      "expected_zone": "littoral"
+    },
+    {
+      "id": "mention_historical",
+      "paper_id": "9006",
+      "page_no": 6,
+      "text": "Tarihsel kayıtlara göre 1950 öncesi Van Gölü yüzey sularında Arctodiaptomus spinosus bildirilmişti.",
+      "expected_taxa": ["Arctodiaptomus spinosus"],
+      "expected_mention_type": "historical",
+      "expected_zone": "surface"
+    },
+    {
+      "id": "zone_shore_air",
+      "paper_id": "9007",
+      "page_no": 7,
+      "text": "Adalar ve kıyı kayalıklarında Larus armenicus üreme kolonileri gözlenmiştir.",
+      "expected_taxa": ["Larus armenicus"],
+      "expected_mention_type": "presence",
+      "expected_zone": "shore_air"
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+/* ============================================================================
+   HydroIndex — KONSEPT 02 "GECE VİTRİNİ / NOCTURNE VITRINE" production tokens
+   Gate 2 pilot (2 archetypes x 7 slots)
+   Scope: dark-gallery museum vitrine UI, 4-layer Depth Rail HUD, glass Evidence
+   Drawer, contradiction peer box, focus zoom 1.8x, world-Y parallax 0.25/0.6/1.15.
+   License: CC0-1.0. Fonts: Fraunces / Inter / JetBrains Mono (OFL-1.1, local).
+
+   READABILITY CONTRACT (verified 2026-12-16, WCAG 2.1 relative luminance):
+   All text/UI token pairs below meet >= 4.5:1 (AA normal text). Do NOT place
+   --nv-text-muted on transparent glass or arbitrary images; use the solid
+   fallback backgrounds or --nv-glass-solid.
+     --nv-text        on bg 15.35 | surface 14.11 | surface-2 12.63 | glass-solid 14.10 | petrol 11.16
+     --nv-text-2      on bg 13.45 | surface 12.37 | surface-2 11.07 | glass-solid 12.35 | petrol  9.78
+     --nv-text-muted  on bg  9.40 | surface  8.64 | surface-2  7.73 | glass-solid  8.63 | petrol  6.83
+     --nv-teal        on bg  8.32 | surface  7.65 | surface-2  6.84 | glass-solid  7.64 | petrol  6.05
+     --nv-bio         on bg 13.00 | surface 11.95 | surface-2 10.70 | glass-solid 11.94 | petrol  9.45
+     --nv-gold        on bg 13.24 | surface 12.18 | surface-2 10.90 | glass-solid 12.16 | petrol  9.63
+     --nv-amber       on bg  6.72 | surface  6.18 | surface-2  5.53 | glass-solid  6.18 | petrol  4.89
+     --nv-danger-text on --nv-danger-bg 12.44 ; --nv-danger-accent on --nv-danger-bg 9.08
+     --nv-bg on --nv-bio 13.00 ; --nv-bg on --nv-gold 13.24 ; --nv-bg on --nv-teal 8.32
+   No text token relies on glow/blur for contrast. Low-brightness readability:
+   body copy uses --nv-text-2 (not muted), minimum 15px UI / 13px mono metadata;
+   backgrounds stay >= 0.88 opaque under text. Reduced-motion + forced-colors
+   fallbacks included. Lightweight layered light: use gradients/box-shadow
+   only; avoid runtime backdrop-filter/bloom filters (pre-render glows).
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* — palette (owner-locked Gate 1 + AA supporting neutrals) — */
+  --nv-bg: #06171C;             /* galaksi siyahı / gallery black */
+  --nv-surface: #0A2026;        /* raised panel */
+  --nv-surface-2: #0F2A30;      /* raised panel hover / chip */
+  --nv-petrol: #12343A;         /* deep petrol */
+  --nv-petrol-2: #0E2A30;       /* deep petrol shadow */
+  --nv-glass-solid: #0B2026;    /* Evidence Drawer solid fallback (14.10:1 with text) */
+  --nv-glass: rgba(11, 32, 38, 0.90); /* only over scene + gradient scrim; text uses text/text-2 */
+  --nv-teal: #58BEC0;           /* vitrine turquoise light */
+  --nv-bio: #BFE0DC;            /* bioluminescent highlight (locked Gate 2 value) */
+  --nv-gold: #F4D8A2;           /* vitrine yellow */
+  --nv-amber: #D98A54;          /* amber rim / concern accent */
+
+  /* — text — */
+  --nv-text: #F4EAD8;           /* primary warm bone */
+  --nv-text-2: #D6DFDA;         /* body copy (>= 9.78 on every solid surface) */
+  --nv-text-muted: #A9BEBC;     /* metadata / captions only, min 13px mono (>= 6.83) */
+  --nv-text-on-accent: #06171C; /* dark ink on bio/gold/teal chips (>= 8.32) */
+
+  /* — lines & states — */
+  --nv-border: rgba(191, 224, 220, 0.22);       /* decorative dividers (non-text) */
+  --nv-border-strong: rgba(191, 224, 220, 0.52);/* inputs, panel edges */
+  --nv-border-amber: rgba(217, 138, 84, 0.62);
+  --nv-focus: #BFE0DC;          /* 2px ring + 2px offset, never removed */
+  --nv-focus-contrast: #06171C;
+  --nv-link: #BFE0DC;           /* bio 13.00 on bg */
+  --nv-link-hover: #F4D8A2;     /* gold 13.24 on bg */
+  --nv-positive: #BFE0DC;
+  --nv-warning: #F4D8A2;
+
+  /* — contradiction / peer record box (never averaged) — */
+  --nv-danger-bg: #2A1A12;
+  --nv-danger-bg-2: #23160F;
+  --nv-danger-text: #F7D9BC;    /* 12.44 on danger-bg */
+  --nv-danger-accent: #F0B282;  /* 9.08 on danger-bg */
+  --nv-danger-border: #D98A54;
+  --nv-danger-stripe: repeating-linear-gradient(135deg, #D98A54 0 8px, rgba(217, 138, 84, 0.16) 8px 15px);
+
+  /* — typography (OFL-1.1 local WOFF2 only; no remote fonts) — */
+  --nv-font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --nv-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nv-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --nv-fs-wall-title: clamp(2.6rem, 6.2vw, 5.6rem); /* 390: ~44px · 1440: ~90px */
+  --nv-fs-h2: clamp(1.75rem, 3vw, 2.6rem);
+  --nv-fs-h3: clamp(1.25rem, 2vw, 1.6rem);
+  --nv-fs-body: clamp(0.975rem, 1.05vw, 1.0625rem);  /* 15.6–17px */
+  --nv-fs-small: 0.84375rem;    /* 13.5px */
+  --nv-fs-mono: 0.8125rem;      /* 13px metadata */
+  --nv-fs-mono-xs: 0.6875rem;   /* 11px ALL-CAPS labels only */
+  --nv-lh-tight: 0.96;
+  --nv-lh-body: 1.55;
+  --nv-ls-caps: 0.18em;
+
+  /* — spacing / radii / layout — */
+  --nv-space-1: 4px; --nv-space-2: 8px; --nv-space-3: 12px; --nv-space-4: 16px;
+  --nv-space-5: 24px; --nv-space-6: 32px; --nv-space-7: 48px; --nv-space-8: 64px;
+  --nv-radius-sm: 4px; --nv-radius-md: 10px; --nv-radius-lg: 16px; --nv-radius-pill: 999px;
+  --nv-page-max: 1440px;
+  --nv-panel-max: 1360px;
+  --nv-drawer-w: min(566px, 94vw);
+  --nv-drawer-w-mobile: 100vw;
+
+  /* — scene stage & parallax — */
+  --nv-stage-bg: #06171C;
+  --nv-plane-sky: 0.25;         /* world-Y parallax factor */
+  --nv-plane-land: 0.6;
+  --nv-plane-fg: 1.15;
+  --nv-parallax-max-y: 60px;    /* clamped vertical travel desktop; 28px mobile */
+  --nv-focus-zoom: 1.8;
+  --nv-focus-dim: 0.72;
+  --nv-focus-ms: 420ms;
+  --nv-focus-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nv-return-ms: 300ms;
+  --nv-vignette: radial-gradient(75% 70% at 48% 46%, rgba(6, 23, 28, 0) 52%, rgba(2, 11, 14, 0.82) 100%);
+
+  /* — lightweight layered light (no runtime blur/bloom filters) — */
+  --nv-glow-teal: 0 0 22px rgba(88, 190, 192, 0.22);
+  --nv-glow-cyan: 0 0 22px rgba(191, 224, 220, 0.20);
+  --nv-glow-amber: 0 0 18px rgba(217, 138, 84, 0.18);
+  --nv-shadow-panel: 0 22px 56px rgba(0, 0, 0, 0.48);
+  --nv-shadow-drawer: 0 30px 80px rgba(0, 0, 0, 0.56);
+  --nv-scrim: linear-gradient(180deg, rgba(3, 13, 17, 0.86) 0%, rgba(3, 13, 17, 0.18) 22%, rgba(3, 13, 17, 0) 42%, rgba(3, 13, 17, 0.9) 100%);
+}
+
+/* — base — */
+.nv-root, body.nv-body {
+  background: var(--nv-bg);
+  color: var(--nv-text);
+  font-family: var(--nv-font-body);
+  font-size: var(--nv-fs-body);
+  line-height: var(--nv-lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.nv-display { font-family: var(--nv-font-display); font-weight: 500; letter-spacing: -0.015em; line-height: var(--nv-lh-tight); color: var(--nv-text); }
+.nv-mono { font-family: var(--nv-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.nv-caps { font-family: var(--nv-font-mono); font-size: var(--nv-fs-mono-xs); letter-spacing: var(--nv-ls-caps); text-transform: uppercase; color: var(--nv-gold); }
+.nv-muted { color: var(--nv-text-muted); }
+.nv-body-copy { color: var(--nv-text-2); }
+
+/* — links & focus (keyboard first) — */
+.nv-link { color: var(--nv-link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.nv-link:hover { color: var(--nv-link-hover); }
+.nv-root :focus-visible, .nv-focusable:focus-visible {
+  outline: 2px solid var(--nv-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--nv-focus-contrast);
+  border-radius: var(--nv-radius-sm);
+}
+
+/* — buttons & chips — */
+.nv-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 18px;
+  font: 600 0.9375rem/1.2 var(--nv-font-body); letter-spacing: 0.01em;
+  color: var(--nv-text-on-accent); background: var(--nv-bio); border: 1px solid var(--nv-bio);
+  border-radius: var(--nv-radius-pill); cursor: pointer; text-decoration: none;
+  transition: background var(--nv-return-ms) ease, color var(--nv-return-ms) ease;
+}
+.nv-btn:hover { background: var(--nv-gold); border-color: var(--nv-gold); }
+.nv-btn--ghost { color: var(--nv-bio); background: transparent; border-color: var(--nv-border-strong); }
+.nv-btn--ghost:hover { color: var(--nv-bg); background: var(--nv-bio); }
+.nv-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+  font: 500 0.75rem/1.2 var(--nv-font-mono); letter-spacing: 0.05em;
+  color: var(--nv-text); background: rgba(6, 23, 28, 0.78); border: 1px solid var(--nv-border-amber);
+  border-radius: var(--nv-radius-sm);
+}
+.nv-chip b { color: var(--nv-bio); font-weight: 600; }
+
+/* — Depth Rail HUD (4 layers) — */
+.nv-depth-rail { position: absolute; inset-block: 44px 96px; inset-inline-end: 20px; width: 168px; z-index: 12; font-family: var(--nv-font-mono); }
+.nv-depth-rail::before { content: ""; position: absolute; left: 9px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, rgba(244, 234, 216, 0.55), rgba(191, 224, 220, 0.78), rgba(244, 234, 216, 0.25)); }
+.nv-depth-node { position: relative; display: block; width: 100%; padding: 10px 10px 10px 34px; margin-bottom: 10px; text-align: left; color: var(--nv-text-2); background: rgba(6, 23, 28, 0.78); border: 1px solid var(--nv-border); border-radius: var(--nv-radius-sm); cursor: pointer; }
+.nv-depth-node::before { content: ""; position: absolute; left: 3px; top: 14px; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--nv-text-2); background: var(--nv-bg); }
+.nv-depth-node .nv-depth-label { display: block; font-size: 0.6875rem; letter-spacing: 0.12em; color: var(--nv-gold); }
+.nv-depth-node .nv-depth-name { display: block; font-family: var(--nv-font-display); font-size: 1.15rem; font-weight: 500; color: var(--nv-text); line-height: 1.15; margin-top: 2px; }
+.nv-depth-node .nv-depth-meta { display: block; font-size: 0.6875rem; color: var(--nv-text-muted); margin-top: 3px; letter-spacing: 0.03em; }
+.nv-depth-node[aria-current="true"], .nv-depth-node.is-active { background: rgba(15, 42, 48, 0.94); border-color: var(--nv-bio); box-shadow: var(--nv-glow-teal); }
+.nv-depth-node[aria-current="true"]::before, .nv-depth-node.is-active::before { background: var(--nv-bio); border-color: var(--nv-bio); box-shadow: 0 0 12px rgba(191, 224, 220, 0.7); }
+.nv-depth-node[aria-current="true"] .nv-depth-label, .nv-depth-node.is-active .nv-depth-label { color: var(--nv-bio); }
+.nv-depth-node:hover { border-color: var(--nv-border-strong); background: rgba(15, 42, 48, 0.9); }
+
+/* — Evidence Drawer (right slide-over, glass fallback solid) — */
+.nv-drawer-scrim { position: fixed; inset: 0; z-index: 40; background: rgba(3, 12, 15, 0.62); }
+.nv-drawer {
+  position: fixed; z-index: 50; inset-block: 0; inset-inline-end: 0; width: var(--nv-drawer-w); max-width: 100vw;
+  display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain;
+  color: var(--nv-text); background: var(--nv-bg); /* solid first: guaranteed contrast */
+  background: linear-gradient(180deg, rgba(11, 32, 38, 0.97), rgba(6, 23, 28, 0.98));
+  border-inline-start: 1px solid var(--nv-border-amber); box-shadow: var(--nv-shadow-drawer);
+  padding: 0 26px 22px;
+}
+.nv-drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0 16px; border-bottom: 1px solid var(--nv-border); position: sticky; top: 0; background: var(--nv-glass-solid); z-index: 2; }
+.nv-drawer__title { font-family: var(--nv-font-display); font-weight: 500; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1; color: var(--nv-text); margin: 20px 0 0; }
+.nv-drawer__title span { font-size: 0.5em; font-weight: 400; color: var(--nv-text-2); }
+.nv-drawer__sub { font-family: var(--nv-font-mono); font-size: var(--nv-fs-mono); color: var(--nv-text-muted); margin-top: 8px; overflow-wrap: anywhere; }
+.nv-quote { margin: 20px 0 0; padding: 16px 18px 16px 20px; font-family: var(--nv-font-display); font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.42; color: var(--nv-text); background: linear-gradient(90deg, rgba(244, 216, 162, 0.16), rgba(244, 216, 162, 0.04)); border-inline-start: 3px solid var(--nv-gold); border-radius: 0 var(--nv-radius-sm) var(--nv-radius-sm) 0; }
+.nv-quote mark { background: transparent; color: var(--nv-gold); border-bottom: 2px solid var(--nv-gold); padding-bottom: 1px; }
+.nv-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--nv-border); }
+.nv-meta-grid dt { font-family: var(--nv-font-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--nv-text-muted); }
+.nv-meta-grid dd { margin: 3px 0 0; font-family: var(--nv-font-mono); font-size: 0.9375rem; color: var(--nv-text); overflow-wrap: anywhere; }
+.nv-cite { font-size: var(--nv-fs-small); line-height: 1.5; color: var(--nv-text-2); margin-top: 16px; }
+.nv-cite b { color: var(--nv-text); font-weight: 600; }
+
+/* — contradiction / peer record (side by side, never averaged) — */
+.nv-contradiction {
+  position: relative; margin-top: 20px; padding: 18px 18px 16px; overflow: hidden;
+  background: var(--nv-danger-bg); color: var(--nv-danger-text);
+  border: 1px solid var(--nv-danger-border); border-radius: var(--nv-radius-sm);
+}
+.nv-contradiction::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--nv-danger-stripe); }
+.nv-contradiction__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-inline-start: 8px; font-family: var(--nv-font-mono); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--nv-danger-accent); font-weight: 600; }
+.nv-contradiction p { margin: 9px 0 0; padding-inline-start: 8px; font-size: 0.9375rem; line-height: 1.5; color: var(--nv-danger-text); }
+.nv-contradiction b { font-family: var(--nv-font-mono); font-size: 0.9em; color: var(--nv-danger-accent); }
+.nv-contradiction__badge { display: inline-block; padding: 2px 7px; border: 1px solid currentColor; border-radius: var(--nv-radius-sm); color: var(--nv-danger-accent); }
+
+/* — scene stage helpers — */
+.nv-stage { position: relative; overflow: hidden; background: var(--nv-stage-bg); isolation: isolate; }
+.nv-stage__layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
+.nv-stage__layer[data-plane="sky"] { z-index: 1; }
+.nv-stage__layer[data-plane="land"] { z-index: 2; }
+.nv-stage__layer[data-plane="mid"] { z-index: 3; }
+.nv-stage__layer[data-plane="fg"] { z-index: 4; }
+.nv-stage__layer[data-plane="fx"] { z-index: 5; }
+.nv-hotspot { position: absolute; z-index: 8; width: 44px; height: 44px; min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; color: var(--nv-bio); background: rgba(6, 23, 28, 0.74); border: 1.5px solid var(--nv-bio); border-radius: 50%; cursor: zoom-in; box-shadow: var(--nv-glow-cyan); }
+.nv-hotspot::after { content: ""; width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 50%; }
+.nv-hotspot:hover, .nv-hotspot:focus-visible { transform: scale(1.06); background: var(--nv-bio); color: var(--nv-bg); }
+.nv-focus-tag { position: absolute; z-index: 9; padding: 6px 10px; font-family: var(--nv-font-mono); font-size: 0.75rem; letter-spacing: 0.04em; color: var(--nv-text); background: rgba(6, 23, 28, 0.9); border: 1px solid var(--nv-border-strong); border-radius: var(--nv-radius-sm); }
+
+/* — motion (reduced-motion safe) — */
+@media (prefers-reduced-motion: reduce) {
+  .nv-btn, .nv-depth-node, .nv-hotspot { transition: none !important; }
+  .nv-parallax { transform: none !important; }
+}
+
+/* — forced colors / high contrast — */
+@media (forced-colors: active) {
+  .nv-btn, .nv-chip, .nv-depth-node, .nv-hotspot, .nv-drawer { border: 2px solid ButtonText; }
+  .nv-depth-node[aria-current="true"] { outline: 3px solid Highlight; }
+}
+
+/* — responsive contract: 1440 desktop / 390 mobile — */
+@media (max-width: 720px) {
+  :root { --nv-parallax-max-y: 28px; --nv-fs-mono: 0.75rem; }
+  .nv-drawer { width: var(--nv-drawer-w-mobile); padding: 0 18px 18px; border-inline-start: 0; border-block-start: 1px solid var(--nv-border-amber); inset-block-start: 8vh; border-radius: var(--nv-radius-lg) var(--nv-radius-lg) 0 0; }
+  .nv-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nv-depth-rail { position: static; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+  .nv-depth-rail::before { display: none; }
+  .nv-depth-node { margin: 0; padding: 10px 8px 10px 10px; min-height: 44px; }
+  .nv-depth-node::before { display: none; }
+  .nv-depth-node .nv-depth-name { font-size: 0.95rem; }
+  .nv-depth-node .nv-depth-meta { display: none; }
+}

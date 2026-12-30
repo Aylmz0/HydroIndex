@@ -1,0 +1,324 @@
+id,article_id,page_no,engine_ref,table_text,label
+1,oai:dergipark.org.tr:record/354298,11,Tablo 1,"| Unbilled | Consumption |
+|---|---|
+| Authorized | Unbilled Unmetered |
+| Consumption | Consumption |",1
+2,oai:dergipark.org.tr:record/322489,9,YOK,"A\*=ሼܷ݅ ሺݔሻ|max ܷ݅ ሺݔሻ| ݅ ൌ 1, 2, … , ݊ሽ, (5)",0
+3,oai:dergipark.org.tr:record/930269,20,YOK,"| Acknowledgment |
+|---|
+|  |
+| This research was carried out in the Chair of Hydrological Modelling and |
+| Water Resources in Albert-Ludwigs-Universität Freiburg (Freiburg, Germany) |
+| during my four-month MSc internship under the supervision of Prof. Dr. Andreas |
+| Hartmann in 2019. The research was also a small part of my MSc study in |
+| hydrological modeling area in Wageningen University & Research (Wageningen, |
+| the Netherlands). Some part of this research was presented in European Geoscience |
+| Union (EGU) EGU General Assembly 2019. |
+| https://meetingorganizer.copernicus.org/EGU2019/EGU2019-8722-2.pdf |",0
+4,oai:dergipark.org.tr:record/930269,2,YOK,"| izin vermektedir. Bu çalışmada, otomatik çekilme eğrisi seçim prosedürlerinin kaynak hidrografı geç- |
+|---|
+| dönem çekilme analizlerinde uygulanabilirliği araştırılmıştır. Bu kapsamda, Vogel Metodu, Brutsaert |
+| Metodu ile Aksoy ve Wittenberg Metodu olmak üzere üç otomatik çekilme eğrisi seçim prosedürü |
+| dört adet çekilme eğrisi analizi metodu (Maillet, 1905, Boussinesq, 1904, Coutagne, 1948 ve |
+| Wittenberg, 1999) ile birleştirilerek karstik kaynaklarda geç-dönem kaynak çekilme (boşalım) |
+| katsayıları karşılaştırmalı olarak hesaplanmıştır. Çalışmada, Avusturya'da bulunan beş karstik |
+| kaynağın çekilme katsayıları belirlenmiş olup karstik kaynak fizikokimyasal verileri (elektriksel |
+| iletkenlik ve su sıcaklığı) hidro-kemograflar yardımıyla değerlendirilerek otomatik çekilme eğrisi |
+| seçim prosedürlerinin olası zayıf yönleri ortaya konmuştur. Bu araştırma, karstik kaynaklarda geç- |
+| dönem çekilme eğrisi analizlerinde çekilme başlangıcını ve süresini tamamlamak için otomatik |
+| çekilme eğrisi seçim prosedürlerinin uygulanabilirliği için bir araştırma yönü sağlamaktadır. |
+| Anahtar sözcükler: otomatik çekilme eğrisi belirleme metotları, karstik kaynak, hidrograf |
+| analizi, hidro-kemograf analizi, çekilme eğrisi analizi |
+|  |
+|  |
+|  |
+|  |
+|  |",0
+5,oai:dergipark.org.tr:record/1123808,12,Tablo 7,"| Author | Article |
+|---|---|
+| Tillman et al. (1999) | Modeling the actors in water supply systems |",1
+6,oai:dergipark.org.tr:record/1220178,5,YOK,"| and their characteristics are determined, and then the type-specific reference |
+|---|
+| condition is determined by the types of water bodies. For this reason, the |
+| establishment of reference sites is necessary for river basin management plans. The |
+| type-specific reference conditions are listed together with map presentations on |
+| ecological status classifications for surface waters. The WFD requires the |
+| differentiation of the relevant surface water bodies with respect to type using either |
+| System A or System B, and then the establishment of reference conditions for these |
+| types (EC, 2000; Gök et al., 2019). The typology of lakes in Türkiye is determined |
+| according to altitude, depth, lake surface area and geology (DGWM, 2015). |
+|  |
+| Reference water bodies are used in the calculation of Ecological Quality Ratios |
+| (EQR) in order to determine for each biological quality element the deviation of |
+| water bodies from their natural state. EQR approaches are needed to determine the |
+| typology of water bodies and type-specific reference conditions. The biological |
+| assessment values have to be expressed as EQR by comparing data from reference |
+| sites. The EQR is divided into status classes (high, good, moderate, poor, and bad), |
+| depending on the scale of deviation from the reference conditions (0 = maximum |
+| deviation, bad and 1 = no deviation, high). When the quality status is less than good |
+| (failing water bodies), countries must take precautions to improve a water body until |
+| good status is achieved (Birk et al., 2013). In artificial or the heavily modified water |
+| bodies (HMWB), reference condition is taken as the maximum ecological potential |
+| (MEPS). MEPS is the condition which, taking into account the changed |
+| characteristics of a water body, reflects the biological condition of a surface water |
+| body with which it can be most closely compared (EC, 2003a). For this reason, the |
+| aim of this study is to determ",0
+7,oai:dergipark.org.tr:record/1320646,15,YOK,"| Karşılamıyorum | x | x |
+|---|---|---|
+| Mahsulüm fazla olduğu için | x |  |",1
+8,oai:dergipark.org.tr:record/1133286,3,Tablo 1,"| Yayın Dili | f | % |
+|---|---|---|
+| Türkçe | 80 | 91,95 |
+| İngilizce | 7 | 8,05 |
+| Toplam | 87 | 100,00 |",1
+9,oai:dergipark.org.tr:record/623511,8,Tablo 2,"| Type | Area m² | Runoff Coefficient |
+|---|---|---|
+| Building (Roof) | 51.629 | 0.95 |
+| Car Park | 18.500 | 0.95 |
+| Landscaped Area | 4.650 | 0.50 |
+| Green Area | 16.500 | 0.30 |
+| Asphalt-Sub-Ballast | 149.000 | 0.95 |
+| Slab on Grade | 49.000 | 0.95 |
+| Undeveloped | 5.272 | 0.30 |
+| Potential Development Area | 47.449 | 0.95 |
+| Composite Runoff Coefficient |  | 0.90 |",1
+10,oai:dergipark.org.tr:record/1320646,7,Tablo 2,"| Armut | 1.250 | 0 | 25 | 30 | 38 |
+|---|---|---|---|---|---|
+| Elma (Granny | 88.400 | 0 | 442 | 25 | 2.210 |",1
+11,oai:dergipark.org.tr:record/1123808,9,Tablo 3,"| Publication | Count |
+|---|---|
+| Environmental Modelling & Software | 9 |
+| Sustainable Cities and Society | 8 |
+| Agricultural Water Management | 7 |
+| Journal of Hydrology | 6 |
+| Water | 4 |
+| Agricultural Systems | 4 |
+| Water Resources Management | 4 |
+| Journal of Environmental Management | 4 |
+| Ecological Modelling | 3 |",1
+12,oai:dergipark.org.tr:record/1069947,7,YOK,"| 1 | ,306a | ,093 | ,081 | ,81934 | ,093 | 7,519 | 2 | 146 | ,001 |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | ,313b | ,098 a. Tahmin ediciler: (Sabit), meslek, yaş | ,079 | ,82011 | ,005 | ,723 | 1 | 145 | ,396 |",1
+13,oai:dergipark.org.tr:record/1320646,6,YOK,"| Elma (golden) | 113.805 | 3228 | 101 |
+|---|---|---|---|
+| Elma (Amasya) | 20.900 | 700 | 110 |
+| Elma ( Starking) | 89.071 | 2937 | 338 |
+| Armut | 186.871 | 6524 | 783 |
+| Ayva | 49.771 | 1382 | 74 |
+| Kiraz | 91.830 | 2013 | 412 |
+| Vişne | 37.032 | 762 | 196 |
+| Şeftali | 213.899 | 9131 | 4378 |
+| Erik | 129.935 | 3341 | 91 |
+| Fındık | 5.368.701 | 111.701 | 1.206.479 |
+| Ceviz | 167.088 | 267516.284 |  |
+| Muşmula | 23.835 | 439 | 11 |
+| Nar | 13.321 | 325 | 7 |
+| Trabzon hurması | 18.603 | 494 | 78 |",1
+14,oai:dergipark.org.tr:record/746985,2,YOK,"| Keywords: hydraulic modeling | Keywords: Municipal water supply, water use efficiency, water losses management, hydraulic modeling |
+|---|---|
+| Bu hazırlanmıştır. 14.184.650 getirmeyen fiziki toplam su yılında öngörülmektedir. artırmak iyileştirmesi, tamamlayıcı 2018 kayıp Önerilen yapılması 6,8 yıldır (projeli/projesiz değişeceğini Anahtar hidrolik | Öz fizibilite çalışması, kentsel su temini sistemlerindeki su verimliliğini değerlendirmek üzere Marmaris'te 2018 yılında 79.296 kişi için üretilip dağıtılan toplam su miktarı m3'tür. Öte yandan, faturalandırılan su miktarı yalnız 8.131.491 m3 olduğundan gelir su oranı %42,7'dir. Gelir Getirmeyen Su; faturalandırılmayan izinli tüketimleri (%5,1), kayıpları (%28,9) ve idari kayıpları (%8,7) kapsamaktadır. Su kayıpları da dâhil olmak üzere ihtiyacına ilişkin değerlerin 2018 yılında yıllık 14.184.650 m3 su üretimiyle başlayıp 2038 projesiz senaryo için 22.204.429 m3, projeli senaryo için ise 19.852.469 m3 olacağı Bu çalışmadan elde edilen bulgular neticesinde su kullanımındaki verimliliği için izole alt bölgelerin oluşturulması, basınç yönetimi alanlarının oluşturulması, altyapının Veri Tabanlı Kontrol ve Gözetleme Sisteminin güncellenmesi, genişletilmesi ve diğer tedbirler olmak üzere 5 tedbir önerilmektedir. Bu tedbirlerin uygulanması sonucunda yılında %37,6 değerindeki toplam su kayıpları 2023 yılında %24,7 (fiziki kayıp %19,9 ve idari %4,8), 2038 yılında %20,3 değerine ulaşabilecektir (%18 fiziki kayıp ve %2,3 idari kayıp). yatırımın tahmini toplam maliyeti 2.956.739,26 € olup yatırımın 2021 ve 2022 yıllarında öngörülmektedir. Yatırımın geri ödeme süresi 5,5 yıl (2027) ve iskontolu geri ödeme süresi (2028). Sonuçlar mevcut durumda 1,31 €/m3 olan suyun birim maliyetinin senaryo seçimi senaryo) ve yatırım dağıtım periyotlarına göre 2038 yılında 1,00-1,30 €/m3 aralığında göstermektedir. kelimeler: Kentsel su temini, su kullanım verimliliği, su kayıplarının yönetimi, modelleme Introduction Socioeconomic developments an",0
+15,oai:dergipark.org.tr:record/580394,13,Tablo 4,"| 1 2 | Parameter 1,1-Dikloroetan 1,2,4-trimetilbenzen | CAS No 7534-3 95-63-6 | 2018) 1,79 3,63 | Log Kow (USEPA, Monitoring parameters chosen for Sediment Matrix |
+|---|---|---|---|---|
+| 3 | Aluminium | 7429-90-5 | Heavy metal* | x |
+| 4 | Antimon | 7440-36-0 | Heavy metal* | x |
+| 5 | Acenaphthene | 83-32-9 | 3,92 |  |
+| 6 | Cupper | 7440-50-8 | Heavy metal* | x |
+| 7 | Barium | 7440-39-3 | Heavy metal* | x |
+| 8 | Benzyl butyl phthalate (BBP) | 85-68-7 | 4,73 |  |
+| 9 | Benzo[a]fluorene | 238-84-6 | 5,4 | x |
+| 10 | Berilyum | 7440-41-7 | Heavy metal* | x |
+| 11 | Boron | 7440-42-8 | Heavy metal* | x |
+| 12 | Zinc | 7440-66-6 | Heavy metal* | x |
+| 13 | Iron | 7439-89-6 | Heavy metal* | x |
+| 14 | dibutyltin oxide | 818-08-6 | 5,33 | x |
+| 15 | Diphenyl ethere | 101-84-8 | 4,21 |  |
+| 16 | Free Cyanide | 57-12-5 | -0.182 |  |
+| 17 | Phenanthrene | 85-01-8 | 4,46 |  |
+| 18 | Fluorene | 86-73-7 | 4,18 |  |
+| 19 | Silver | 7440-22-4 | Heavy metal* | x |
+| 20 | Tin | 7440-31-5 | Heavy metal* | x |",1
+16,oai:dergipark.org.tr:record/736066,12,YOK,"∂t ∂x where; h(x, y): water depth according to still water level. H(x, y, t): Total water depth and given as H(x, y, t)=h(x, y)+ (x, y, t). The momentum equations are subject to the vertical exchange of momentum at the free surface due to the wind stress and at the s = bottom w = due to the bottom = stress. and at the s = surface, w = CDa|W|Wx",0
+17,oai:dergipark.org.tr:record/741553,16,Tablo 5,"| Stations | p-values | p-values |
+|---|---|---|
+| Budds, Hayling | 0.0004 | 0.0872 |
+| Budds, Milton | 0.0004 | 0.1988 |
+| Budds, Salterns | 0.1316 | 0.021 |
+| Hayling, Milton | 0.1046 | 0.0384 |
+| Hayling, Salterns | 0.0268 | 0.0216 |
+| Milton, Salterns | 0.0366 | 0.0288 |",1
+18,oai:dergipark.org.tr:record/365234,10,Tablo 2,"| Scenario | An autonomous growth of population and economy | No precautions taken in terms of pollutant loads | Continuation of water abstraction for drinking purpose | No water abstraction for drinking purpose | Changes in water quality due to climate change |
+|---|---|---|---|---|---|
+| 1 |  |  |  |  |  |
+| 2 |  |  |  |  |  |
+| 3 |  |  |  |  |  |
+| 4 |  |  |  |  |  |",1
+19,oai:dergipark.org.tr:record/362393,8,Tablo 2,"| Allocation | and Flow Objective | Schedule |  |  |
+|---|---|---|---|---|
+| Storage condition | NYC allocation (mgd) | NJ allocation (mgd) | Montague flow objective (cfs) | Trenton flow objective (cfs) |
+| Normal | 800 | 100 | 1750 | 3000 |
+| Upper half- Drought warning | 680 | 85 | 1655 | 2700 |
+| Lower half- Drought warning | 560 | 70 | 1550 | 2700 |
+| Drought Severe Drought | 520 | 65 | 1100 - 1650* To be negotiated based on conditions | 2500 - 2900* |",1
+20,oai:dergipark.org.tr:record/736066,4,Tablo 1,"| Elements | Types |
+|---|---|
+| Links | Natural (irregular cross section) channel Rectangular |",1
+21,oai:dergipark.org.tr:record/1175743,20,YOK,"| High | 0,89-1,00 | 0,91-1,00 | 0,88-1,00 |
+|---|---|---|---|
+| Good | 0,72-0,89 | 0,67-0,91 | 0,68-0,88 |
+| Moderate | 0,53-0,72 | 0,50-0,67 | 0,50-0,68 |
+| Poor | 0,19-0,53 | 0,15-0,50 | 0,15-0,50 |
+| Bad | 0,00-0,19 | 0,00-0,15 | 0,00-0,15 |",1
+22,oai:dergipark.org.tr:record/831510,1,YOK,"| 2 İstanbul Teknik Üniversitesi, İnşaat Fakültesi Çevre Mühendisliği Bölümü, 34469 Maslak, İstanbul , | , | , | , | , |
+|---|---|---|---|---|
+| Serdar gurelme@itu.edu.tr, | (https://orcid.org/0000-0002-2130-2062),, Ali | , Jose Alberto (https://orcid.org/0000-0003-1308-2490), Baki Ülgen2, Bilal cuceloglugokhan@gmail.com,, Bekir | Colınoekdala@itu.edu.tr, cuceloglu@itu.edu.tr, | Ar4, |",0
+23,oai:dergipark.org.tr:record/802530,21,Tablo 9,"| Water body | Total chemical fertilizer usage | Total amount of | Total amount of applicable | Required chemical fertilizer amount | Use of animal |
+|---|---|---|---|---|---|
+|  | in present condition | natural manure | natural manure (ton/year) | after the application of animal manure | manure (%) |
+|  | (ton/year) | (ton/year) ** |  | (ton) |  |",1
+24,oai:dergipark.org.tr:record/297085,8,Tablo 4,"| Impact Interval | Impact Score | Impact Level |
+|---|---|---|
+| 1 - 3 | 1 | Low |
+| 3 - 5 | 2 | Medium |
+| 6 - 9 | 3 | High |
+| 9< | 4 | Very High |",1
+25,oai:dergipark.org.tr:record/322489,24,Tablo 9,"|  | (C1) Maps/remote sensing | 0.003961 | 5 |
+|---|---|---|---|
+|  | (C2) Field Surveys | 0.006601 | 4 |
+|  | (C3) Modelling | 0.002640 | 3 |
+| (B2) Spatial Scale |  |  |  |
+|  | (C4) Fixed length | 0.023290 | 4 |
+|  | (C5) Length & with | 0.011645 | 3 |
+|  | (C6) Variable length | 0.011645 | 3 |
+|  | (C7) River channel | 0.018632 | 5 |
+|  | (C8) River banks Riparian zone | 0.018632 | 5 |
+|  | (C9) Floodplain | 0.009316 | 4 |
+| (B3) | Reference Condition | 0.055095 | 5 |
+| (B4) Catchment /Valley |  |  |  |
+|  | (C10) Large scale characteristics | 0.012547 | 3 |
+|  | (C11) Hydrological regime | 0.032662 | 5 |
+|  | (C12) Valley form | 0.007191 | 3 |
+| (B5) Channel |  |  |  |
+|  | (C13) River pattern/planform | 0.016278 | 4 |
+|  | (C14) Channel Dimension | 0.016278 | 4 |
+|  | (C15) Substrate | 0.034338 | 5 |
+|  | (C16) In channel vegetation | 0.006340 | 4 |
+|  | (C17) Woody debris | 0.009568 | 3 |
+|  | (C18) Flow type | 0.027528 | 4 |
+|  | (C19) Artificial structures | 0.057797 | 5 |
+| (B6) River Banks/ Riparian Zone |  |  |  |
+|  | (C20) Bank material | 0.006575 | 3 |
+|  | (C21) Bank shape/profile | 0.020801 | 4 |
+|  | (C22) Riparian vegetation structure | 0.034422 | 4 |
+|  | (C23) Long. Cont. of rip. vegetation | 0.034422 | 4 |
+|  | (C24) Land use | 0.012847 | 4 |
+|  | (C25) Artificial features | 0.059041 | 5 |
+| (B7) Floodplain |  |  |  |
+|  | (C26) Fluvial forms | 0.022680 | 2 |
+|  | (C27) Land use | 0.068041 | 4 |
+| (B8) | Longitudinal Continuity | 0.179511 | 5 |
+| (B9) | Lateral Continuity | 0.068837 | 5 |
+| (B10) | Vertical Continuity | 0.157011 | 5 |
+| Note. Weights were taken from Table 9. |  |  |  |",1
+26,oai:dergipark.org.tr:record/736066,9,YOK,followings: |Uw|Uw |Vw|Vw τx bot=CBρ|u|u sur=CDρa bot=CBρ|v|v ; τysur=CDρa (8),0
+27,oai:dergipark.org.tr:record/297150,26,YOK,"|  | 56.81% | 57.77% | 59.08 | 62.44% |
+|---|---|---|---|---|
+| Benbrook | 6.00 | 5.08 | 4.12 | 2.59 |
+| Joe Pool | 1,000 | 1,000 | 1,000 | 1,000 |
+| Ray Roberts | 10,000 | 10,000 | 10,000 | 10,000 |
+| Lewisville | 28.4 | 26.7 | 24.8 | 19.3 |
+| Grapevine | 250 | 55.9 | 48.0 | 22.8 |
+| Lavon | 1,000 | 1,000 | 1,000 | 4.08 |
+| Navarro | 69.9 | 40.0 | 26.8 | 6.30 |
+| Bardwell | 1,000 | 1,000 | 1,000 | 12.7 |",1
+28,oai:dergipark.org.tr:record/322489,15,Tablo 7,"| Pairwise | Comparison | of | B7-C26-27 |
+|---|---|---|---|
+| B7 | C26 | C27 | W |
+| C26 | 1 | 1/3 | 0.25 |
+| C27 | 3 | 1 | 0.75 |",1
+29,oai:dergipark.org.tr:record/652315,8,YOK,"| 15.08.2019 0,012 | 5,00 | 0,03 | 9,3 | 0,70 |  |
+|---|---|---|---|---|---|
+| 08.08.2019 0,007 | 95,00 | < 0,02 | 9,5 | 2,25 | 15,60 |
+| Bay 3,97 |  |  |  |  |  |
+| 15.08.2019 0,020 | 6,90 | 0,04 | 9,2 | 0,67 |  |
+| 08.08.2019 0,003 | 4,70 | < 0,02 | 9,1 | 1,26 | 3,45 |",1
+30,oai:dergipark.org.tr:record/322489,14,Tablo 7,"| B2 | C7 | C8 | C9 | W |
+|---|---|---|---|---|
+| C7 | 1 | 1 | 2 | 0.4 |
+| C8 | 1 | 1 | 2 | 0.4 |
+| C9 | 1/2 | 1/2 | 1 | 0.2 |",1
+31,oai:dergipark.org.tr:record/1320646,7,Tablo 2,"|  |  | Tablo 2. Çarşamba'nın | Meyve Üretim İstatistikleri | (TÜİK, 2022) |
+|---|---|---|---|---|
+| Ürün Adı | Meyve Veren | Meyve | Toplu | Verim (kg/ağaç) Üretim |
+|  | Yaşta Ağaç | Vermeyen | Meyveliklerin | Miktarı (ton) |
+|  | Sayısı | Ağaç Sayısı | Alanı(da) |  |",1
+32,oai:dergipark.org.tr:record/741553,18,Tablo 6,"| of the Environmental Data in | Langstone Harbour |  |
+|---|---|---|
+| Environmental variables | Pseudo-F values | p-values |
+| Depth | 1.813 | 0.046 |
+| very fine sand + silt/clay | 2.346 | 0.007 |
+| Cr | 2.396 | 0.007 |
+| Cu | 1.956 | 0.033 |
+| Ni | 2.038 | 0.025 |
+| Pb | 2.06 | 0.021 |
+| Zn | 1.676 Note. Bold values indicate the significant differences, = p < 0.05, Cr=Chromium, Cu=Copper, | 0.075 |",1
+33,oai:dergipark.org.tr:record/1004944,20,Tablo 6,"| Source | df | Mean Squares (MS) | F-value | P-value |
+|---|---|---|---|---|
+| Marina | 7 | 361.0389 | 73.51 | 0.0000 |
+| Position | 1 | 0.6725 | 0.34 | 0.5796 |
+| Orientation | 1 | 0.8140 | 0.37 | 0.8972 |
+| Marina*Position | 7 | 1.9935 | 0.41 | 0.7297 |
+| Marina*Orientation | 7 | 2.2203 | 0.45 | 0.8672 |
+| Position*Orientation | 1 | 1.9203 | 0.50 | 0.5017 |
+| Marina*Position*Orientation | 7 | 3.8280 | 0.78 | 0.6057 |
+| RES | 128 | 4.9114 |  |  |
+| TOTAL | 159 |  |  |  |",1
+34,oai:dergipark.org.tr:record/837623,4,YOK,"| Sampling and Identification and bottom) of the euphotic depth with a water sampler in spring, summer, and fall | Sampling and Identification Phytoplankton samples were collected from three depths (surface, middle, and bottom) of the euphotic depth with a water sampler in spring, summer, and fall | Sampling and Identification Phytoplankton samples were collected from three depths (surface, middle, and bottom) of the euphotic depth with a water sampler in spring, summer, and fall | Phytoplankton samples were collected from three depths (surface, middle, and bottom) of the euphotic depth with a water sampler in spring, summer, and fall | Phytoplankton samples were collected from three depths (surface, middle, and bottom) of the euphotic depth with a water sampler in spring, summer, and fall | Phytoplankton samples were collected from three depths (surface, middle, and bottom) of the euphotic depth with a water sampler in spring, summer, and fall | Phytoplankton samples were collected from three depths (surface, middle, and bottom) of the euphotic depth with a water sampler in spring, summer, and fall |
+|---|---|---|---|---|---|---|
+| of the | each year between |  | 2017 and 2019 at the | sampling stations | in | each lake. |
+| Subsamples | were used from | the | mixed water of the three | depths. | Plankton | net with |
+| a pore | diameter of 50 µm | was | also used for | sampling. | Phytoplankton | determinations |
+| were sedimented | carried out on in the counting | subsamples | preserved in acetic chambers. Algal cells | Lugol's were | solution counted | that was on inverted |
+| microscopes | following |  | Huber-Pestalozzi (1968) | and John | et | al. (2003). |
+| Determination | of new taxa | for | Turkish freshwater algal | flora were | checked | with the |
+| checklist | of Aysel (2005), | Taşkın | et al. (2019), and | the database | of | Turkish algae |
+| (Maraşlıoğlu | & Gönülol, |  | 2020). The currently | accepted | nomenclature | and |
+| distribution | of t",0
+35,oai:dergipark.org.tr:record/322489,14,Tablo 7,"| B2 | C4 | C5 | C6 | W |
+|---|---|---|---|---|
+| C4 | 1 | 2 | 2 | 0.5 |
+| C5 | 1/2 | 1 | 1 | 0.25 |
+| C6 | 1/2 | 1 | 1 | 0.25 |",1
+36,oai:dergipark.org.tr:record/728855,22,YOK,"| Terzi | - | 1 | - | - | 9 | - | - | 1 | - | - | - | - | - | - | - | - |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ağulu Tekkesi | - | 1 | - | - | 7 | - | - | - | - | - | - | - | - |  | - | - |
+| Kervans aray-ı Sagir | - | - | - | - | 10 | - | - | - | 1 | - | - | - | - | - | - | - |
+| KaraĢar | - | 1 | - | - | 15 | - | - | - | 1 | - | 1 | - | - | - | - | - |
+| Penbeli | - | 1 | - | - | 7 | 1 | - | 1 | - | - | - | - | - | - | - | - |
+| AĢtağul | - | 5 | - | - | 50 | 1 | 1 | 1 | 2 | - | - | - | - | - | - | - |
+| Ġncesu | - | 1 | - | - | 8 | - | - | - | - | - | 1 | - | - | - | - | - |
+| Orta | - | 9 | 1 | - | 79 | 6 | 1 | 5 | 6 | - | - | - | - | - | 3 |  |
+| TOPLA M | 1 | 66 | 4 | 1 | 469 | 23 | 5 | 33 | 22 | 1 | 6 | 1 | 1 | 1 | 4 | 1 |",1
+37,oai:dergipark.org.tr:record/835111,16,YOK,"| Distribution: Europe: Bulgaria, Germany, Netherlands, Romania, Spain, Ukraine. |
+|---|
+| America: Brazil, Cuba. Africa: D. R. of Congo. Asia: India. Australia and New |
+| Zealand: New Zealand. |
+| Occurrence: It has been detected in freshwater habitats (lakes) in Sakarya and Asi basins. Genus: Pseudotetraëdron Species: Pseudotetraëdron neglectum Pascher 1912 (Figure 3s) Synonym: -- Description: Cells narrowly oblong, 12 µm long, with four spines. Spine length 13 µm. Ecology: This is freshwater species. The water quality indicator is sensitive. |
+| Distribution: Europe: Czech Republic, Netherlands. Asia: Russia (Far East). |
+| Occurrence: It has been detected in freshwater habitats (lakes) in the Batı Akdeniz |
+| basin. |",0
+38,oai:dergipark.org.tr:record/728855,18,YOK,"|  | Tablo-3: 1844-45 Yılında | Veray Kazasındaki Hayvan | Türleri ve Sayıları36 |
+|---|---|---|---|
+| Grubu | Türü | Adedi | Gruptaki Hayvan Adedi |
+|  | Kara Sığır Ġneği | 530 |  |
+|  | Kara Sığır Öküzü | 513 |  |
+|  | Buzağı | 456 | 2.033 |
+|  | Camuz Ġneği | 176 |  |
+|  | Camus Öküzü | 233 |  |
+|  | Balak | 125 |  |
+|  | Koyun | 296 |  |
+|  | Kuzu | 232 | 5.120 |
+|  | Keçi | 2.735 |  |
+|  | Oğlak | 1.857 |  |
+|  | Kısrak | 48 |  |
+|  | Tay | 26 | 79 |
+|  | EĢek | 5 |  |",1

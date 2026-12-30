@@ -1,0 +1,125 @@
+/* ============================================================================
+   HydroIndex — Epic 2 editorial-scientific flagship layer (HYDRO-LEGO-UX).
+   Derived from the byte-preserved Nocturne Vitrine tokens
+   (`tokens-nocturne-vitrine.css`): consistent palette, tactile controls,
+   calm reduced-motion-safe reveals. No external assets, no runtime blur.
+   ========================================================================== */
+
+:root {
+	--fx-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--fx-dur-fast: 140ms;
+	--fx-dur-med: 260ms;
+	--fx-dur-slow: 520ms;
+	--fx-gradient-surface: linear-gradient(165deg, #12343a 0%, #0a2026 48%, #081c22 100%);
+	--fx-gradient-panel: linear-gradient(180deg, rgba(15, 42, 48, 0.94), rgba(8, 25, 31, 0.98));
+	--fx-gradient-hero:
+		radial-gradient(90% 120% at 88% -10%, rgba(88, 190, 192, 0.24), transparent 58%),
+		radial-gradient(70% 90% at 4% 110%, rgba(244, 216, 162, 0.12), transparent 62%),
+		linear-gradient(180deg, #081c22 0%, #06171c 100%);
+	--fx-shadow-card: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(191, 224, 220, 0.07);
+	--fx-shadow-card-hover:
+		0 16px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(191, 224, 220, 0.14);
+	--fx-shadow-button: 0 6px 18px rgba(88, 190, 192, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+	--fx-grid-line: rgba(191, 224, 220, 0.055);
+	--fx-border-soft: rgba(191, 224, 220, 0.16);
+}
+
+/* Refined tactile .nv-btn base (keeps existing 44px semantics). */
+.nv-btn {
+	min-height: 44px;
+	padding: 10px 18px;
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%),
+		linear-gradient(180deg, var(--nv-bio), #a9d4cf);
+	box-shadow: var(--fx-shadow-button);
+	transition:
+		background-color var(--nv-return-ms) var(--fx-ease),
+		border-color var(--nv-return-ms) var(--fx-ease),
+		color var(--nv-return-ms) var(--fx-ease),
+		box-shadow var(--nv-return-ms) var(--fx-ease),
+		transform var(--fx-dur-fast) var(--fx-ease);
+}
+.nv-btn:hover {
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%),
+		linear-gradient(180deg, var(--nv-gold), #e9c88f);
+}
+.nv-btn:active {
+	transform: translateY(1px) scale(0.99);
+}
+.nv-btn--ghost {
+	background-image: linear-gradient(180deg, rgba(191, 224, 220, 0.08), rgba(191, 224, 220, 0.01));
+	box-shadow: inset 0 1px 0 rgba(191, 224, 220, 0.12);
+}
+.nv-btn--ghost:hover {
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%),
+		linear-gradient(180deg, var(--nv-bio), #a9d4cf);
+	box-shadow: var(--fx-shadow-button);
+}
+
+.fx-icon {
+	flex: none;
+	display: inline-block;
+	vertical-align: middle;
+}
+
+.fx-kicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+}
+
+/* Calm editorial reveal: opacity/translate only; reduced-motion disables. */
+@keyframes fx-rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+@keyframes fx-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+.fx-reveal {
+	animation: fx-rise var(--fx-dur-slow) var(--fx-ease) both;
+}
+.fx-reveal--delay-1 {
+	animation-delay: 60ms;
+}
+.fx-reveal--delay-2 {
+	animation-delay: 120ms;
+}
+.fx-reveal--delay-3 {
+	animation-delay: 180ms;
+}
+.fx-fade {
+	animation: fx-fade var(--fx-dur-med) var(--fx-ease) both;
+}
+
+/* Shared editorial panel surface used by flagship sections. */
+.fx-panel {
+	background-color: var(--nv-surface);
+	background-image: var(--fx-gradient-panel);
+	border: 1px solid var(--fx-border-soft);
+	border-radius: var(--nv-radius-md);
+	box-shadow: var(--fx-shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fx-reveal,
+	.fx-fade {
+		animation: none !important;
+	}
+	.nv-btn,
+	.nv-btn:hover,
+	.nv-btn:active {
+		transition: none !important;
+		transform: none !important;
+	}
+}

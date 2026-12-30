@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bird-body" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="58%" stop-color="#E8F0F2"/>
+      <stop offset="100%" stop-color="#AFC3CA"/>
+    </linearGradient>
+    <linearGradient id="bird-wing" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#DCE7EB"/>
+      <stop offset="52%" stop-color="#8FA5AF"/>
+      <stop offset="100%" stop-color="#556D79"/>
+    </linearGradient>
+    <linearGradient id="bird-tip" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#5B737E"/>
+      <stop offset="55%" stop-color="#34505B"/>
+      <stop offset="100%" stop-color="#1B363C"/>
+    </linearGradient>
+    <linearGradient id="bird-belly" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F1F5F5"/>
+      <stop offset="100%" stop-color="#D7E1E4"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="62" cy="112" rx="30" ry="5" fill="#1B363C" fill-opacity="0.14"/>
+  <path d="M31 79 L14 86 L24 75 L16 71 L36 66 Z" fill="url(#bird-wing)" stroke="#1B363C" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M61 59 C51 44 35 27 20 18 C24 32 33 49 47 62 C52 66 58 65 61 59 Z" fill="url(#bird-wing)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M20 18 C23 25 27 33 32 40 C29 30 26 23 20 18 Z" fill="url(#bird-tip)" stroke="#1B363C" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M66 62 C76 76 84 90 88 104 C72 95 62 80 58 66 C59 61 63 60 66 62 Z" fill="url(#bird-wing)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M88 104 C80 98 73 89 68 80 C74 90 81 98 88 104 Z" fill="url(#bird-tip)" stroke="#1B363C" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M32 78 C42 68 58 62 72 60 C82 58 90 54 94 50 C98 47 102 47 105 50 C108 53 106 58 101 61 C93 67 80 72 70 76 C58 81 42 84 32 82 Z" fill="url(#bird-body)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M38 78 C50 72 66 67 80 64 C70 70 56 77 44 80 Z" fill="url(#bird-belly)" fill-opacity="0.85"/>
+  <circle cx="97" cy="51" r="7.5" fill="url(#bird-body)" stroke="#1B363C" stroke-width="2.2"/>
+  <path d="M103 48 L118 51 L102 56 Z" fill="#6E8791" stroke="#1B363C" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M101 55 L113 52" fill="none" stroke="#1B363C" stroke-opacity="0.55" stroke-width="1.2"/>
+  <circle cx="99" cy="49" r="1.8" fill="#1B363C"/>
+  <g fill="none" stroke="#1B363C" stroke-opacity="0.42" stroke-width="1.1" stroke-linecap="round">
+    <path d="M42 56 L30 32 M48 58 L38 36 M54 60 L46 40"/>
+    <path d="M68 70 L78 88 M65 68 L73 84"/>
+    <path d="M44 76 L34 72 M52 73 L44 68 M60 70 L54 65"/>
+  </g>
+  <path d="M40 72 C48 66 58 62 68 60" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

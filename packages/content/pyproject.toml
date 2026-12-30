@@ -1,0 +1,13 @@
+[project]
+name = "hydroindex-content"
+version = "0.1.0"
+description = "Kaynakli icerik kayitlari, sozluk, quiz ve ders modulleri"
+requires-python = ">=3.14"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

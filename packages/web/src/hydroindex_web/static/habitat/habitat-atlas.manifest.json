@@ -1,0 +1,75 @@
+{
+  "atlas_bytes": 39821,
+  "atlas_sha256": "5163ac08fc0314bc78be4e89fd6f23f69f23def1c5fd76b7bb98aac850ce1ac9",
+  "budget_bytes": 614400,
+  "icon_count": 11,
+  "icons": [
+    {
+      "filename": "algae.svg",
+      "id": "icon-algae",
+      "license_id": "CC0-1.0",
+      "sha256": "c3e7a63578bfea9806115bbc01b5898d7699df7cd1dabb409ccd2a5fe8367554"
+    },
+    {
+      "filename": "bird.svg",
+      "id": "icon-bird",
+      "license_id": "CC0-1.0",
+      "sha256": "0044c2ae5eb6ad715fb43101d4062f82c467c688e0e7ec06ecd8cc33a6c5fdb0"
+    },
+    {
+      "filename": "buoy.svg",
+      "id": "icon-buoy",
+      "license_id": "CC0-1.0",
+      "sha256": "f8fd3f6ae8234efb1791353c3efa3e0ea746d4c382cf26acdaaa3892e6f66cc4"
+    },
+    {
+      "filename": "conifer.svg",
+      "id": "icon-conifer",
+      "license_id": "CC0-1.0",
+      "sha256": "adb490c6c12e9f635bff7826382916367f147bef0bca9122b2df17ed9487fe36"
+    },
+    {
+      "filename": "fish.svg",
+      "id": "icon-fish",
+      "license_id": "CC0-1.0",
+      "sha256": "fc6ea8d4bc349383dc396a6e82987a758d82725e7e596390943b74840808d8bd"
+    },
+    {
+      "filename": "insect.svg",
+      "id": "icon-insect",
+      "license_id": "CC0-1.0",
+      "sha256": "81429241e4b625198823c96fe8a0be74aa291c042bb6e9179ffce3c68f6d9a97"
+    },
+    {
+      "filename": "macrophyte.svg",
+      "id": "icon-macrophyte",
+      "license_id": "CC0-1.0",
+      "sha256": "0359a66c615fa246c0e1ab3635c02bf6e0aa1ef25f15183e419dc4ad9321cf90"
+    },
+    {
+      "filename": "microbial_mat.svg",
+      "id": "icon-microbial_mat",
+      "license_id": "CC0-1.0",
+      "sha256": "8dd90ea206098c8b5747995ed73eccf001eb4d2ae7a9a482b5fdd9f1d870da3e"
+    },
+    {
+      "filename": "microbialite.svg",
+      "id": "icon-microbialite",
+      "license_id": "CC0-1.0",
+      "sha256": "7f1d4657933d069cb6cc43cdba697b48a3f4cf41836c404b4e554cddd01a373f"
+    },
+    {
+      "filename": "trait_pin.svg",
+      "id": "icon-trait_pin",
+      "license_id": "CC0-1.0",
+      "sha256": "7aed6b25064b75e8712fe12d083708391b2de16ad474c029d97abd936732c332"
+    },
+    {
+      "filename": "zooplankton.svg",
+      "id": "icon-zooplankton",
+      "license_id": "CC0-1.0",
+      "sha256": "10615584af8d326a1adac1fd14aeeb8874f51b103259138daa5065e26670e079"
+    }
+  ],
+  "schema": "hydroindex-habitat-atlas-v1"
+}

@@ -1,0 +1,14 @@
+{
+  "extractor_version": "paper-species-backfill-v1",
+  "flagship_body_ids": [
+    1,
+    4,
+    17
+  ],
+  "output_jsonl": "paper-species-backfill.jsonl",
+  "output_sha256": "e559a96fef62cfb5eb5a0dc4a9f0e48502c54dc9442f843f453f399189610971",
+  "record_count": 1555,
+  "review_status": "machine_checked; apply with write_species_rows on a DB copy, human review still required before publication",
+  "schema": "hydroindex-paper-species-backfill-v1",
+  "source": "DergiPark pages Parquet (OAI-PMH harvest); gbif_taxon_id is the GBIF Backbone resolution label, not DergiPark evidence"
+}

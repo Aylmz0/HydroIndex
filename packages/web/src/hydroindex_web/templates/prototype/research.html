@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Araştır — HydroIndex prototip{% endblock %}
+{% block content %}
+<header class="p04-section-head">
+  <div><p class="p04-eyebrow">Bilimsel iş istasyonu</p><h1>Ölçüm gezgini</h1></div>
+  <p>Filtreler URL’de kalır; sonuçlar sabit canlı örnekten gelir.</p>
+</header>
+
+<form class="p04-filters" method="get" action="{{ url_for('prototype_research') }}">
+  <label>Özellik
+    <select name="property">
+      <option value="">Tüm özellikler</option>
+      {% for item in properties %}
+      <option value="{{ item }}"{% if item == selected_property %} selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Birim
+    <select name="unit">
+      <option value="">Tüm birimler</option>
+      {% for item in units %}
+      <option value="{{ item }}"{% if item == selected_unit %} selected{% endif %}>{{ item or 'dimensionless' }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Önizleme durumu
+    <select name="state">
+      {% for item in ['normal', 'loading', 'empty', 'conflict', 'error'] %}
+      <option value="{{ item }}"{% if item == state %} selected{% endif %}>{{ state_labels[item] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="p04-button" type="submit">Uygula</button>
+</form>
+
+<div class="state-{{ state }}" aria-live="polite">
+  {% if state == 'loading' %}
+  <section class="p04-state-panel" aria-label="Yükleniyor">
+    <h2>Sonuçlar yükleniyor</h2>
+    <div class="p04-skeleton" aria-hidden="true"></div>
+    <div class="p04-skeleton" aria-hidden="true"></div>
+    <p>Bu durum yalnız prototip önizlemesidir.</p>
+  </section>
+  {% elif state == 'empty' %}
+  <section class="p04-state-panel" aria-label="Boş sonuç">
+    <h2>Bu filtrelerle ölçüm yok</h2>
+    <p>Filtreleri genişletebilirsin. Eksik veri sıfır olarak gösterilmez.</p>
+  </section>
+  {% elif state == 'error' %}
+  <section class="p04-state-panel p04-error" role="alert" aria-label="Hata">
+    <h2>Örnek hata durumu</h2>
+    <p>Üretimde hata mesajı, sorgu kimliği ve yeniden deneme bağlantısı burada görünür.</p>
+  </section>
+  {% else %}
+    {% if state == 'conflict' %}
+    <section class="p04-conflict" aria-label="Çelişki">
+      <strong>Çelişki korunuyor.</strong>
+      <span>Aynı varlık, özellik, birim ve yıl için farklı değerler ayrı satırlardır.</span>
+    </section>
+    {% endif %}
+    <div class="p04-table-wrap">
+      <table class="p04-table">
+        <caption>Filtrelenmiş ölçümler ({{ rows|length }} satır)</caption>
+        <thead><tr><th scope="col">Varlık</th><th scope="col">Özellik</th><th scope="col">Değer</th><th scope="col">Zaman</th><th scope="col">Kaynak</th><th scope="col">Kanıt</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <th scope="row">{% for body in bodies %}{% if body.id == row.water_body_id %}{{ body.name_tr }}{% endif %}{% endfor %}</th>
+            <td>{{ row.property_key }}</td>
+            <td><a href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer">{{ row.value }} {{ row.unit_raw }}</a><small>{{ row.value_si }} {{ row.unit_si }}</small></td>
+            <td>{{ row.time_start or 'Tarihsiz' }}</td>
+            <td>{{ row.title }}<small>{{ row.short_name }} · makale {{ row.paper_id }}</small></td>
+            <td><details><summary>Sayfa {{ row.page_no }}</summary><blockquote>{{ row.quote_span }}</blockquote><p>Yöntem: <code>{{ row.extraction_method }}</code></p></details></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">Sonuç yok.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

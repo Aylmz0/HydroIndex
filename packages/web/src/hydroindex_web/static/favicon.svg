@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="HydroIndex">
+  <rect width="64" height="64" rx="12" fill="#082f3a"/>
+  <path d="M32 10c8 10 14 17 14 25a14 14 0 0 1-28 0c0-8 6-15 14-25z" fill="#bfe0e2"/>
+  <path d="M24 37c3 4 6 6 10 7" fill="none" stroke="#146b78" stroke-width="3" stroke-linecap="round"/>
+</svg>

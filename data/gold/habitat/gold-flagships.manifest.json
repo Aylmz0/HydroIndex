@@ -1,0 +1,30 @@
+{
+  "files": {
+    "features.jsonl": {
+      "file": "features.jsonl",
+      "record_count": 146,
+      "review_status": "human_verified",
+      "sha256": "bea94e46aea64fe7316a675d4f27dcbfb69376ed1170dccda0b9ad29983e0b45",
+      "source": "2026-12-05 human-verified gold (read-only copy)"
+    },
+    "traits.jsonl": {
+      "file": "traits.jsonl",
+      "record_count": 182,
+      "review_status": "human_verified",
+      "sha256": "d1a102ef398dda4ef29167ce8deff1231fa6e08fff4e1d15c3f3a3247d8958f1",
+      "source": "2026-12-05 human-verified gold (read-only copy)"
+    }
+  },
+  "flagship_body_ids": [
+    1,
+    4,
+    17
+  ],
+  "generated": "2026-12-13 (issue #27)",
+  "notes": [
+    "Live gold rows are the 2026-12-05 human_verified set, filtered to Van(1)/Egirdir(4)/Salda(17); row content unchanged.",
+    "New Layer 2/3 machine_checked rows stay in data/gold/habitat-staging/ until human review.",
+    "GBIF occurrences (occurrences.jsonl) are not copied here; they remain PH.6 labelled GBIF in the primary checkout."
+  ],
+  "schema": "hydroindex-gold-flagship-manifest-v1"
+}

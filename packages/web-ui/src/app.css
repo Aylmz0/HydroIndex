@@ -1,0 +1,87 @@
+/* HydroIndex Liquid Glass v4 full-suite app glue.
+   Local OFL-1.1 fonts only (Fraunces/Bricolage/JetBrains Mono in
+   tokens-liquid-glass-v4.css; Inter fallback below). */
+@font-face {
+	font-family: 'Inter';
+	src: url('/fonts/inter-400.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Inter';
+	src: url('/fonts/inter-500.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Inter';
+	src: url('/fonts/inter-600.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Inter';
+	src: url('/fonts/inter-700.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	--nav-height: var(--lg-nav-height);
+	--nav-total: calc(var(--lg-nav-top) + var(--lg-nav-height) + 16px);
+	--font-display: var(--lg-font-display);
+	--font-body: var(--lg-font-body);
+	--font-mono: var(--lg-font-mono);
+	--dur-hud: 180ms;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	background: var(--lg-bg-solid);
+	color: var(--lg-text-1);
+	font-family: var(--lg-font-body);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+a,
+button,
+input,
+select,
+summary {
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Route anchors clear the fixed floating pill navbar. */
+.lake-data,
+#veri {
+	scroll-margin-top: var(--nav-total);
+}
+
+@media (max-width: 480px) {
+	/* 390px two-row nav: brand + 5 links row, full-width searchable picker. */
+	:root {
+		--lg-nav-clearance: 124px;
+		--nav-total: 124px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--dur-hud: 0.01ms;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

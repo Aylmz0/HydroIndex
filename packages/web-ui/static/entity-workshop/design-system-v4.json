@@ -1,0 +1,367 @@
+{
+  "schema": 1,
+  "version": "4.0",
+  "license": "CC0-1.0",
+  "status": "approved",
+  "owner_review": "approved",
+  "themes": {
+    "default": "light",
+    "default_theme_id": "sunlit-aqua",
+    "alternate": "dark",
+    "alternate_theme_id": "deep-sapphire",
+    "sunlit-aqua": {
+      "aliases": [
+        "light"
+      ],
+      "color_scheme": "light",
+      "background_solid": "#0D4C64",
+      "background_gradient": "linear-gradient(180deg, #2FA0B8 0%, #1B7994 38%, #10556E 74%, #0A3E54 100%)",
+      "text": {
+        "primary": "#F7FCFD",
+        "body": "#EAF7FA",
+        "muted": "#D4EDF3"
+      },
+      "glass": {
+        "solid_fallback": "#0A3346",
+        "blur_px": 24,
+        "saturate_pct": 180,
+        "brightness": 1.08,
+        "fill_rgba": "rgba(6, 44, 62, 0.56)",
+        "drawer_fill_rgba": "rgba(6, 44, 62, 0.58)",
+        "nav_fill_rgba": "rgba(6, 44, 62, 0.50)",
+        "fresnel_rim_top_left": "rgba(255, 255, 255, 0.58)",
+        "fresnel_rim_bottom_right": "rgba(255, 255, 255, 0.36)",
+        "bloom_composite_hex": "#2C6E81"
+      },
+      "ctas": {
+        "primary": {
+          "bg": "#F2FAFC",
+          "fg": "#063042"
+        },
+        "secondary_glass": {
+          "bg_rgba": "rgba(5, 43, 60, 0.44)",
+          "fg": "#F4FCFD"
+        },
+        "focus_ring": "#FFFFFF"
+      },
+      "badges": {
+        "observed_evidence": {
+          "label_tr": "Gözlem",
+          "bg": "rgba(11, 66, 80, 0.78)",
+          "fg": "#D2F8F5",
+          "icon": "shield-check"
+        },
+        "contradiction": {
+          "label_tr": "Çelişki",
+          "bg": "rgba(53, 33, 19, 0.80)",
+          "fg": "#FDE3C8",
+          "icon": "triangle-alert"
+        },
+        "simulated_context": {
+          "label_tr": "Model / Bağlam",
+          "bg": "rgba(16, 38, 52, 0.82)",
+          "fg": "#DCEAF2",
+          "icon": "info"
+        }
+      }
+    },
+    "deep-sapphire": {
+      "aliases": [
+        "dark"
+      ],
+      "color_scheme": "dark",
+      "background_solid": "#051326",
+      "background_gradient": "linear-gradient(180deg, #0F3859 0%, #08203B 26%, #06172C 64%, #051326 100%)",
+      "text": {
+        "primary": "#F3F7FC",
+        "body": "#D6E2EE",
+        "muted": "#BDCEE0"
+      },
+      "glass": {
+        "solid_fallback": "#081C33",
+        "blur_px": 24,
+        "saturate_pct": 168,
+        "brightness": 1.04,
+        "fill_rgba": "rgba(7, 25, 46, 0.46)",
+        "drawer_fill_rgba": "rgba(7, 25, 46, 0.48)",
+        "nav_fill_rgba": "rgba(7, 25, 46, 0.48)",
+        "fresnel_rim_top_left": "rgba(255, 255, 255, 0.44)",
+        "fresnel_rim_bottom_right": "rgba(255, 255, 255, 0.28)",
+        "bloom_composite_hex": "#1C3F5E"
+      },
+      "ctas": {
+        "primary": {
+          "bg": "#EEF3F9",
+          "fg": "#071A30"
+        },
+        "secondary_glass": {
+          "bg_rgba": "rgba(7, 25, 46, 0.44)",
+          "fg": "#F0F5FA"
+        },
+        "focus_ring": "#DCEBFA"
+      },
+      "badges": {
+        "observed_evidence": {
+          "label_tr": "Gözlem",
+          "bg": "rgba(11, 58, 69, 0.78)",
+          "fg": "#C7F5F2",
+          "icon": "shield-check"
+        },
+        "contradiction": {
+          "label_tr": "Çelişki",
+          "bg": "rgba(53, 33, 19, 0.80)",
+          "fg": "#FDE3C8",
+          "icon": "triangle-alert"
+        },
+        "simulated_context": {
+          "label_tr": "Model / Bağlam",
+          "bg": "rgba(16, 38, 52, 0.82)",
+          "fg": "#DCEAF2",
+          "icon": "info"
+        }
+      }
+    }
+  },
+  "typography": {
+    "source_policy": "bundled_ofl_woff2_only_zero_remote_fonts",
+    "status": "locked_hybrid_12_of_12_turkish",
+    "display": {
+      "css_token": "--lg-font-display",
+      "family": "Fraunces",
+      "css_value": "'Fraunces', Georgia, serif",
+      "weight_range": "400-500 (variable 100-900)",
+      "tracking": "-0.025em",
+      "license": "OFL-1.1",
+      "full_turkish_ok": true,
+      "already_bundled_in_hydroindex": true,
+      "files": [
+        {
+          "file": "fraunces-latin-ext.woff2",
+          "bytes": 59388,
+          "sha256": "a2930b27d13a228bd9ab6a49269b5f800237892ad560cb9dd7fab01b1620f88e",
+          "glyph_count": 289,
+          "tr_present": "ğĞşŞİ",
+          "tr_missing": "ıöÖüÜçÇ"
+        },
+        {
+          "file": "fraunces-latin.woff2",
+          "bytes": 67304,
+          "sha256": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+          "glyph_count": 222,
+          "tr_present": "ıöÖüÜçÇ",
+          "tr_missing": "ğĞşŞİ"
+        }
+      ]
+    },
+    "body": {
+      "css_token": "--lg-font-body",
+      "family": "Bricolage Grotesque",
+      "css_value": "'Bricolage Grotesque', 'Inter', system-ui, sans-serif",
+      "weight_range": "400-600 (variable 200-800)",
+      "fallback": "'Inter', system-ui, sans-serif",
+      "license": "OFL-1.1",
+      "full_turkish_ok": true,
+      "already_bundled_in_hydroindex": false,
+      "target_repo_dir": "packages/web-ui/static/fonts/",
+      "source_bundle": [
+        {
+          "file": "bricolage-grotesque-latin.woff2",
+          "bytes": 131548,
+          "sha256": "a756882d8a7802ebd4663b4544a62ebedafc7227c1c159ab95eea61393af3f8e",
+          "role": "font-latin-and-dotless-i"
+        },
+        {
+          "file": "bricolage-grotesque-latin-ext.woff2",
+          "bytes": 53588,
+          "sha256": "e1a04c169c022f63ad24fc1b6fbd932dee1ded62ac08734eeb1d5d51afee38dd",
+          "role": "font-latin-ext-turkish"
+        },
+        {
+          "file": "OFL.txt",
+          "bytes": 4403,
+          "sha256": "4b5a7d8f37f5602621c8a8d7358a6a2e71317e6c231c661e15aef0275d3e07ba",
+          "role": "license-ofl-1.1"
+        }
+      ],
+      "note": "Local bundled fonts under packages/web-ui/static/fonts/."
+    },
+    "mono": {
+      "css_token": "--lg-font-mono",
+      "family": "JetBrains Mono",
+      "css_value": "'JetBrains Mono', ui-monospace, monospace",
+      "weight_range": "400-600",
+      "tabular": true,
+      "license": "OFL-1.1",
+      "already_bundled_in_hydroindex": true,
+      "note": "Latin-only subset (numerals/SI units 100% covered; keep Turkish prose in Bricolage Grotesque / Fraunces)."
+    },
+    "excluded_display_candidates": [
+      {
+        "family": "Instrument Serif",
+        "reason": "Bundled local WOFF2 missing Turkish glyphs: ğĞşŞİ"
+      },
+      {
+        "family": "Space Grotesk",
+        "reason": "Bundled local WOFF2 missing Turkish glyphs: ğĞşŞİ"
+      }
+    ],
+    "unicode_range_note": "Set unicode-range U+0100-0130, U+0132-02AF, U+1E00-1E9F on -latin-ext.woff2 so dotless ı (U+0131) stays on -latin.woff2 for both Fraunces and Bricolage Grotesque."
+  },
+  "layout_symmetry_contract": {
+    "container_max_px": 1180,
+    "nav_pill_max_px": 1120,
+    "grid_columns": 12,
+    "gutter_desktop_px": 24,
+    "gutter_mobile_px": 16,
+    "spacing_scale_px": [
+      8,
+      16,
+      24,
+      32,
+      48,
+      64
+    ],
+    "routes": {
+      "/": "Floating pill navbar -> centered airy hero + 2 Liquid Glass pill CTAs + quiet borderless figures -> aligned 724px 3-card + 432px Evidence Card Bento row (256px locked height).",
+      "/ikiz": "Symmetrical Liquid Glass filter pill rail + uniform 3-col desktop / 2-col tablet / 1-col mobile equal-height specimen cards.",
+      "/ikiz/[id]": "Full-bleed submerged stage hosting 64-piece Atlas v4 (entity-atlas-v4.webp) with interactive affordances + top-left glass placard + bottom-center 44px scrubber pill + collapsible right Liquid Glass inspector.",
+      "/harita": "8 / 4 map + floating Liquid Glass filter rail on desktop; full-bleed map + 28px rounded glass bottom sheet (82dvh max, 44px handle) on mobile.",
+      "/sular/[id]": "Centered 1180px editorial stack: 8 / 4 summary + KPI column, aligned ECharts panels, hairline-ruled tabular evidence rows.",
+      "/atlas": "6 / 6 overview split + 4+4+4 KPI row + calm 65ch guide.",
+      "/karsilastir": "Equal 6 / 6 mirrored columns with pixel-locked horizontal row baselines for direct contradiction comparison.",
+      "EvidenceDrawer": "Floating right Liquid Glass panel (min(432px–520px, 94vw), 26px radius) -> status pill -> clean Turkish quote -> source citation -> DergiPark PDF + DergiPark Makale pills. Never averages conflicts."
+    }
+  },
+  "accessibility_and_perf": {
+    "min_touch_target_px": 44,
+    "backdrop_filter_scope": "Strictly bounded to floating pill navbar, floating HUD docks, secondary glass pills, and EvidenceDrawer.",
+    "fallbacks": [
+      "@supports not (backdrop-filter: blur(1px))",
+      "@media (prefers-reduced-transparency: reduce)"
+    ],
+    "reduced_motion": "@media (prefers-reduced-motion: reduce) freezes all animations and transitions.",
+    "total_visual_asset_budget_mb": 15
+  },
+  "wcag_aa_audit": {
+    "standard": "WCAG 2.1 AA (relative luminance, alpha-composited over brightest diffused bloom)",
+    "composites": {
+      "light_glass_over_bloom": "#2C6E81",
+      "light_sec_pill_over_bloom": "#206D80",
+      "dark_glass_over_bloom": "#1C3F5E",
+      "dark_sec_pill_over_bloom": "#254663"
+    },
+    "ratios": {
+      "light_primary_on_solid": 12.89,
+      "light_primary_on_glass": 5.55,
+      "light_body_on_solid": 11.68,
+      "light_body_on_glass": 5.13,
+      "light_muted_on_solid": 9.87,
+      "light_muted_on_glass": 4.71,
+      "light_cta_primary": 13.16,
+      "light_cta_secondary_glass": 5.67,
+      "light_badge_obs": 9.68,
+      "light_badge_con": 12.33,
+      "light_badge_sim": 12.67,
+      "light_focus_ring": 9.4,
+      "dark_primary_on_solid": 15.95,
+      "dark_primary_on_glass": 10.16,
+      "dark_body_on_solid": 13.05,
+      "dark_body_on_glass": 8.47,
+      "dark_muted_on_solid": 9.58,
+      "dark_muted_on_glass": 6.8,
+      "dark_cta_primary": 15.69,
+      "dark_cta_secondary_glass": 8.97,
+      "dark_badge_obs": 10.42,
+      "dark_badge_con": 12.33,
+      "dark_badge_sim": 12.67,
+      "dark_focus_ring": 15.35
+    }
+  },
+  "icons": {
+    "package": "@lucide/svelte",
+    "version": "1.96.0",
+    "license": "ISC",
+    "framework": "Svelte 5 native",
+    "import_pattern": "import Icon from '@lucide/svelte/icons/<slug>';",
+    "default_size_px": 18,
+    "stroke_width": 1.75,
+    "map": {
+      "navigation": {
+        "home": "compass",
+        "atlas_map": "map",
+        "catalog": "layers",
+        "guide": "book-open",
+        "search": "search",
+        "close": "x",
+        "expand": "maximize-2",
+        "drawer_toggle": "panel-right",
+        "chevron_down": "chevron-down",
+        "chevron_up": "chevron-up",
+        "chevron_right": "chevron-right",
+        "external_source": "external-link",
+        "theme_dark": "moon",
+        "theme_light": "sun"
+      },
+      "archetypes": {
+        "lake": "droplets",
+        "reservoir": "dam",
+        "wetland": "sprout",
+        "river": "waves",
+        "sea": "anchor"
+      },
+      "seasons": {
+        "ilkbahar": "flower-2",
+        "yaz": "sun",
+        "sonbahar": "leaf",
+        "kis": "snowflake"
+      },
+      "climate_weather": {
+        "clear": "sun",
+        "partly_cloudy": "cloud-sun",
+        "overcast": "cloud",
+        "breeze": "wind",
+        "mist_fog": "cloud-fog",
+        "rain": "cloud-rain",
+        "temperature": "thermometer",
+        "snow_ridge": "mountain-snow"
+      },
+      "wildlife_habitat": {
+        "flora_forest": "trees",
+        "flora_pine": "tree-pine",
+        "geology_peak": "mountain",
+        "underwater_fish": "fish",
+        "bird": "bird",
+        "migratory_feather": "feather",
+        "turtle_amphibian": "turtle",
+        "benthic_shell": "shell"
+      },
+      "evidence_drawer": {
+        "observed": "shield-check",
+        "verified_badge": "badge-check",
+        "contradiction": "triangle-alert",
+        "alert_circle": "circle-alert",
+        "simulated_context": "info",
+        "citation_check": "circle-check",
+        "depth_ruler": "ruler",
+        "date_window": "calendar",
+        "sparkles_highlight": "sparkles"
+      },
+      "compare_and_controls": {
+        "compare": "git-compare-arrows",
+        "split_view": "columns-2",
+        "swap": "arrow-left-right",
+        "scale_balance": "scale",
+        "filters": "sliders-horizontal",
+        "funnel": "funnel",
+        "list_filter": "list-filter",
+        "visibility_on": "eye",
+        "visibility_off": "eye-off",
+        "reset_view": "rotate-ccw",
+        "map_pin": "map-pin",
+        "compass_heading": "navigation",
+        "zoom_in": "zoom-in",
+        "zoom_out": "zoom-out"
+      }
+    }
+  }
+}

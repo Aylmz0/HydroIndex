@@ -1,0 +1,1300 @@
+/* ============================================================================
+   HydroIndex — Liquid Glass v4 Full-Suite Surfaces & Fluid Motion System
+   Drop-in reusable classes for Svelte 5 (packages/web-ui):
+     .lg-backdrop, .lg-surface, .lg-nav, .lg-glass-card, .lg-pill-primary,
+     .lg-pill-glass, .lg-badge, .lg-drawer, .lg-filter-dock, .lg-hud-bar,
+     .lg-season-dock, .lg-table, .lg-kpi-card, .lg-chart-card, .lg-map-rail,
+     .lg-map-sheet, .lg-workshop-panel
+   Motion strictly uses compositor-only properties (transform, opacity).
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--lg-bg-solid);
+  color: var(--lg-text-1);
+  font-family: var(--lg-font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color var(--lg-dur-theme) var(--lg-ease-spring),
+    color var(--lg-dur-theme) var(--lg-ease-spring);
+}
+
+/* ---- Fluid Underwater Refraction Backdrop (4 plumes + caustics + bokeh) ---- */
+.lg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lg-z-backdrop);
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--lg-bg-gradient);
+  contain: strict;
+}
+
+/* Full-bleed /harita: the Esri map covers the viewport, so the animated
+   underwater backdrop is neither visible nor worth composing. Keyframe
+   tokens stay defined so fluid-motion regression checks keep passing. */
+html[data-route='harita'] .lg-backdrop {
+  display: none;
+}
+
+.lg-backdrop.is-paused .lg-plume,
+.lg-backdrop.is-paused .lg-bokeh {
+  animation-play-state: paused;
+}
+
+.lg-caustic-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--lg-caustic-top);
+  opacity: 0.9;
+}
+
+.lg-plume {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Issue #145: runtime blur(74px) on these four fixed 980x560 elements
+   allocated huge offscreen GPU textures and re-blurred every frame. The
+   softness now lives in the wider multi-stop radial-gradient tokens below
+   (0 GPU blur passes), with no permanent will-change VRAM reservation. */
+.lg-plume--1 {
+  left: calc(16% - 50px);
+  top: -250px;
+  width: 1080px;
+  height: 640px;
+  background: var(--lg-plume-1);
+  animation: lg-plume-drift-a 18s var(--lg-ease-drift) infinite alternate;
+}
+
+.lg-plume--2 {
+  left: -170px;
+  top: 120px;
+  width: 740px;
+  height: 640px;
+  background: var(--lg-plume-2);
+  animation: lg-plume-drift-b 22s var(--lg-ease-drift) infinite alternate;
+}
+
+.lg-plume--3 {
+  right: -140px;
+  top: 150px;
+  width: 760px;
+  height: 650px;
+  background: var(--lg-plume-3);
+  animation: lg-plume-drift-a 24s var(--lg-ease-drift) -6s infinite alternate-reverse;
+}
+
+.lg-plume--4 {
+  left: calc(26% - 40px);
+  bottom: -250px;
+  width: 940px;
+  height: 540px;
+  background: var(--lg-plume-4);
+  animation: lg-plume-drift-b 20s var(--lg-ease-drift) -4s infinite alternate;
+}
+
+.lg-bokeh {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    var(--lg-bokeh-core) 0%,
+    var(--lg-bokeh-core-soft) 18%,
+    var(--lg-bokeh-edge) 42%,
+    transparent 72%
+  );
+  animation: lg-bokeh-rise 16s linear infinite;
+}
+
+@keyframes lg-plume-drift-a {
+  0% { transform: translate3d(-18px, -6px, 0) scale(1); opacity: 0.88; }
+  100% { transform: translate3d(28px, 18px, 0) scale(1.06); opacity: 1; }
+}
+
+@keyframes lg-plume-drift-b {
+  0% { transform: translate3d(16px, 10px, 0) scale(0.98); opacity: 0.82; }
+  100% { transform: translate3d(-24px, -16px, 0) scale(1.05); opacity: 0.96; }
+}
+
+@keyframes lg-bokeh-rise {
+  0% { transform: translate3d(0, 12px, 0); opacity: 0.08; }
+  50% { opacity: 0.16; }
+  100% { transform: translate3d(14px, -78px, 0); opacity: 0.05; }
+}
+
+/* ---- Core Layered Optical Liquid Glass Surface ---- */
+.lg-surface {
+  position: relative;
+  overflow: clip;
+  background: var(--lg-glass-fill);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness));
+  box-shadow: var(--lg-shadow);
+  transition: transform var(--lg-dur-med) var(--lg-ease-spring),
+    box-shadow var(--lg-dur-med) var(--lg-ease-spring),
+    background var(--lg-dur-theme) var(--lg-ease-spring);
+}
+
+.lg-surface--visible-overflow {
+  overflow: visible;
+}
+
+/* 1px masked Fresnel specular top/left rim */
+.lg-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--lg-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Curved upper dome highlight and soft inner caustic wash (inset within bounds) */
+.lg-surface::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 52%;
+  border-radius: inherit;
+  background: var(--lg-dome-highlight);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lg-surface > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Gliding specular sheen (compositor-only sweep on hover/focus) */
+.lg-sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 100%;
+  background: var(--lg-sheen-grad);
+  transform: translate3d(-120%, 0, 0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 680ms var(--lg-ease-spring), opacity 380ms ease;
+}
+
+:is(.lg-glass-card, .lg-kpi-card, .lg-pill-glass):hover > .lg-sheen,
+:is(.lg-glass-card, .lg-kpi-card, .lg-pill-glass):focus-visible > .lg-sheen {
+  transform: translate3d(220%, 0, 0);
+  opacity: 1;
+}
+
+/* ---- Page Shell & Typography ---- */
+.lg-page {
+  position: relative;
+  z-index: var(--lg-z-content);
+  min-height: 100dvh;
+  padding-top: var(--lg-nav-clearance);
+  padding-bottom: 48px;
+}
+
+.lg-container {
+  width: min(calc(100% - 32px), var(--lg-container-max));
+  margin-inline: auto;
+}
+
+.lg-display {
+  margin: 0;
+  font-family: var(--lg-font-display);
+  font-weight: var(--lg-font-display-weight);
+  letter-spacing: var(--lg-font-display-tracking);
+  line-height: 1.05;
+  color: var(--lg-text-1);
+  text-shadow: var(--lg-text-shadow-hero);
+}
+
+.lg-kicker {
+  margin: 0;
+  font-family: var(--lg-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lg-text-muted);
+}
+
+.lg-mono {
+  font-family: var(--lg-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.lg-tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---- Floating Pill Global Navbar (1120x52 desktop, compact 390px mobile) ---- */
+.lg-nav-wrap {
+  position: fixed;
+  top: var(--lg-nav-top);
+  left: 0;
+  right: 0;
+  z-index: var(--lg-z-nav);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.lg-nav {
+  pointer-events: auto;
+  width: min(var(--lg-nav-max), calc(100% - 32px));
+  height: var(--lg-nav-height);
+  padding: 4px 4px 4px 18px;
+  border-radius: var(--lg-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--lg-glass-nav-fill);
+}
+
+.lg-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lg-text-1);
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+}
+
+.lg-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lg-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: var(--lg-radius-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--lg-nav-link);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--lg-dur-fast) var(--lg-ease-spring),
+    color var(--lg-dur-fast) var(--lg-ease-spring);
+}
+
+.lg-nav-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--lg-text-1);
+}
+
+.lg-nav-link.is-active {
+  background: var(--lg-nav-active-bg);
+  color: var(--lg-nav-active-fg);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.lg-nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.lg-icon-pill {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--lg-radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lg-icon-fg);
+  background: var(--lg-icon-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  cursor: pointer;
+  transition: transform var(--lg-dur-fast) var(--lg-ease-spring),
+    background-color var(--lg-dur-fast) var(--lg-ease-spring);
+}
+
+.lg-icon-pill:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+.lg-icon-pill:active {
+  transform: scale(0.96);
+}
+
+.lg-search-popover {
+  pointer-events: auto;
+  width: min(520px, calc(100% - 32px));
+  padding: 8px 10px 8px 18px;
+  border-radius: var(--lg-radius-pill);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--lg-glass-drawer-fill);
+  animation: lg-pop-in 220ms var(--lg-ease-spring) both;
+}
+
+.lg-search-popover[hidden] {
+  display: none;
+}
+
+.lg-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--lg-text-1);
+  font-family: var(--lg-font-body);
+  font-size: 14px;
+}
+
+.lg-search-input::placeholder {
+  color: var(--lg-text-muted);
+  opacity: 0.9;
+}
+
+.lg-search-input:focus {
+  outline: none;
+}
+
+@keyframes lg-pop-in {
+  from { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* ---- Glass Cards & KPI Cards (flexible height, zero bottom clipping) ---- */
+.lg-glass-card,
+.lg-kpi-card {
+  border-radius: var(--lg-radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--lg-text-1);
+  background: var(--lg-glass-fill);
+}
+
+a.lg-glass-card,
+button.lg-glass-card,
+a.lg-kpi-card,
+button.lg-kpi-card {
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+a.lg-glass-card:hover,
+button.lg-glass-card:hover,
+a.lg-kpi-card:hover,
+button.lg-kpi-card:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow: var(--lg-shadow-hover);
+}
+
+a.lg-glass-card:active,
+button.lg-glass-card:active,
+a.lg-kpi-card:active,
+button.lg-kpi-card:active {
+  transform: scale(0.985) translate3d(0, 0, 0);
+}
+
+.lg-kpi-card {
+  padding: 16px 18px;
+  gap: 6px;
+}
+
+.lg-kpi-label {
+  font-family: var(--lg-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lg-text-muted);
+}
+
+.lg-kpi-value {
+  font-family: var(--lg-font-display);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--lg-text-1);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.lg-kpi-note {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--lg-text-2);
+}
+
+/* ---- Primary & Liquid Glass Pills (always >= 44px touch target) ---- */
+.lg-pill-primary,
+.lg-pill-glass {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--lg-touch-min);
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--lg-radius-pill);
+  font-family: var(--lg-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--lg-dur-fast) var(--lg-ease-spring),
+    box-shadow var(--lg-dur-med) var(--lg-ease-spring),
+    background var(--lg-dur-fast) var(--lg-ease-spring);
+}
+
+.lg-pill-primary {
+  background: var(--lg-cta-primary-bg);
+  color: var(--lg-cta-primary-fg);
+  box-shadow: var(--lg-cta-primary-shadow);
+}
+
+.lg-pill-glass {
+  background: var(--lg-cta-secondary-bg);
+  color: var(--lg-cta-secondary-fg);
+  backdrop-filter: blur(var(--lg-pill-blur)) saturate(var(--lg-pill-saturate));
+  -webkit-backdrop-filter: blur(var(--lg-pill-blur)) saturate(var(--lg-pill-saturate));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50), 0 10px 24px rgba(2, 24, 38, 0.20);
+}
+
+/* Guaranteed crisp dark-on-pearl contrast for active filter/season/tab pills */
+.lg-pill-glass.is-active,
+.lg-pill-glass[aria-pressed='true'],
+.lg-pill-glass[aria-selected='true'] {
+  background: var(--lg-pill-active-bg);
+  color: var(--lg-pill-active-fg);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 22px rgba(2, 24, 38, 0.24);
+}
+
+.lg-pill-primary:hover,
+.lg-pill-glass:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+.lg-pill-primary:active,
+.lg-pill-glass:active {
+  transform: scale(0.975) translate3d(0, 0, 0);
+}
+
+/* ---- Semantic Evidence Badges ---- */
+.lg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--lg-radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.lg-badge--obs {
+  background: var(--lg-badge-obs-bg);
+  color: var(--lg-badge-obs-fg);
+  box-shadow: inset 0 1px 0 var(--lg-badge-obs-rim);
+}
+
+.lg-badge--con {
+  background: var(--lg-badge-con-bg);
+  color: var(--lg-badge-con-fg);
+  box-shadow: inset 0 1px 0 var(--lg-badge-con-rim);
+}
+
+.lg-badge--sim {
+  background: var(--lg-badge-sim-bg);
+  color: var(--lg-badge-sim-fg);
+  box-shadow: inset 0 1px 0 var(--lg-badge-sim-rim);
+}
+
+/* ---- Floating Docks, HUD Header, Season Dock, Workshop Rail ---- */
+.lg-filter-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--lg-radius-pill);
+  background: var(--lg-glass-nav-fill);
+}
+
+.lg-hud-bar {
+  border-radius: var(--lg-radius-card);
+  padding: 18px 20px;
+  background: var(--lg-glass-drawer-fill);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lg-season-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--lg-radius-pill);
+  background: var(--lg-glass-drawer-fill);
+}
+
+.lg-workshop-panel {
+  border-radius: var(--lg-radius-card);
+  padding: 18px;
+  background: var(--lg-glass-drawer-fill);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---- Chart Cards & Hairline Glass Tables ---- */
+.lg-chart-card {
+  border-radius: var(--lg-radius-card);
+  padding: 20px 22px;
+  background: var(--lg-glass-fill);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  color: var(--lg-text-2);
+}
+
+.lg-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-family: var(--lg-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lg-text-muted);
+  border-bottom: 1px solid var(--lg-divider);
+}
+
+.lg-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  vertical-align: middle;
+}
+
+.lg-table tbody tr {
+  transition: background-color var(--lg-dur-fast) ease;
+}
+
+.lg-table tbody tr:hover {
+  background: var(--lg-glass-row-hover);
+}
+
+.lg-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---- Floating EvidenceDrawer (always clears cleanly below navbar) ---- */
+.lg-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lg-z-drawer-scrim);
+  background: var(--lg-scrim-bg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 0;
+  cursor: pointer;
+}
+
+.lg-drawer-scrim[hidden],
+.lg-drawer[hidden] {
+  display: none;
+}
+
+.lg-drawer {
+  position: fixed;
+  top: var(--lg-nav-clearance);
+  right: 24px;
+  bottom: 20px;
+  z-index: var(--lg-z-drawer);
+  width: min(456px, calc(100vw - 40px));
+  border-radius: var(--lg-radius-drawer);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--lg-glass-drawer-fill);
+  animation: lg-drawer-in 340ms var(--lg-ease-spring) both;
+}
+
+.lg-drawer.is-open-static {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+
+.lg-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+
+@keyframes lg-drawer-in {
+  from { opacity: 0; transform: translate3d(28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Single-column warm amber glass conflict card inside EvidenceDrawer */
+.lg-conflict-card {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--lg-radius-md);
+  padding: 14px 16px;
+  background: var(--lg-conflict-card-bg);
+  color: var(--lg-conflict-text-1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lg-conflict-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--lg-conflict-card-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.lg-conflict-card p,
+.lg-conflict-card blockquote {
+  margin: 0;
+  color: var(--lg-conflict-text-2);
+}
+
+/* ---- Map Floating Left Rail (desktop) & Bottom Sheet (mobile) ---- */
+.lg-map-rail {
+  position: fixed;
+  top: var(--lg-nav-clearance);
+  left: 24px;
+  bottom: 24px;
+  width: 372px;
+  border-radius: var(--lg-radius-drawer);
+  padding: 18px;
+  background: var(--lg-glass-drawer-fill);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 20;
+}
+
+.lg-map-sheet {
+  border-radius: 28px 28px 0 0;
+  padding: 8px 16px 20px;
+  background: var(--lg-glass-drawer-fill);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lg-sheet-handle-wrap {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lg-sheet-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: var(--lg-radius-pill);
+  background: rgba(255, 255, 255, 0.48);
+}
+
+/* ---- Accessible Focus Ring ---- */
+:is(a, button, select, input, summary, [tabindex]):focus-visible {
+  outline: var(--lg-focus-width) solid var(--lg-focus-ring);
+  outline-offset: var(--lg-focus-offset);
+}
+
+/* ---- Responsive Rules (including crisp 390px mobile) ---- */
+@media (max-width: 640px) {
+  :root {
+    --lg-nav-top: 12px;
+    --lg-nav-clearance: 76px;
+  }
+
+  .lg-nav {
+    width: calc(100% - 20px);
+    height: 52px;
+    padding: 4px 4px 4px 8px;
+    gap: 4px;
+  }
+
+  .lg-nav-brand {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .lg-nav-brand span {
+    display: none;
+  }
+
+  .lg-nav-links {
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 2px;
+    padding-right: 16px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  }
+
+  .lg-nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lg-nav-link {
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .lg-nav-tools {
+    gap: 2px;
+  }
+
+  .lg-icon-pill {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lg-container {
+    width: calc(100% - 24px);
+  }
+
+  .lg-drawer {
+    top: var(--lg-nav-clearance);
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    padding: 16px;
+  }
+
+  .lg-filter-dock {
+    border-radius: 22px;
+    justify-content: flex-start;
+  }
+}
+
+/* ---- Progressive Fallbacks: no backdrop-filter / reduced transparency ---- */
+@supports not (backdrop-filter: blur(1px)) {
+  .lg-surface,
+  .lg-nav,
+  .lg-drawer,
+  .lg-pill-glass,
+  .lg-filter-dock,
+  .lg-hud-bar,
+  .lg-season-dock,
+  .lg-workshop-panel,
+  .lg-map-rail,
+  .lg-map-sheet {
+    background: var(--lg-glass-solid-fallback);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-surface,
+  .lg-nav,
+  .lg-drawer,
+  .lg-pill-glass,
+  .lg-filter-dock,
+  .lg-hud-bar,
+  .lg-season-dock,
+  .lg-workshop-panel,
+  .lg-map-rail,
+  .lg-map-sheet {
+    background: var(--lg-glass-solid-fallback);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ---- Motion Safety: freeze every animation and transition ---- */
+@media (prefers-reduced-motion: reduce) {
+  .lg-plume,
+  .lg-bokeh,
+  .lg-search-popover,
+  .lg-drawer {
+    animation: none !important;
+  }
+
+  .lg-surface,
+  .lg-sheen,
+  .lg-pill-primary,
+  .lg-pill-glass,
+  .lg-icon-pill,
+  .lg-nav-link,
+  .lg-table tbody tr {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ============================================================================
+   HydroIndex compatibility glue (single shared layer; no per-route tokens).
+   Maps legacy class names and existing route primitives onto the shared
+   Liquid Glass v4 full-suite primitives above. Tokens above remain the only
+   source of colour, blur, rim, shadow, motion and contrast values.
+   ========================================================================== */
+:root {
+  --lg-ease: var(--lg-ease-spring);
+  --lg-contour-fg: var(--lg-contour);
+  --lg-card-sep: var(--lg-divider);
+}
+
+html,
+body {
+  background: var(--lg-bg-solid);
+  color: var(--lg-text-1);
+  font-family: var(--lg-font-body);
+  overflow-x: clip;
+}
+
+.nv-root {
+  background: transparent;
+  color: var(--lg-text-1);
+  font-family: var(--lg-font-body);
+}
+
+.lg-ambient,
+.lg-backdrop {
+  z-index: var(--lg-z-backdrop);
+}
+
+.app-shell {
+  position: relative;
+  z-index: var(--lg-z-content);
+}
+.app-shell:focus {
+  outline: none;
+}
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -80px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-family: var(--lg-font-mono);
+  font-size: 12px;
+  color: var(--lg-cta-primary-fg);
+  background: var(--lg-cta-primary-bg);
+  border-radius: var(--lg-radius-pill);
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Legacy surface alias used by a few inner panels. */
+.lg-card {
+  position: relative;
+  overflow: clip;
+  background: var(--lg-glass-fill);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness));
+  border-radius: var(--lg-radius-card);
+  box-shadow: var(--lg-shadow);
+  color: var(--lg-text-1);
+}
+.lg-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--lg-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+.lg-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 52%;
+  border-radius: inherit;
+  background: var(--lg-dome-highlight);
+  pointer-events: none;
+  z-index: 1;
+}
+.lg-card > *:not(.lg-sheen) {
+  position: relative;
+  z-index: 2;
+}
+.lg-card > .lg-sheen,
+.lg-surface > .lg-sheen {
+  position: absolute !important;
+  z-index: 1 !important;
+}
+
+/* Legacy badge modifier aliases. */
+.lg-badge--observed {
+  background: var(--lg-badge-obs-bg);
+  color: var(--lg-badge-obs-fg);
+  box-shadow: inset 0 1px 0 var(--lg-badge-obs-rim);
+}
+.lg-badge--contradiction {
+  background: var(--lg-badge-con-bg);
+  color: var(--lg-badge-con-fg);
+  box-shadow: inset 0 1px 0 var(--lg-badge-con-rim);
+}
+.lg-badge--simulated {
+  background: var(--lg-badge-sim-bg);
+  color: var(--lg-badge-sim-fg);
+  box-shadow: inset 0 1px 0 var(--lg-badge-sim-rim);
+}
+
+/* Legacy button aliases mapped onto the high-contrast design pills. */
+.lg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--lg-touch-min);
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--lg-radius-pill);
+  font-family: var(--lg-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--lg-dur-fast) var(--lg-ease-spring),
+    box-shadow var(--lg-dur-med) var(--lg-ease-spring);
+}
+.lg-btn-primary,
+.nv-btn {
+  background: var(--lg-cta-primary-bg);
+  color: var(--lg-cta-primary-fg);
+  box-shadow: var(--lg-cta-primary-shadow);
+}
+.lg-btn-secondary,
+.nv-btn--ghost {
+  background: var(--lg-cta-secondary-bg);
+  color: var(--lg-cta-secondary-fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 24px rgba(2, 24, 38, 0.2);
+}
+
+/* Typography helpers shared across routes. */
+.lg-display,
+.nv-display {
+  font-family: var(--lg-font-display);
+  font-weight: var(--lg-font-display-weight);
+  letter-spacing: var(--lg-font-display-tracking);
+  line-height: 1.05;
+  color: var(--lg-text-1);
+}
+.lg-kicker,
+.nv-caps,
+.fx-kicker {
+  font-family: var(--lg-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lg-text-muted);
+}
+.nv-mono,
+.nv-tabular {
+  font-family: var(--lg-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.nv-link {
+  color: var(--lg-text-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Legacy drawer scrim/list selectors map to shared surfaces. */
+.nv-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lg-z-drawer-scrim);
+  background: var(--lg-scrim-bg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 0;
+  cursor: pointer;
+}
+
+/* Legacy twin/card aliases share the shared glass stack. */
+.nv-chip,
+.twin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--lg-radius-pill);
+  background: var(--lg-glass-inset-bg);
+  color: var(--lg-text-2);
+  font-family: var(--lg-font-body);
+  font-size: 11px;
+  line-height: 1.25;
+}
+.nv-contradiction,
+.evidence-drawer .nv-contradiction,
+.conflict-group,
+.lg-conflict-card {
+  position: relative;
+  border-radius: var(--lg-radius-md);
+  padding: 14px 16px;
+  background: var(--lg-conflict-card-bg);
+  color: var(--lg-conflict-text-1);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 192, 0.34);
+}
+.nv-contradiction::before,
+.conflict-group::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--lg-conflict-card-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.nv-contradiction p,
+.nv-contradiction blockquote {
+  color: var(--lg-conflict-text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-sheen,
+  .plume,
+  .bokeh {
+    animation: none !important;
+  }
+  .global-nav,
+  .picker-pop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ---- Route-level map-calibrated glass lock (issue #138) ----
+   Single shared layer: GlobalNav, /harita sidebar, chips, label pills and
+   zoom controls reuse the same ocean tokens; no brightness() washout
+   and no per-component colour copies. */
+html[data-route='harita'] .lg-nav,
+html[data-route='harita'] .lg-nav.lg-surface {
+  background: var(--lg-glass-map-nav-fill);
+  backdrop-filter: var(--lg-glass-map-filter);
+  -webkit-backdrop-filter: var(--lg-glass-map-filter);
+  box-shadow: var(--lg-shadow);
+}
+
+html[data-route='harita'] .overlay.lg-surface {
+  background: var(--lg-glass-map-fill);
+  backdrop-filter: var(--lg-glass-map-filter);
+  -webkit-backdrop-filter: var(--lg-glass-map-filter);
+  color: var(--lg-text-1);
+}
+
+html[data-route='harita'] .overlay :is(.map-sub, .status, .kicker, .featured-title, .result-meta) {
+  color: var(--lg-glass-map-text-muted);
+}
+
+html[data-route='harita'] .overlay :is(.search-field, select, .result) {
+  background: var(--lg-glass-map-row);
+  border: 1px solid var(--lg-glass-map-row-border);
+  color: var(--lg-text-1);
+}
+
+html[data-route='harita'] .overlay .result:hover {
+  background: var(--lg-glass-map-row-hover);
+}
+
+html[data-route='harita'] .overlay .lg-pill-glass {
+  background: var(--lg-glass-map-chip);
+  border: 1px solid var(--lg-glass-map-chip-border);
+  color: #FFFFFF;
+  backdrop-filter: var(--lg-glass-map-filter);
+  -webkit-backdrop-filter: var(--lg-glass-map-filter);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 8px 20px rgba(2, 24, 38, 0.18);
+}
+
+html[data-route='harita'] .overlay .lg-pill-glass.is-active,
+html[data-route='harita'] .overlay .lg-pill-glass[aria-pressed='true'] {
+  background: var(--lg-pill-active-bg);
+  color: var(--lg-pill-active-fg);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 22px rgba(2, 24, 38, 0.24);
+}
+
+html[data-route='harita'] .map-zoom-stack .lg-icon-pill {
+  background: var(--lg-glass-map-fill);
+  backdrop-filter: var(--lg-glass-map-filter);
+  -webkit-backdrop-filter: var(--lg-glass-map-filter);
+  color: #FFFFFF;
+  border: 1px solid var(--lg-glass-map-chip-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 12px 26px rgba(2, 20, 34, 0.28);
+}
+
+/* Shared warm-amber conflict note (Tuz Gölü Kaynak ayrımı, catalog divergence,
+   evidence drawer conflict) — translucent amber glass + Fresnel rim. */
+.lg-conflict-note {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--lg-radius-sm);
+  padding: 10px 12px;
+  background: var(--lg-conflict-card-bg);
+  color: var(--lg-conflict-text-2);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 192, 0.34);
+}
+.lg-conflict-note::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--lg-conflict-card-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.lg-conflict-note strong {
+  color: var(--lg-conflict-text-1);
+}
+
+/* MapLibre compact attribution toggle keeps >=44px touch target. */
+.maplibregl-ctrl-attrib-button {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px;
+  min-height: 44px;
+}
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  min-height: 44px;
+}
+.maplibregl-ctrl-attrib summary {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+
+/* ---- Issue #145: eliminate nested backdrop-filter double blurring ----
+   A glass control placed inside an already blurred glass surface/card/
+   drawer/nav/overlay must not run a second backdrop blur pass. This single
+   shared layer keeps one blur on the parent while pills keep their fill,
+   rim, hover and active states. */
+:is(.lg-surface, .lg-card, .lg-drawer, .lg-nav, .lg-overlay, .lg-map-rail) :is(.lg-pill-glass, .lg-glass-card, .lg-kpi-card, .lg-card) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Optically identical map frame without the wasted full-width backdrop blur:
+   the opaque MapLibre canvas fills 100% of .map-frame on `/`. */
+.map-frame {
+  box-shadow: var(--lg-shadow);
+  background: var(--lg-glass-fill);
+}
+.map-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--lg-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}

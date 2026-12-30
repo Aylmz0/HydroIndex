@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}{{ article.title or "Makale" }} — Dergipark Miner{% endblock %}
+{% block content %}
+<p><a href="/articles">← Makaleler</a></p>
+<article>
+    <header><h2>{{ article.title or "Başlıksız Makale" }}</h2></header>
+    <div class="kv-line"><strong>Dergi</strong> <a href="/journals/{{ article.short_name }}">{{ article.journal_name }}</a></div>
+    {% if article.authors %}
+    <div class="kv-line"><strong>Yazarlar</strong> <span>{% for au in article.authors %}{% if not loop.first %} · {% endif %}<a href="/articles?q={{ au|urlencode }}">{{ au }}</a>{% if article._institutions_list and loop.index0 < article._institutions_list|length %}<span class="auth-inst"> — {{ article._institutions_list[loop.index0] }}</span>{% endif %}{% endfor %}</span></div>
+    {% endif %}
+    <div class="kv-line"><strong>Yayın tarihi</strong> <span class="mono">{{ article.publication_date or "—" }}</span></div>
+    {% if article.article_type %}
+    <div class="kv-line"><strong>Tür</strong> <span class="badge badge-type">{{ article.article_type }}</span></div>
+    {% endif %}
+
+    <div class="grid grid-2">
+        <div>
+            <div class="kv-line"><strong>DOI</strong> <span class="mono">{{ article.doi or "—" }}</span></div>
+            <div class="kv-line"><strong>OAI</strong> <span class="mono wrap">{{ article.oai_identifier or "—" }}</span></div>
+            <div class="kv-line"><strong>Dil</strong> <span>{{ article.language or "—" }}</span></div>
+            <div class="kv-line"><strong>ISSN</strong> <span class="mono">{{ article.issn or "—" }}</span></div>
+        </div>
+        <div>
+            <div class="kv-line"><strong>Cilt</strong> <span>{{ article.volume or "—" }} / Sayı: {{ article.issue or "—" }}</span></div>
+            <div class="kv-line"><strong>Sayfalar</strong> <span class="mono">{{ article.pages or "—" }}</span></div>
+            <div class="kv-line"><strong>Yayıncı</strong> <span>{{ article.publisher or "—" }}</span></div>
+        </div>
+    </div>
+
+    <p>
+        {% if article.is_oa %}<span class="badge badge-oa">{{ icons.ic("check", 13) }} Açık erişim</span>
+        {% else %}<span class="badge badge-oa-pad">{{ icons.ic("lock", 12) }} Açık erişim değil</span>{% endif %}
+        {% if article.pdf_url %} · <a href="{{ article.pdf_url }}" target="_blank" rel="noopener">{{ icons.ic("pdf", 14) }} PDF</a>{% endif %}
+        {% if article.article_url %}<a href="{{ article.article_url }}" target="_blank" rel="noopener">{{ icons.ic("external", 14) }} Makale sayfası</a>{% endif %}
+    </p>
+
+    {% if article.abstract %}
+    <details open>
+        <summary>Özet</summary>
+        <p class="wrap">{{ article.abstract }}</p>
+    </details>
+    {% endif %}
+
+    {% if article.is_water_candidate or (article.selection_reason or "").startswith("reject:") %}
+    <details open>
+        <summary>Su İlişkisi</summary>
+        {% if article.is_water_candidate %}
+        <div class="kv-line"><strong>İlişki oranı</strong> <span class="mono">{{ "%.2f"|format(article.water_relevance) if article.water_relevance is not none else "—" }}</span></div>
+        <div class="kv-line"><strong>Kategoriler</strong> <span class="mono">{{ article.relation_categories or "—" }}</span></div>
+        <div class="kv-line"><strong>Seçim gerekçesi</strong> <span class="mono wrap">{{ article.selection_reason or "—" }}</span></div>
+        {% if article._water_bodies %}
+        <div class="kv-line"><strong>Bağlı su varlıkları</strong> <span>{{ article._water_bodies|length }} varlık</span></div>
+        <ul class="ref-list">
+            {% for b in article._water_bodies %}
+            <li>
+                <strong>{{ b.name_tr }}</strong> <span class="muted">({{ b.type }})</span>
+                — “{{ b.example }}”
+                <span class="mono">· {{ b.evidence }} kanıt · {{ b.methods }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="kv-line"><strong>Bağlı su varlıkları</strong> <span class="muted">yok — metinde adlandırılmış göl/nehir geçmiyor</span></div>
+        {% endif %}
+        {% else %}
+        <div class="kv-line"><strong>Durum</strong> <span>Seçilmedi (<span class="mono">{{ article.selection_reason }}</span>)</span></div>
+        {% endif %}
+    </details>
+    {% endif %}
+
+    {% if article._references_list %}
+    <details>
+        <summary>Kaynakça ({{ article._references_list|length }})</summary>
+        <ol class="ref-list">
+            {% for ref in article._references_list %}
+            <li>{{ ref }}</li>
+            {% endfor %}
+        </ol>
+    </details>
+    {% endif %}
+
+    <details>
+        <summary>Teknik Ayrıntılar</summary>
+        <div class="grid grid-2">
+            <div>
+                <div class="kv-line"><strong>content_hash</strong> <span class="mono wrap">{{ article.content_hash or "—" }}</span></div>
+                <div class="kv-line"><strong>enriched_at</strong> <span class="mono">{{ article.enriched_at or "—" }}</span></div>
+                <div class="kv-line"><strong>Kayıt</strong> <span class="mono">{{ article.created_at or "—" }}</span></div>
+            </div>
+            <div>
+                {% if article._keyword_list %}
+                <div class="kv-line"><strong>Keywords</strong> <span class="kw-chips">{% for kw in article._keyword_list %}<a class="badge" href="/articles?q={{ kw|urlencode }}">{{ kw }}</a>{% endfor %}</span></div>
+                {% endif %}
+                {% if article.orcid %}<div class="kv-line"><strong>ORCID</strong> <span class="mono wrap">{{ article.orcid }}</span></div>{% endif %}
+            </div>
+        </div>
+    </details>
+</article>
+
+{% if similar %}
+<section>
+    <h3>Benzer Makaleler</h3>
+    <div class="result-list">
+    {% for s in similar %}
+        <article class="result-card">
+            <div class="result-meta">
+                <span class="badge badge-year mono">{{ (s.publication_date or "")[:4] or "—" }}</span>
+                {% if s.article_type %}<span class="badge badge-type">{{ s.article_type }}</span>{% endif %}
+            </div>
+            <h3 class="result-title"><a href="/articles/{{ s.id }}">{{ s.title or "Başlıksız Makale" }}</a></h3>
+            <div class="result-meta">
+                <span>{{ icons.ic("book", 13) }}<a href="/journals/{{ s.short_name }}">{{ s.journal_name or s.short_name }}</a></span>
+            </div>
+            {% if s.snippet_html %}
+            <p class="result-snippet">{{ s.snippet_html|safe }}</p>
+            {% endif %}
+        </article>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

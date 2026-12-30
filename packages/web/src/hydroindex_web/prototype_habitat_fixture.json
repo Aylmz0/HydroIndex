@@ -1,0 +1,1082 @@
+{
+  "snapshot_sha256": "e40fc0cf40216c45b1b40a93ec6ef6912f06907e7f95eb4e7d137e6c5a0ba5db",
+  "source_db": "cachy:HydroIndex-production",
+  "period_years": 5,
+  "periods": [
+    {
+      "start": 1960,
+      "end": 1964,
+      "label": "1960–1964"
+    },
+    {
+      "start": 1975,
+      "end": 1979,
+      "label": "1975–1979"
+    },
+    {
+      "start": 1995,
+      "end": 1999,
+      "label": "1995–1999"
+    },
+    {
+      "start": 2000,
+      "end": 2004,
+      "label": "2000–2004"
+    },
+    {
+      "start": 2005,
+      "end": 2009,
+      "label": "2005–2009"
+    },
+    {
+      "start": 2010,
+      "end": 2014,
+      "label": "2010–2014"
+    },
+    {
+      "start": 2015,
+      "end": 2019,
+      "label": "2015–2019"
+    },
+    {
+      "start": 2020,
+      "end": 2024,
+      "label": "2020–2024"
+    }
+  ],
+  "body": {
+    "id": 1,
+    "name_tr": "Van Gölü",
+    "type": "lake",
+    "basin": "Van Gölü Havzası",
+    "lat": 38.6,
+    "lon": 42.9,
+    "area_km2": 3713.0,
+    "source_id": "seed"
+  },
+  "outline": {
+    "viewbox": "0 0 100 100",
+    "points": [
+      [
+        8.0,
+        59.18
+      ],
+      [
+        12.77,
+        59.2
+      ],
+      [
+        16.11,
+        58.79
+      ],
+      [
+        17.04,
+        58.56
+      ],
+      [
+        18.33,
+        60.27
+      ],
+      [
+        22.58,
+        61.06
+      ],
+      [
+        23.71,
+        59.89
+      ],
+      [
+        25.98,
+        60.19
+      ],
+      [
+        28.84,
+        60.44
+      ],
+      [
+        31.25,
+        61.83
+      ],
+      [
+        33.28,
+        63.52
+      ],
+      [
+        37.39,
+        63.14
+      ],
+      [
+        38.86,
+        61.02
+      ],
+      [
+        42.01,
+        61.3
+      ],
+      [
+        42.2,
+        59.5
+      ],
+      [
+        43.14,
+        60.03
+      ],
+      [
+        43.8,
+        61.43
+      ],
+      [
+        43.8,
+        62.8
+      ],
+      [
+        46.6,
+        62.73
+      ],
+      [
+        46.68,
+        63.65
+      ],
+      [
+        45.71,
+        63.93
+      ],
+      [
+        46.34,
+        65.81
+      ],
+      [
+        47.39,
+        68.21
+      ],
+      [
+        46.85,
+        70.04
+      ],
+      [
+        50.29,
+        69.94
+      ],
+      [
+        55.28,
+        71.05
+      ],
+      [
+        60.85,
+        69.64
+      ],
+      [
+        60.69,
+        68.17
+      ],
+      [
+        60.14,
+        69.25
+      ],
+      [
+        66.02,
+        64.54
+      ],
+      [
+        69.32,
+        64.17
+      ],
+      [
+        71.22,
+        61.06
+      ],
+      [
+        70.62,
+        58.51
+      ],
+      [
+        68.72,
+        55.89
+      ],
+      [
+        64.53,
+        54.22
+      ],
+      [
+        58.11,
+        52.54
+      ],
+      [
+        61.33,
+        49.74
+      ],
+      [
+        64.16,
+        45.82
+      ],
+      [
+        67.96,
+        42.72
+      ],
+      [
+        70.19,
+        39.11
+      ],
+      [
+        75.05,
+        39.99
+      ],
+      [
+        76.9,
+        38.23
+      ],
+      [
+        81.05,
+        37.18
+      ],
+      [
+        85.53,
+        34.31
+      ],
+      [
+        89.96,
+        33.34
+      ],
+      [
+        91.63,
+        33.08
+      ],
+      [
+        91.48,
+        32.56
+      ],
+      [
+        92.0,
+        32.38
+      ],
+      [
+        91.05,
+        32.18
+      ],
+      [
+        88.12,
+        30.97
+      ],
+      [
+        86.01,
+        30.28
+      ],
+      [
+        80.8,
+        28.95
+      ],
+      [
+        76.1,
+        29.12
+      ],
+      [
+        72.33,
+        30.98
+      ],
+      [
+        70.75,
+        31.56
+      ],
+      [
+        67.93,
+        31.59
+      ],
+      [
+        63.38,
+        32.79
+      ],
+      [
+        58.27,
+        32.99
+      ],
+      [
+        54.83,
+        33.65
+      ],
+      [
+        56.78,
+        36.6
+      ],
+      [
+        60.89,
+        36.72
+      ],
+      [
+        61.08,
+        35.25
+      ],
+      [
+        62.38,
+        37.34
+      ],
+      [
+        58.22,
+        40.58
+      ],
+      [
+        53.48,
+        42.24
+      ],
+      [
+        48.89,
+        42.27
+      ],
+      [
+        43.36,
+        41.74
+      ],
+      [
+        37.86,
+        41.75
+      ],
+      [
+        33.61,
+        41.75
+      ],
+      [
+        28.53,
+        42.46
+      ],
+      [
+        24.13,
+        43.69
+      ],
+      [
+        19.46,
+        44.95
+      ],
+      [
+        16.54,
+        46.92
+      ],
+      [
+        18.28,
+        49.69
+      ],
+      [
+        19.09,
+        51.44
+      ],
+      [
+        18.6,
+        52.04
+      ],
+      [
+        15.44,
+        52.22
+      ],
+      [
+        15.34,
+        54.95
+      ],
+      [
+        13.06,
+        55.73
+      ],
+      [
+        11.42,
+        57.67
+      ],
+      [
+        8.19,
+        58.79
+      ],
+      [
+        8.0,
+        59.18
+      ]
+    ],
+    "license_id": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "measurements": [
+    {
+      "id": 3890680,
+      "water_body_id": 1,
+      "property_key": "dissolved_oxygen",
+      "value": 7.365,
+      "unit_raw": "mg/L",
+      "value_si": 7.365,
+      "unit_si": "g/m³",
+      "time_start": null,
+      "time_end": null,
+      "time_precision": null,
+      "page_no": 15,
+      "quote_span": "eki su kaynaklarının çözünmüş oksijen değerleri; ilkbaharda 5,10-9,63 mg/L, yazın 4,39-10,30 mg/L, sonbaharda 4,80-10,80 mg/L ve kışın",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.9,
+      "paper_id": 110963,
+      "title": "Bitlis İlinin Balık Yetiştiriciliğindeki Mevcut Durumu ve Yetiştiricilik Potansiyelinin Belirlenmesi",
+      "short_name": "bitlisfen",
+      "pdf_url": "https://dergipark.org.tr/en/download/article-file/995678",
+      "oai_identifier": "oai:dergipark.org.tr:article/584152",
+      "source_url": "https://dergipark.org.tr/en/download/article-file/995678#page=15"
+    },
+    {
+      "id": 3890681,
+      "water_body_id": 1,
+      "property_key": "dissolved_oxygen",
+      "value": 7.345000000000001,
+      "unit_raw": "mg/L",
+      "value_si": 7.345000000000001,
+      "unit_si": "g/m³",
+      "time_start": null,
+      "time_end": null,
+      "time_precision": null,
+      "page_no": 15,
+      "quote_span": "özünmüş oksijen değerleri; ilkbaharda 5,10-9,63 mg/L, yazın 4,39-10,30 mg/L, sonbaharda 4,80-10,80 mg/L ve kışın 4,90-11,50 mg/L arasın",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.9,
+      "paper_id": 110963,
+      "title": "Bitlis İlinin Balık Yetiştiriciliğindeki Mevcut Durumu ve Yetiştiricilik Potansiyelinin Belirlenmesi",
+      "short_name": "bitlisfen",
+      "pdf_url": "https://dergipark.org.tr/en/download/article-file/995678",
+      "oai_identifier": "oai:dergipark.org.tr:article/584152",
+      "source_url": "https://dergipark.org.tr/en/download/article-file/995678#page=15"
+    },
+    {
+      "id": 3890682,
+      "water_body_id": 1,
+      "property_key": "dissolved_oxygen",
+      "value": 7.800000000000001,
+      "unit_raw": "mg/L",
+      "value_si": 7.800000000000001,
+      "unit_si": "g/m³",
+      "time_start": null,
+      "time_end": null,
+      "time_precision": null,
+      "page_no": 15,
+      "quote_span": "lkbaharda 5,10-9,63 mg/L, yazın 4,39-10,30 mg/L, sonbaharda 4,80-10,80 mg/L ve kışın 4,90-11,50 mg/L arasında değişmektedir. Su kaynakl",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.9,
+      "paper_id": 110963,
+      "title": "Bitlis İlinin Balık Yetiştiriciliğindeki Mevcut Durumu ve Yetiştiricilik Potansiyelinin Belirlenmesi",
+      "short_name": "bitlisfen",
+      "pdf_url": "https://dergipark.org.tr/en/download/article-file/995678",
+      "oai_identifier": "oai:dergipark.org.tr:article/584152",
+      "source_url": "https://dergipark.org.tr/en/download/article-file/995678#page=15"
+    },
+    {
+      "id": 3890684,
+      "water_body_id": 1,
+      "property_key": "dissolved_oxygen",
+      "value": 7.055,
+      "unit_raw": "mg/L",
+      "value_si": 7.055,
+      "unit_si": "g/m³",
+      "time_start": null,
+      "time_end": null,
+      "time_precision": null,
+      "page_no": 15,
+      "quote_span": "nın yıl içerisindeki ortalama çözünmüş oksijen değerlerinin 4,86-9,25 mg/L arasında değişim gösterdiği tespit edilmiştir. Mevcut su ka",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.9,
+      "paper_id": 110963,
+      "title": "Bitlis İlinin Balık Yetiştiriciliğindeki Mevcut Durumu ve Yetiştiricilik Potansiyelinin Belirlenmesi",
+      "short_name": "bitlisfen",
+      "pdf_url": "https://dergipark.org.tr/en/download/article-file/995678",
+      "oai_identifier": "oai:dergipark.org.tr:article/584152",
+      "source_url": "https://dergipark.org.tr/en/download/article-file/995678#page=15"
+    },
+    {
+      "id": 3841942,
+      "water_body_id": 1,
+      "property_key": "ph",
+      "value": 9.8,
+      "unit_raw": "ph",
+      "value_si": 9.8,
+      "unit_si": "",
+      "time_start": null,
+      "time_end": null,
+      "time_precision": null,
+      "page_no": 1,
+      "quote_span": "In this cycle, pearl mullets live at the pH value of about 9.7-9.9, and the salinity of %0.22 of Lake Van, which is extremely",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.7,
+      "paper_id": 16564,
+      "title": "Van Gölünün Endemik Değeri: İnci Kefali (Alburnus tarichi [Guldenstaedtii, 1814])",
+      "short_name": "aeskd",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/2519436",
+      "oai_identifier": "oai:dergipark.org.tr:article/1139016",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/2519436#page=1"
+    },
+    {
+      "id": 3960276,
+      "water_body_id": 1,
+      "property_key": "ph",
+      "value": 9.5,
+      "unit_raw": "pH",
+      "value_si": 9.5,
+      "unit_si": "",
+      "time_start": "1963",
+      "time_end": "1963",
+      "time_precision": "year",
+      "page_no": 10,
+      "quote_span": "Göl suyunun yüksek bazik özelliğe sahip olmasıyla (yaklaşık 9,5 pH) ve ortamda bulunan bazik karakterli olan amonyum karbonatı",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.7,
+      "paper_id": 210593,
+      "title": "Sıfır değer ağırlıklı genelleştirilmiş Poisson regresyonu yardımıyla Van Gölü’nde Notonecta viridis Delcourt, 1909 (Hemiptera: Notonectidae)’in populasyon değişimi üzerinde fiziko-kimyasal çevresel koşulların etkilerinin araştırılması",
+      "short_name": "entoted",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/1873276",
+      "oai_identifier": "oai:dergipark.org.tr:article/969242",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/1873276#page=10"
+    },
+    {
+      "id": 3841945,
+      "water_body_id": 1,
+      "property_key": "ph",
+      "value": 9.8,
+      "unit_raw": "ph",
+      "value_si": 9.8,
+      "unit_si": "",
+      "time_start": "1977",
+      "time_end": "2009",
+      "time_precision": "year",
+      "page_no": 2,
+      "quote_span": "ilinen Türkiye'nin en büyük gölüdür. Van gölü suyunun pH'sı 9,7-9,9 tuzluluğu ise %0,22 değerinde bilinmektedir (Kempe, 1977; Reimer vd.,",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.7,
+      "paper_id": 16564,
+      "title": "Van Gölünün Endemik Değeri: İnci Kefali (Alburnus tarichi [Guldenstaedtii, 1814])",
+      "short_name": "aeskd",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/2519436",
+      "oai_identifier": "oai:dergipark.org.tr:article/1139016",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/2519436#page=2"
+    },
+    {
+      "id": 3830901,
+      "water_body_id": 1,
+      "property_key": "ph",
+      "value": 9.8,
+      "unit_raw": "ph",
+      "value_si": 9.8,
+      "unit_si": "",
+      "time_start": "2009",
+      "time_end": "2009",
+      "time_precision": "year",
+      "page_no": 2,
+      "quote_span": "cterized by highly alkaline-saline water with a pH range of 9.7-9.9 and a 22g kg-1 salt content (Reimer et al. 2009). The lake itse",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.7,
+      "paper_id": 499,
+      "title": "The Influence of Lake Level Fluctuations on Fisheries in Lake Van",
+      "short_name": "limnofish",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/1303093",
+      "oai_identifier": "oai:dergipark.org.tr:record/798273",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/1303093#page=2"
+    },
+    {
+      "id": 3919266,
+      "water_body_id": 1,
+      "property_key": "ph",
+      "value": 9.73,
+      "unit_raw": "pH",
+      "value_si": 9.73,
+      "unit_si": "",
+      "time_start": "2009",
+      "time_end": "2009",
+      "time_precision": "year",
+      "page_no": 2,
+      "quote_span": "göldür (Reimer ve ark. 2009). Van Gölü suyu oldukça alkali (9,73 pH) olmasına karşın tuzluluk oranı diğer soda göllerinin aksin",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.7,
+      "paper_id": 167952,
+      "title": "Van Gölü Sediment Bakterilerinin Ağır Metal Karakterizasyonu",
+      "short_name": "dfbd",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/1028996",
+      "oai_identifier": "oai:dergipark.org.tr:article/689086",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/1028996#page=2"
+    },
+    {
+      "id": 3872834,
+      "water_body_id": 1,
+      "property_key": "temperature",
+      "value": 20.0,
+      "unit_raw": "°C",
+      "value_si": 20.0,
+      "unit_si": "°C",
+      "time_start": null,
+      "time_end": null,
+      "time_precision": null,
+      "page_no": 8,
+      "quote_span": "rlarındaki soğuk grid noktalarını görmek mümkündür. Şekilde 20°C ve üzeri sıcaklıklar koyu kırmızı renkle",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.7,
+      "paper_id": 63374,
+      "title": "VAN GÖLÜ VE ÇEVRESİ İÇİN WRF-LAKE MODÜLÜNÜN TEST EDİLMESİ",
+      "short_name": "atik",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/3827796",
+      "oai_identifier": "oai:dergipark.org.tr:article/1460256",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/3827796#page=8"
+    },
+    {
+      "id": 3872835,
+      "water_body_id": 1,
+      "property_key": "temperature",
+      "value": 8.0,
+      "unit_raw": "°C",
+      "value_si": 8.0,
+      "unit_si": "°C",
+      "time_start": null,
+      "time_end": null,
+      "time_precision": null,
+      "page_no": 9,
+      "quote_span": "belirtilmiştir. Gölün kenarlarında sıcaklıkların 8°C'ye kadar düştüğü görülmektedir. Bu durum diğer günlerde de",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.9,
+      "paper_id": 63374,
+      "title": "VAN GÖLÜ VE ÇEVRESİ İÇİN WRF-LAKE MODÜLÜNÜN TEST EDİLMESİ",
+      "short_name": "atik",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/3827796",
+      "oai_identifier": "oai:dergipark.org.tr:article/1460256",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/3827796#page=9"
+    },
+    {
+      "id": 3909688,
+      "water_body_id": 1,
+      "property_key": "temperature",
+      "value": 26.1,
+      "unit_raw": "°C",
+      "value_si": 26.1,
+      "unit_si": "°C",
+      "time_start": null,
+      "time_end": null,
+      "time_precision": null,
+      "page_no": 6,
+      "quote_span": "n yüksek ve en düşük su yüzeyi sıcaklık değerleri sırasıyla 26,1 °C ile 2,40 °C olarak Van Liman",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.9,
+      "paper_id": 158773,
+      "title": "Van Gölü Su Yüzeyi Sıcaklıklarının Eğilim Analizi",
+      "short_name": "dacd",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/2005128",
+      "oai_identifier": "oai:dergipark.org.tr:article/1003496",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/2005128#page=6"
+    },
+    {
+      "id": 3909689,
+      "water_body_id": 1,
+      "property_key": "temperature",
+      "value": 2.4,
+      "unit_raw": "°C",
+      "value_si": 2.4,
+      "unit_si": "°C",
+      "time_start": null,
+      "time_end": null,
+      "time_precision": null,
+      "page_no": 6,
+      "quote_span": "en düşük su yüzeyi sıcaklık değerleri sırasıyla 26,1 °C ile 2,40 °C olarak Van Liman",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.9,
+      "paper_id": 158773,
+      "title": "Van Gölü Su Yüzeyi Sıcaklıklarının Eğilim Analizi",
+      "short_name": "dacd",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/2005128",
+      "oai_identifier": "oai:dergipark.org.tr:article/1003496",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/2005128#page=6"
+    },
+    {
+      "id": 4145246,
+      "water_body_id": 1,
+      "property_key": "temperature",
+      "value": 13.15,
+      "unit_raw": "°C",
+      "value_si": 13.15,
+      "unit_si": "°C",
+      "time_start": "1997",
+      "time_end": "1997",
+      "time_precision": "year",
+      "page_no": 8,
+      "quote_span": "1997). The annual average air temperature also varies from -3.6 to 22.7 °C at coastal areas of Lake Van and amount of the annually wat",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.7,
+      "paper_id": 660576,
+      "title": "Natural and anthropogenic driving forces on Holocene coastline evolution of Lake Van (Eastern Anatolia): A geological approach",
+      "short_name": "yerbilimleri",
+      "pdf_url": "https://dergipark.org.tr/tr/download/article-file/2196983",
+      "oai_identifier": "oai:dergipark.org.tr:article/1059064",
+      "source_url": "https://dergipark.org.tr/tr/download/article-file/2196983#page=8"
+    },
+    {
+      "id": 4152563,
+      "water_body_id": 1,
+      "property_key": "temperature",
+      "value": 9.0,
+      "unit_raw": "°C",
+      "value_si": 9.0,
+      "unit_si": "°C",
+      "time_start": "2016",
+      "time_end": "2016",
+      "time_precision": "year",
+      "page_no": 2,
+      "quote_span": "ağışı 59 mm ile Nisan ayında alır. Yıllık ortalama sıcaklık 9 °C dolaylarında iken ortalama en yüksek sıcaklık ise 22,2 °C i",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.9,
+      "paper_id": 668116,
+      "title": "The Fire Blight Problem on Apples in Lake Van Basin: The Status and Incidence of the Disease",
+      "short_name": "yyutbd",
+      "pdf_url": "https://dergipark.org.tr/en/download/article-file/323692",
+      "oai_identifier": "oai:dergipark.org.tr:article/288355",
+      "source_url": "https://dergipark.org.tr/en/download/article-file/323692#page=2"
+    },
+    {
+      "id": 4152564,
+      "water_body_id": 1,
+      "property_key": "temperature",
+      "value": 22.2,
+      "unit_raw": "°C",
+      "value_si": 22.2,
+      "unit_si": "°C",
+      "time_start": "2016",
+      "time_end": "2016",
+      "time_precision": "year",
+      "page_no": 2,
+      "quote_span": "klık 9 °C dolaylarında iken ortalama en yüksek sıcaklık ise 22,2 °C ile Temmuz ayında gözlenir (MGM 2016).",
+      "extraction_method": "pattern-v1",
+      "confidence": 0.9,
+      "paper_id": 668116,
+      "title": "The Fire Blight Problem on Apples in Lake Van Basin: The Status and Incidence of the Disease",
+      "short_name": "yyutbd",
+      "pdf_url": "https://dergipark.org.tr/en/download/article-file/323692",
+      "oai_identifier": "oai:dergipark.org.tr:article/288355",
+      "source_url": "https://dergipark.org.tr/en/download/article-file/323692#page=2"
+    }
+  ],
+  "entities": [
+    {
+      "key": "env:temperature",
+      "kind": "environment",
+      "zone": "surface",
+      "name_tr": "Su Sıcaklığı Şamandırası",
+      "scientific_name": "temperature (°C)",
+      "badge": "samandira",
+      "badge_label": "Ölçüm şamandırası",
+      "is_placeholder": false,
+      "stamp": "",
+      "property_key": "temperature",
+      "measurement_ids": [
+        4145246,
+        3872834,
+        3872835,
+        3909688,
+        3909689,
+        4152563,
+        4152564
+      ],
+      "summary": "Van Gölü yüzey ve kıyı sıcaklık gözlemleri (2,4–26,1 °C); her nokta makale ve sayfaya gider.",
+      "license_id": "DergiPark / Açık kaynak",
+      "attribution": "Kaynak makalelerdeki kanıtlı ölçümler"
+    },
+    {
+      "key": "env:ph",
+      "kind": "environment",
+      "zone": "surface",
+      "name_tr": "pH ve Alkalinite Şamandırası",
+      "scientific_name": "pH (boyutsuz)",
+      "badge": "samandira",
+      "badge_label": "Ölçüm şamandırası",
+      "is_placeholder": false,
+      "stamp": "",
+      "property_key": "ph",
+      "measurement_ids": [
+        3960276,
+        3841945,
+        3841942,
+        3830901,
+        3919266
+      ],
+      "summary": "Yüksek alkali sodalı yapı (9,5–9,8 pH). 2005–2009 döneminde iki kaynak (9,73 ve 9,8) çelişki olarak ayrı gösterilir.",
+      "license_id": "DergiPark / Açık kaynak",
+      "attribution": "Kaynak makalelerdeki kanıtlı ölçümler"
+    },
+    {
+      "key": "env:conductivity_salinity",
+      "kind": "environment",
+      "zone": "surface",
+      "name_tr": "İletkenlik / Tuzluluk Şamandırası",
+      "scientific_name": "conductivity / salinity",
+      "badge": "samandira",
+      "badge_label": "Ölçüm şamandırası",
+      "is_placeholder": false,
+      "stamp": "",
+      "property_key": "conductivity_salinity",
+      "measurement_ids": [],
+      "summary": "Bu anlık görüntüde birim–özellik kapısını geçen kanıtlı ölçüm yok (0 kaynak).",
+      "license_id": "—",
+      "attribution": "Ölçüm yok — uydurma değer gösterilmez"
+    },
+    {
+      "key": "env:dissolved_oxygen",
+      "kind": "environment",
+      "zone": "surface",
+      "name_tr": "Çözünmüş Oksijen Şamandırası",
+      "scientific_name": "dissolved_oxygen (g/m³)",
+      "badge": "samandira",
+      "badge_label": "Ölçüm şamandırası",
+      "is_placeholder": false,
+      "stamp": "",
+      "sparse": true,
+      "property_key": "dissolved_oxygen",
+      "measurement_ids": [
+        3890680,
+        3890681,
+        3890682,
+        3890684
+      ],
+      "summary": "Seyrek veri: 1 makaleden 4 mevsimsel ortalama (7,06–7,80 mg/L); yıllık zaman damgası yok.",
+      "license_id": "DergiPark / Açık kaynak",
+      "attribution": "Kaynak makale s.15 kanıtlı ölçümleri"
+    },
+    {
+      "key": "taxon:larus_armenicus",
+      "kind": "taxon",
+      "zone": "shore_air",
+      "name_tr": "Van Martısı",
+      "scientific_name": "Larus armenicus",
+      "rank": "species",
+      "gbif_key": 2481140,
+      "badge": "literatur",
+      "badge_label": "Literatür (örnek)",
+      "is_placeholder": true,
+      "stamp": "Örnek — kanıt değil",
+      "summary": "Prototip yer tutucusu. Üretimde yalnız PH.5 takson anması ve PH.6 GBIF CC0/CC-BY doğrulamasından geçen kayıtlar görünür.",
+      "evidence_rows": [
+        {
+          "paper_id": 0,
+          "title": "Prototip yer tutucu kaydı (PH.5 tam korpus taraması bekleniyor)",
+          "page_no": 1,
+          "quote_span": "Örnek — kanıt değil: kıyı ve hava bölgesi etkileşim prototipi.",
+          "extraction_method": "prototype-placeholder",
+          "source_url": "",
+          "mention_type": "presence"
+        }
+      ],
+      "other_waters": [
+        {
+          "id": 4,
+          "name_tr": "Eğirdir Gölü (örnek)"
+        }
+      ],
+      "license_id": "CC0-1.0",
+      "attribution": "Prototip SVG çizimi (HydroIndex)"
+    },
+    {
+      "key": "feature:phragmites_australis",
+      "kind": "feature",
+      "zone": "littoral",
+      "name_tr": "Kıyı Sazlığı",
+      "scientific_name": "Phragmites australis",
+      "badge": "literatur",
+      "badge_label": "Habitat öğesi (örnek)",
+      "is_placeholder": true,
+      "stamp": "Örnek — kanıt değil",
+      "summary": "Littoral kıyı sığlığı ve sazlık kuşağı için prototip habitat öğesi.",
+      "evidence_rows": [
+        {
+          "paper_id": 0,
+          "title": "Prototip habitat yer tutucusu (PH.7 insan incelemesi bekleniyor)",
+          "page_no": 1,
+          "quote_span": "Örnek — kanıt değil: kıyı sazlığı ve sığlık kuşağı öğesi.",
+          "extraction_method": "prototype-placeholder",
+          "source_url": "",
+          "mention_type": "presence"
+        }
+      ],
+      "license_id": "CC0-1.0",
+      "attribution": "Prototip SVG çizimi (HydroIndex)"
+    },
+    {
+      "key": "taxon:notonecta_viridis",
+      "kind": "taxon",
+      "zone": "littoral",
+      "name_tr": "Sırtüstü Yüzen Böcek",
+      "scientific_name": "Notonecta viridis",
+      "rank": "species",
+      "gbif_key": 2020312,
+      "badge": "literatur",
+      "badge_label": "Literatür (örnek)",
+      "is_placeholder": true,
+      "stamp": "Örnek — kanıt değil",
+      "summary": "Van Gölü kıyı habitatları üzerine literatürdeki anma yapısını örnekleyen prototip kartı.",
+      "evidence_rows": [
+        {
+          "paper_id": 668233,
+          "title": "Van Gölü Kıyı Habitatlarında Notonecta viridis Delcourt, 1909",
+          "page_no": 1,
+          "quote_span": "Örnek — kanıt değil (PH.5 sayfa düzeyi çıkarım bekleniyor).",
+          "extraction_method": "prototype-placeholder",
+          "source_url": "",
+          "mention_type": "presence"
+        }
+      ],
+      "license_id": "CC0-1.0",
+      "attribution": "Prototip SVG çizimi (HydroIndex)"
+    },
+    {
+      "key": "taxon:alburnus_tarichi",
+      "kind": "taxon",
+      "zone": "pelagic",
+      "name_tr": "İnci Kefali",
+      "scientific_name": "Alburnus tarichi",
+      "rank": "species",
+      "gbif_key": 2361843,
+      "badge": "literatur",
+      "badge_label": "Literatür (örnek)",
+      "is_placeholder": true,
+      "stamp": "Örnek — kanıt değil",
+      "summary": "Varlık panelinde presence, absence ve zayıf bağ (same_paper) satırlarının nasıl ayrıldığını gösteren prototip kartı.",
+      "evidence_rows": [
+        {
+          "paper_id": 270,
+          "title": "Age, Growth and Length-Weight Relationship of Tarek (Alburnus tarichi)",
+          "page_no": 1,
+          "quote_span": "Örnek — kanıt değil: pelajik ortamda sürü davranışı ve göç (PH.5 sayfa kanıtı bekleniyor).",
+          "extraction_method": "prototype-placeholder",
+          "source_url": "",
+          "mention_type": "presence"
+        },
+        {
+          "paper_id": 0,
+          "title": "Örnek yokluk (absence) kaydı gösterimi",
+          "page_no": 4,
+          "quote_span": "Örnek — kanıt değil: kış göçü sırasında tatlı su ağzında bulunmamaktadır.",
+          "extraction_method": "prototype-placeholder",
+          "source_url": "",
+          "mention_type": "absence"
+        }
+      ],
+      "weak_links": [
+        {
+          "paper_id": 16564,
+          "title": "Van Gölünün Endemik Değeri: İnci Kefali (Alburnus tarichi)",
+          "note": "same_paper — zayıf bağ; aynı makalede geçer, sayfa/bölge kanıtı ayrı doğrulanır."
+        }
+      ],
+      "license_id": "CC0-1.0",
+      "attribution": "Prototip SVG çizimi (HydroIndex)"
+    },
+    {
+      "key": "trait:no_winter_freeze",
+      "kind": "trait",
+      "zone": "surface",
+      "name_tr": "Van Gölü Kışın Neden Donmaz?",
+      "scientific_name": "trait:no_winter_freeze",
+      "badge": "olgu",
+      "badge_label": "Karakteristik olgu (örnek)",
+      "is_placeholder": true,
+      "stamp": "Örnek — PH.7 insan incelemesi bekleniyor",
+      "summary": "Yüksek pH (9,7–9,9) ve tuzluluk (%0,22 / 22 g/kg) nedeniyle donma noktası düşer; kış sahnesi buzsuz çizilir. Alıntılar gerçek Van pH makalelerindendir.",
+      "evidence_rows": [
+        {
+          "paper_id": 499,
+          "title": "The Influence of Lake Level Fluctuations on Fisheries in Lake Van",
+          "page_no": 2,
+          "quote_span": "cterized by highly alkaline-saline water with a pH range of 9.7-9.9 and a 22g kg-1 salt content (Reimer et al. 2009). The lake itse",
+          "extraction_method": "pattern-v1",
+          "source_url": "https://dergipark.org.tr/tr/download/article-file/1303093#page=2",
+          "mention_type": "presence"
+        },
+        {
+          "paper_id": 167952,
+          "title": "Van Gölü Sediment Bakterilerinin Ağır Metal Karakterizasyonu",
+          "page_no": 2,
+          "quote_span": "göldür (Reimer ve ark. 2009). Van Gölü suyu oldukça alkali (9,73 pH) olmasına karşın tuzluluk oranı diğer soda göllerinin aksin",
+          "extraction_method": "pattern-v1",
+          "source_url": "https://dergipark.org.tr/tr/download/article-file/1028996#page=2",
+          "mention_type": "presence"
+        },
+        {
+          "paper_id": 16564,
+          "title": "Van Gölünün Endemik Değeri: İnci Kefali (Alburnus tarichi [Guldenstaedtii, 1814])",
+          "page_no": 2,
+          "quote_span": "ilinen Türkiye'nin en büyük gölüdür. Van gölü suyunun pH'sı 9,7-9,9 tuzluluğu ise %0,22 değerinde bilinmektedir (Kempe, 1977; Reimer vd.,",
+          "extraction_method": "pattern-v1",
+          "source_url": "https://dergipark.org.tr/tr/download/article-file/2519436#page=2",
+          "mention_type": "presence"
+        }
+      ],
+      "license_id": "DergiPark / Açık kaynak",
+      "attribution": "Gerçek Van pH/tuzluluk makaleleri; olgu sınıfı PH.7 incelemesi bekliyor"
+    },
+    {
+      "key": "feature:microbialite",
+      "kind": "feature",
+      "zone": "benthic",
+      "name_tr": "Mikrobiyalit Kuleleri",
+      "scientific_name": "feature:microbialite",
+      "badge": "literatur",
+      "badge_label": "Habitat öğesi (örnek)",
+      "is_placeholder": true,
+      "stamp": "Örnek — PH.7 insan incelemesi bekleniyor",
+      "summary": "Van Gölü tabanındaki yüksek alkali ortamda oluşan karbonat mikrobiyalit kuleleri için prototip imza öğesi.",
+      "evidence_rows": [
+        {
+          "paper_id": 697270,
+          "title": "Dalış Turizminde Yeni Bir Keşif: Van Gölü’nde Mikrobiyalit Dalış Turizmi",
+          "page_no": 1,
+          "quote_span": "Örnek — kanıt değil (PH.7 insan incelemesi bekleniyor).",
+          "extraction_method": "prototype-placeholder",
+          "source_url": "",
+          "mention_type": "presence"
+        }
+      ],
+      "license_id": "CC0-1.0",
+      "attribution": "Prototip SVG çizimi (HydroIndex)"
+    },
+    {
+      "key": "taxon:arctodiaptomus_spinosus",
+      "kind": "taxon",
+      "zone": "benthic",
+      "name_tr": "Soda Gölü Kopepodu",
+      "scientific_name": "Arctodiaptomus spinosus",
+      "rank": "species",
+      "gbif_key": 2119518,
+      "badge": "gozlem",
+      "badge_label": "Gözlem kaydı (örnek)",
+      "is_placeholder": true,
+      "stamp": "Örnek — kanıt değil",
+      "summary": "PH.6 ile gelecek GBIF CC0/CC-BY konum gözlemi (occurrence) rozetini örnekleyen prototip kartı.",
+      "evidence_rows": [
+        {
+          "paper_id": 0,
+          "title": "Prototip GBIF CC0/CC-BY yer tutucusu (PH.6 bekleniyor)",
+          "page_no": 1,
+          "quote_span": "Örnek — kanıt değil: konum gözlemi rozeti ve koordinat belirsizliği örneği.",
+          "extraction_method": "prototype-placeholder",
+          "source_url": "",
+          "mention_type": "presence"
+        }
+      ],
+      "license_id": "CC-BY-4.0",
+      "attribution": "Prototip GBIF örnek gösterimi"
+    },
+    {
+      "key": "taxon:microchironomus_deribae",
+      "kind": "taxon",
+      "zone": "unproven",
+      "name_tr": "Tatarcık Larvası",
+      "scientific_name": "Microchironomus deribae",
+      "rank": "species",
+      "gbif_key": 1448302,
+      "badge": "literatur",
+      "badge_label": "Literatür (örnek)",
+      "is_placeholder": true,
+      "stamp": "Örnek — kanıt değil",
+      "summary": "Bölge kanıtı olmayan canlıların rastgele su sütununa değil, kenardaki 'Bölgesi kanıtlanmamış' şeridine konduğunu örnekler.",
+      "evidence_rows": [
+        {
+          "paper_id": 668233,
+          "title": "Van Gölü Kıyı Habitatlarında Notonecta viridis Delcourt, 1909",
+          "page_no": 1,
+          "quote_span": "Örnek — kanıt değil: bölge ataması alıntı olmadan yapılmaz.",
+          "extraction_method": "prototype-placeholder",
+          "source_url": "",
+          "mention_type": "presence"
+        }
+      ],
+      "license_id": "CC0-1.0",
+      "attribution": "Prototip SVG çizimi (HydroIndex)"
+    }
+  ]
+}

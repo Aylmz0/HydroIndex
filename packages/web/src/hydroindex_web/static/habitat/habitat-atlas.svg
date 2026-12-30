@@ -1,0 +1,402 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="icon-algae" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="algae-cell-lit" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#C9ED9A" />
+      <stop offset="48%" stop-color="#8BCB6C" />
+      <stop offset="100%" stop-color="#3F7F43" />
+    </linearGradient>
+    <linearGradient id="algae-cell-shade" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+      <stop offset="0%" stop-color="#A8D878" />
+      <stop offset="55%" stop-color="#6FAF58" />
+      <stop offset="100%" stop-color="#2B5E3A" />
+    </linearGradient>
+    <linearGradient id="algae-diatom" x1="0.1" y1="0.12" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#D8F0BC" />
+      <stop offset="50%" stop-color="#9AD07A" />
+      <stop offset="100%" stop-color="#467F47" />
+    </linearGradient>
+    <linearGradient id="algae-filament" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#B7E38B" />
+      <stop offset="55%" stop-color="#75B45F" />
+      <stop offset="100%" stop-color="#356C40" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="111" rx="34" ry="6.5" fill="#1B363C" fill-opacity="0.18" /><circle xmlns="http://www.w3.org/2000/svg" cx="58" cy="60" r="46" fill="#A8D878" fill-opacity="0.10" /><g xmlns="http://www.w3.org/2000/svg" stroke="#2B3F2E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 46 L52 42 L58 48 L56 56 L48 59 L41 54 Z" fill="url(#algae-cell-lit)" />
+    <path d="M34 36 L41 32 L47 36 L46 44 L38 47 L32 42 Z" fill="url(#algae-cell-shade)" />
+    <path d="M33 52 L39 49 L45 52 L45 59 L38 62 L32 58 Z" fill="url(#algae-cell-lit)" />
+    <path d="M45 63 L51 60 L57 64 L56 71 L49 73 L44 69 Z" fill="url(#algae-cell-shade)" />
+    <path d="M57 38 L63 35 L69 39 L68 46 L61 48 L55 44 Z" fill="url(#algae-cell-lit)" />
+    <path d="M47 27 L53 25 L58 29 L56 35 L50 36 L45 32 Z" fill="url(#algae-cell-shade)" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#EAF8CE" fill-opacity="0.66">
+    <circle cx="44" cy="46" r="2.4" />
+    <circle cx="36" cy="37" r="1.9" />
+    <circle cx="35" cy="53" r="1.8" />
+    <circle cx="47" cy="64" r="1.8" />
+    <circle cx="59" cy="39" r="1.9" />
+    <circle cx="49" cy="28" r="1.6" />
+  </g><g xmlns="http://www.w3.org/2000/svg" stroke="#2B3F2E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="76" cy="34" rx="6" ry="4.4" fill="url(#algae-cell-lit)" />
+    <ellipse cx="87" cy="33" rx="6" ry="4.4" fill="url(#algae-cell-shade)" />
+    <ellipse cx="98" cy="32" rx="6" ry="4.4" fill="url(#algae-cell-lit)" />
+    <ellipse cx="109" cy="31" rx="6" ry="4.4" fill="url(#algae-cell-shade)" />
+  </g><g xmlns="http://www.w3.org/2000/svg" stroke="#2B3F2E" stroke-width="2" stroke-linejoin="round">
+    <path d="M71 84 C81 78 92 72 104 64 C108 61 111 62 110 67 C103 78 92 86 78 92 C72 94 69 89 71 84 Z" fill="url(#algae-diatom)" />
+    <path d="M76 84 C86 79 95 74 104 68" fill="none" stroke="#EFFAD9" stroke-opacity="0.7" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M80 87 L84 92 M87 82 L91 87 M94 77 L98 82" fill="none" stroke="#2B3F2E" stroke-opacity="0.4" stroke-width="1.2" />
+  </g><g xmlns="http://www.w3.org/2000/svg" stroke="#2B3F2E" stroke-width="2">
+    <circle cx="55" cy="80" r="5" fill="url(#algae-filament)" />
+    <circle cx="48" cy="87" r="5" fill="url(#algae-filament)" />
+    <circle cx="43" cy="95" r="5" fill="url(#algae-filament)" />
+    <circle cx="36" cy="101" r="4.6" fill="url(#algae-filament)" />
+    <circle cx="29" cy="106" r="4.2" fill="url(#algae-filament)" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#EAF8CE" fill-opacity="0.7">
+    <circle cx="55" cy="79" r="1.5" />
+    <circle cx="48" cy="86" r="1.5" />
+    <circle cx="43" cy="94" r="1.4" />
+    <circle cx="36" cy="100" r="1.3" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#2B3F2E" fill-opacity="0.55">
+    <circle cx="80" cy="34" r="1.3" />
+    <circle cx="90" cy="33" r="1.3" />
+    <circle cx="101" cy="32" r="1.3" />
+    <circle cx="107" cy="31" r="1.2" />
+  </g></symbol>
+  <symbol id="icon-bird" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="bird-body" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="58%" stop-color="#E8F0F2" />
+      <stop offset="100%" stop-color="#AFC3CA" />
+    </linearGradient>
+    <linearGradient id="bird-wing" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#DCE7EB" />
+      <stop offset="52%" stop-color="#8FA5AF" />
+      <stop offset="100%" stop-color="#556D79" />
+    </linearGradient>
+    <linearGradient id="bird-tip" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#5B737E" />
+      <stop offset="55%" stop-color="#34505B" />
+      <stop offset="100%" stop-color="#1B363C" />
+    </linearGradient>
+    <linearGradient id="bird-belly" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="60%" stop-color="#F1F5F5" />
+      <stop offset="100%" stop-color="#D7E1E4" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="62" cy="112" rx="30" ry="5" fill="#1B363C" fill-opacity="0.14" /><path xmlns="http://www.w3.org/2000/svg" d="M31 79 L14 86 L24 75 L16 71 L36 66 Z" fill="url(#bird-wing)" stroke="#1B363C" stroke-width="2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M61 59 C51 44 35 27 20 18 C24 32 33 49 47 62 C52 66 58 65 61 59 Z" fill="url(#bird-wing)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M20 18 C23 25 27 33 32 40 C29 30 26 23 20 18 Z" fill="url(#bird-tip)" stroke="#1B363C" stroke-width="1.6" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M66 62 C76 76 84 90 88 104 C72 95 62 80 58 66 C59 61 63 60 66 62 Z" fill="url(#bird-wing)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M88 104 C80 98 73 89 68 80 C74 90 81 98 88 104 Z" fill="url(#bird-tip)" stroke="#1B363C" stroke-width="1.6" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M32 78 C42 68 58 62 72 60 C82 58 90 54 94 50 C98 47 102 47 105 50 C108 53 106 58 101 61 C93 67 80 72 70 76 C58 81 42 84 32 82 Z" fill="url(#bird-body)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M38 78 C50 72 66 67 80 64 C70 70 56 77 44 80 Z" fill="url(#bird-belly)" fill-opacity="0.85" /><circle xmlns="http://www.w3.org/2000/svg" cx="97" cy="51" r="7.5" fill="url(#bird-body)" stroke="#1B363C" stroke-width="2.2" /><path xmlns="http://www.w3.org/2000/svg" d="M103 48 L118 51 L102 56 Z" fill="#6E8791" stroke="#1B363C" stroke-width="1.8" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M101 55 L113 52" fill="none" stroke="#1B363C" stroke-opacity="0.55" stroke-width="1.2" /><circle xmlns="http://www.w3.org/2000/svg" cx="99" cy="49" r="1.8" fill="#1B363C" /><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1B363C" stroke-opacity="0.42" stroke-width="1.1" stroke-linecap="round">
+    <path d="M42 56 L30 32 M48 58 L38 36 M54 60 L46 40" />
+    <path d="M68 70 L78 88 M65 68 L73 84" />
+    <path d="M44 76 L34 72 M52 73 L44 68 M60 70 L54 65" />
+  </g><path xmlns="http://www.w3.org/2000/svg" d="M40 72 C48 66 58 62 68 60" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round" /></symbol>
+  <symbol id="icon-buoy" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="buoy-collar" x1="0.12" y1="0.1" x2="0.88" y2="0.9">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#D9E3E5" />
+      <stop offset="100%" stop-color="#8FAEB5" />
+    </linearGradient>
+    <linearGradient id="buoy-shell" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#F6E3A6" />
+      <stop offset="52%" stop-color="#E6B84C" />
+      <stop offset="100%" stop-color="#B07F22" />
+    </linearGradient>
+    <linearGradient id="buoy-mast" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#EFF4F5" />
+      <stop offset="55%" stop-color="#C6D4D8" />
+      <stop offset="100%" stop-color="#7E989F" />
+    </linearGradient>
+    <linearGradient id="buoy-solar" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#5A8FA6" />
+      <stop offset="52%" stop-color="#2D6279" />
+      <stop offset="100%" stop-color="#173C4E" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="108" rx="38" ry="7" fill="#1B363C" fill-opacity="0.16" /><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1B363C" stroke-opacity="0.35" stroke-width="1.4" stroke-linecap="round">
+    <path d="M18 94 C28 88 38 88 48 94" />
+    <path d="M80 94 C90 88 100 88 110 94" />
+    <path d="M28 101 C38 96 48 96 58 101" />
+    <path d="M72 101 C82 96 92 96 102 101" />
+  </g><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="90" rx="30" ry="10" fill="url(#buoy-collar)" stroke="#1B363C" stroke-width="2.2" /><path xmlns="http://www.w3.org/2000/svg" d="M34 88 C36 78 46 72 64 72 C82 72 92 78 94 88" fill="url(#buoy-shell)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M40 84 C46 78 54 76 64 76 C74 76 82 78 88 84" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round" /><path xmlns="http://www.w3.org/2000/svg" d="M52 74 L76 74 L73 40 L55 40 Z" fill="url(#buoy-mast)" stroke="#1B363C" stroke-width="2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M55 58 L73 58 M54 48 L74 48" fill="none" stroke="#1B363C" stroke-opacity="0.42" stroke-width="1.2" /><path xmlns="http://www.w3.org/2000/svg" d="M42 84 L58 58 M86 84 L70 58" fill="none" stroke="#1B363C" stroke-width="2.2" stroke-linecap="round" /><path xmlns="http://www.w3.org/2000/svg" d="M72 44 L92 36 L98 46 L78 54 Z" fill="url(#buoy-solar)" stroke="#1B363C" stroke-width="2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M79 44 L84 40 M84 47 L89 43 M76 51 L81 47" fill="none" stroke="#8FC0D2" stroke-opacity="0.7" stroke-width="1" /><rect xmlns="http://www.w3.org/2000/svg" x="56" y="26" width="16" height="12" rx="2" fill="url(#buoy-mast)" stroke="#1B363C" stroke-width="2" /><path xmlns="http://www.w3.org/2000/svg" d="M58 34 L58 38 L70 38 L70 34" fill="none" stroke="#1B363C" stroke-width="1.6" /><path xmlns="http://www.w3.org/2000/svg" d="M64 26 L64 16" fill="none" stroke="#1B363C" stroke-width="2" stroke-linecap="round" /><circle xmlns="http://www.w3.org/2000/svg" cx="64" cy="14" r="3.2" fill="#E6B84C" stroke="#1B363C" stroke-width="1.6" /><path xmlns="http://www.w3.org/2000/svg" d="M70 22 L78 12" fill="none" stroke="#1B363C" stroke-width="1.6" stroke-linecap="round" /><circle xmlns="http://www.w3.org/2000/svg" cx="79" cy="11" r="2" fill="#B54921" stroke="#1B363C" stroke-width="1.2" /></symbol>
+  <symbol id="icon-conifer" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="conifer-canopy" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#67A77A" />
+      <stop offset="48%" stop-color="#3F7F5B" />
+      <stop offset="100%" stop-color="#25533D" />
+    </linearGradient>
+    <linearGradient id="conifer-canopy-dark" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#4C8C64" />
+      <stop offset="52%" stop-color="#306B50" />
+      <stop offset="100%" stop-color="#1E4634" />
+    </linearGradient>
+    <linearGradient id="conifer-trunk" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#9A7050" />
+      <stop offset="55%" stop-color="#6E4B32" />
+      <stop offset="100%" stop-color="#432B1D" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="108" rx="38" ry="4" fill="#1B363C" fill-opacity="0.16" /><path xmlns="http://www.w3.org/2000/svg" d="M59 112 L59 44 L69 44 L69 112 Z" fill="url(#conifer-trunk)" stroke="#2B3F2E" stroke-width="2" /><path xmlns="http://www.w3.org/2000/svg" d="M59 78 L49 84 M69 70 L80 76 M59 96 L48 102 M69 92 L81 98" fill="none" stroke="#432B1D" stroke-opacity="0.62" stroke-width="1.6" stroke-linecap="round" /><g xmlns="http://www.w3.org/2000/svg" stroke="#2B3F2E" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M64 62 L25 106 L40 101 L47 109 L55 102 L64 111 L73 102 L81 109 L88 101 L103 106 Z" fill="url(#conifer-canopy-dark)" />
+    <path d="M64 46 L33 88 L46 83 L51 91 L58 84 L64 92 L70 84 L77 91 L82 83 L95 88 Z" fill="url(#conifer-canopy)" />
+    <path d="M64 31 L42 66 L52 63 L56 69 L60 64 L64 71 L68 64 L72 69 L76 63 L86 66 Z" fill="url(#conifer-canopy-dark)" />
+    <path d="M64 16 L50 45 L58 42 L60 48 L64 44 L68 48 L70 42 L78 45 Z" fill="url(#conifer-canopy)" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#234A36" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round">
+    <path d="M64 70 L38 96 M64 70 L48 97 M64 70 L58 99 M64 70 L70 99 M64 70 L80 97 M64 70 L90 96" />
+    <path d="M64 52 L44 80 M64 52 L52 82 M64 52 L60 84 M64 52 L68 84 M64 52 L76 82 M64 52 L84 80" />
+    <path d="M64 37 L48 60 M64 37 L55 62 M64 37 L62 63 M64 37 L66 63 M64 37 L73 62 M64 37 L80 60" />
+    <path d="M64 21 L54 40 M64 21 L59 42 M64 21 L69 42 M64 21 L74 40" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#8CC59A" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="round">
+    <path d="M64 67 L31 101 M64 51 L39 84 M64 36 L48 61 M64 21 L56 40" />
+  </g></symbol>
+  <symbol id="icon-fish" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="fish-body" x1="0.15" y1="0.08" x2="0.85" y2="0.94">
+      <stop offset="0%" stop-color="#3E6B72" />
+      <stop offset="34%" stop-color="#5B8E94" />
+      <stop offset="68%" stop-color="#A9C4C3" />
+      <stop offset="88%" stop-color="#E08B67" />
+      <stop offset="100%" stop-color="#C97254" />
+    </linearGradient>
+    <linearGradient id="fish-fin" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#F0A47F" />
+      <stop offset="55%" stop-color="#D28161" />
+      <stop offset="100%" stop-color="#A7553F" />
+    </linearGradient>
+    <linearGradient id="fish-back" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#365F66" />
+      <stop offset="55%" stop-color="#4E7D84" />
+      <stop offset="100%" stop-color="#6E999D" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="107" rx="38" ry="5" fill="#1B363C" fill-opacity="0.12" /><path xmlns="http://www.w3.org/2000/svg" d="M61 45 C65 30 74 24 83 25 C81 33 83 40 83 45 Z" fill="url(#fish-fin)" stroke="#1B363C" stroke-width="1.8" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M68 43 L71 29 M74 43 L77 27 M79 44 L81 31" fill="none" stroke="#1B363C" stroke-opacity="0.42" stroke-width="1" /><path xmlns="http://www.w3.org/2000/svg" d="M93 48 C96 42 100 41 102 44 C100 47 98 50 97 53 Z" fill="url(#fish-fin)" stroke="#1B363C" stroke-width="1.6" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M20 66 C23 55 36 46 55 44 C74 42 92 48 104 58 L118 48 L113 64 L119 80 L104 70 C93 79 76 84 57 83 C37 82 24 76 20 66 Z" fill="url(#fish-body)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M27 58 C40 50 58 47 76 48 C88 49 97 53 104 58 C94 55 82 53 68 53 C52 53 38 55 27 58 Z" fill="url(#fish-back)" fill-opacity="0.72" /><path xmlns="http://www.w3.org/2000/svg" d="M31 76 C44 82 62 85 80 82 C92 80 101 75 106 70 C97 78 82 82 64 82 C49 82 38 80 31 76 Z" fill="#E08B67" fill-opacity="0.62" /><path xmlns="http://www.w3.org/2000/svg" d="M42 70 C38 80 42 88 50 90 C50 82 48 75 46 70 Z" fill="url(#fish-fin)" stroke="#1B363C" stroke-width="1.7" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M60 81 C58 90 62 95 68 96 C68 89 66 84 64 82 Z" fill="url(#fish-fin)" stroke="#1B363C" stroke-width="1.6" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M84 79 C86 88 92 92 98 92 C96 85 92 80 90 78 Z" fill="url(#fish-fin)" stroke="#1B363C" stroke-width="1.6" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M113 50 L118 62 L114 76" fill="none" stroke="#1B363C" stroke-opacity="0.42" stroke-width="1.2" /><path xmlns="http://www.w3.org/2000/svg" d="M38 48 C33 56 33 69 38 78" fill="none" stroke="#1B363C" stroke-width="1.8" stroke-linecap="round" /><path xmlns="http://www.w3.org/2000/svg" d="M20 66 C25 64 31 64 35 66" fill="none" stroke="#1B363C" stroke-width="1.8" stroke-linecap="round" /><circle xmlns="http://www.w3.org/2000/svg" cx="32" cy="60" r="3.6" fill="#EAF3F2" stroke="#1B363C" stroke-width="1.6" /><circle xmlns="http://www.w3.org/2000/svg" cx="31.4" cy="60" r="1.9" fill="#12282D" /><path xmlns="http://www.w3.org/2000/svg" d="M44 63 C62 60 82 60 101 62" fill="none" stroke="#1B363C" stroke-opacity="0.4" stroke-width="1.4" stroke-dasharray="4 3" /><g xmlns="http://www.w3.org/2000/svg" fill="#2F4E52" fill-opacity="0.55">
+    <circle cx="51" cy="55" r="1.5" /><circle cx="58" cy="52" r="1.3" />
+    <circle cx="65" cy="57" r="1.7" /><circle cx="72" cy="53" r="1.4" />
+    <circle cx="79" cy="58" r="1.6" /><circle cx="86" cy="54" r="1.3" />
+    <circle cx="92" cy="60" r="1.5" /><circle cx="60" cy="63" r="1.2" />
+    <circle cx="69" cy="64" r="1.4" /><circle cx="78" cy="65" r="1.2" />
+    <circle cx="88" cy="66" r="1.3" /><circle cx="55" cy="60" r="1.1" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#F7E7D8" fill-opacity="0.65">
+    <circle cx="48" cy="72" r="1.2" /><circle cx="55" cy="76" r="1.3" />
+    <circle cx="64" cy="78" r="1.1" /><circle cx="73" cy="76" r="1.2" />
+  </g></symbol>
+  <symbol id="icon-insect" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="insect-wing" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#F2FBFC" />
+      <stop offset="52%" stop-color="#D6EDF0" />
+      <stop offset="100%" stop-color="#A9CDD3" />
+    </linearGradient>
+    <linearGradient id="insect-body" x1="0.12" y1="0.1" x2="0.88" y2="0.9">
+      <stop offset="0%" stop-color="#C39A6B" />
+      <stop offset="55%" stop-color="#9C7A54" />
+      <stop offset="100%" stop-color="#61452D" />
+    </linearGradient>
+    <linearGradient id="insect-abdomen" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#C9A176" />
+      <stop offset="55%" stop-color="#98724C" />
+      <stop offset="100%" stop-color="#5A4029" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="112" rx="26" ry="4.5" fill="#1B363C" fill-opacity="0.13" /><g xmlns="http://www.w3.org/2000/svg" stroke="#3F2E22" stroke-width="1.6" stroke-linejoin="round" fill="url(#insect-wing)" fill-opacity="0.65">
+    <path d="M63 51 C73 38 88 25 106 18 C102 30 94 42 84 51 C77 57 69 56 63 51 Z" />
+    <path d="M61 53 C51 40 35 27 18 20 C22 32 31 44 42 52 C49 57 57 57 61 53 Z" />
+    <path d="M65 55 C74 52 86 50 98 52 C92 58 80 62 69 61 C65 61 63 58 65 55 Z" />
+    <path d="M59 56 C50 54 38 53 28 55 C34 61 46 64 57 62 C60 61 62 58 59 56 Z" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3F2E22" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round">
+    <path d="M64 51 C74 40 88 28 104 20 M66 49 C78 41 92 32 104 24 M70 46 C82 40 94 34 102 30" />
+    <path d="M60 53 C50 42 36 30 20 22 M59 51 C48 44 34 36 23 28 M56 49 C46 44 36 38 28 33" />
+    <path d="M66 56 C78 55 88 54 96 54 M63 58 C74 59 83 60 90 60" />
+  </g><path xmlns="http://www.w3.org/2000/svg" d="M55 45 C52 39 48 33 43 29" fill="none" stroke="#3F2E22" stroke-width="1.6" stroke-linecap="round" /><path xmlns="http://www.w3.org/2000/svg" d="M61 43 C61 36 63 29 67 23" fill="none" stroke="#3F2E22" stroke-width="1.6" stroke-linecap="round" /><ellipse xmlns="http://www.w3.org/2000/svg" cx="62" cy="52" rx="9" ry="11" fill="url(#insect-body)" stroke="#3F2E22" stroke-width="2.2" /><circle xmlns="http://www.w3.org/2000/svg" cx="57" cy="43" r="6" fill="url(#insect-body)" stroke="#3F2E22" stroke-width="2" /><circle xmlns="http://www.w3.org/2000/svg" cx="54.5" cy="41" r="2.4" fill="#3F2E22" /><circle xmlns="http://www.w3.org/2000/svg" cx="60" cy="40.5" r="1.7" fill="#3F2E22" /><path xmlns="http://www.w3.org/2000/svg" d="M67 58 C74 66 80 78 84 92 C85 97 83 101 80 103 C78 92 73 78 66 66 Z" fill="url(#insect-abdomen)" stroke="#3F2E22" stroke-width="2.2" stroke-linejoin="round" /><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3F2E22" stroke-opacity="0.62" stroke-width="1.3">
+    <path d="M68 66 L75 66 M70 73 L78 74 M73 81 L81 83 M76 89 L82 92" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3F2E22" stroke-width="1.5" stroke-linecap="round">
+    <path d="M55 59 L46 68 L42 80 M59 62 L54 74 L53 84 M64 63 L64 76 L68 84" />
+    <path d="M80 103 L86 112 M80 103 L76 113 M80 103 L91 108" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#E9D8BE" fill-opacity="0.6">
+    <circle cx="59" cy="50" r="1.6" />
+    <circle cx="57" cy="56" r="1.4" />
+  </g></symbol>
+  <symbol id="icon-macrophyte" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="macrophyte-leaf-grad" x1="0.9" y1="0.1" x2="0.1" y2="0.9">
+      <stop offset="0%" stop-color="#8FC77C" />
+      <stop offset="55%" stop-color="#5D9B60" />
+      <stop offset="100%" stop-color="#326B47" />
+    </linearGradient>
+    <linearGradient id="macrophyte-stem-grad" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#73AD6E" />
+      <stop offset="55%" stop-color="#4A8A58" />
+      <stop offset="100%" stop-color="#2E6545" />
+    </linearGradient>
+    <linearGradient id="macrophyte-root-grad" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#8B6A4A" />
+      <stop offset="55%" stop-color="#6E4B32" />
+      <stop offset="100%" stop-color="#432B1D" />
+    </linearGradient>
+    <path id="macrophyte-leaf-shape" d="M0 0 C-6 -4 -14 -4 -21 -1 L-18 1 L-15 -1 L-12 2 L-9 0 L-6 3 L-3 1 Z" />
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="112" rx="34" ry="5.5" fill="#1B363C" fill-opacity="0.18" /><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="url(#macrophyte-root-grad)" stroke-width="2.4" stroke-linecap="round">
+    <path d="M64 108 C56 112 48 114 40 113" />
+    <path d="M64 108 C72 112 80 114 88 113" />
+    <path d="M64 108 C62 114 60 117 56 119" />
+    <path d="M64 108 C68 114 72 116 76 118" />
+    <path d="M78 108 C84 112 92 113 98 111" />
+    <path d="M50 108 C44 112 38 112 33 110" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round">
+    <path d="M63 110 C61 88 60 66 59 46 C58 34 59 26 62 20" stroke="#2B3F2E" stroke-width="5.2" />
+    <path d="M63 110 C61 88 60 66 59 46 C58 34 59 26 62 20" stroke="url(#macrophyte-stem-grad)" stroke-width="2.6" />
+    <path d="M78 110 C79 88 82 64 86 42" stroke="#2B3F2E" stroke-width="5.2" />
+    <path d="M78 110 C79 88 82 64 86 42" stroke="url(#macrophyte-stem-grad)" stroke-width="2.6" />
+    <path d="M50 110 C47 94 46 80 45 66" stroke="#2B3F2E" stroke-width="4.6" />
+    <path d="M50 110 C47 94 46 80 45 66" stroke="url(#macrophyte-stem-grad)" stroke-width="2.2" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="url(#macrophyte-leaf-grad)" stroke="#2B3F2E" stroke-width="1.8" stroke-linejoin="round">
+    <use href="#macrophyte-leaf-shape" transform="translate(61 92) rotate(-24)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(61 92) rotate(28) scale(0.92)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(61 92) rotate(156) scale(0.86)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(60 78) rotate(-30) scale(1.05)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(60 78) rotate(24)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(60 78) rotate(150) scale(0.9)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(60 78) rotate(208) scale(0.82)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(59 64) rotate(-20)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(59 64) rotate(30) scale(1.02)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(59 64) rotate(158) scale(0.88)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(59 50) rotate(-28) scale(0.94)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(59 50) rotate(22)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(59 50) rotate(202) scale(0.84)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(60 36) rotate(-32) scale(0.82)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(60 36) rotate(26) scale(0.86)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(61 28) rotate(-38) scale(0.72)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(61 28) rotate(30) scale(0.72)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(79 94) rotate(-18) scale(0.95)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(79 94) rotate(30) scale(0.9)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(80 80) rotate(-26) scale(0.92)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(80 80) rotate(26) scale(0.96)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(81 66) rotate(-22) scale(0.86)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(82 66) rotate(30) scale(0.9)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(84 52) rotate(-28) scale(0.8)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(85 52) rotate(24) scale(0.84)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(85 44) rotate(-34) scale(0.7)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(48 96) rotate(-20) scale(0.86)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(48 96) rotate(30) scale(0.82)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(47 82) rotate(-26) scale(0.78)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(47 82) rotate(26) scale(0.8)" />
+    <use href="#macrophyte-leaf-shape" transform="translate(46 70) rotate(-30) scale(0.68)" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#8FC77C" fill-opacity="0.7">
+    <circle cx="62" cy="19" r="2.2" />
+    <circle cx="86" cy="41" r="2" />
+    <circle cx="45" cy="65" r="1.8" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#D8EBC8" stroke-opacity="0.55" stroke-width="1" stroke-linecap="round">
+    <path d="M62 104 C61 84 60 62 60 42" />
+    <path d="M78 104 C80 84 82 62 85 46" />
+  </g></symbol>
+  <symbol id="icon-microbial_mat" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="microbial_mat-olive" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#8AA463" />
+      <stop offset="52%" stop-color="#5E7843" />
+      <stop offset="100%" stop-color="#394E2C" />
+    </linearGradient>
+    <linearGradient id="microbial_mat-ochre" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#E0B278" />
+      <stop offset="52%" stop-color="#C48F56" />
+      <stop offset="100%" stop-color="#8F6034" />
+    </linearGradient>
+    <linearGradient id="microbial_mat-silt" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#6B513C" />
+      <stop offset="55%" stop-color="#4A3728" />
+      <stop offset="100%" stop-color="#2C2017" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="110" rx="48" ry="5" fill="#1B363C" fill-opacity="0.16" /><path xmlns="http://www.w3.org/2000/svg" d="M12 104 C22 98 30 101 40 97 C50 93 58 98 68 95 C78 92 88 98 98 95 C106 93 112 96 116 98 L116 110 L12 110 Z" fill="url(#microbial_mat-silt)" stroke="#3F2E22" stroke-width="2.2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M12 92 C22 86 32 91 42 86 C52 81 60 88 70 83 C80 78 90 86 100 82 C106 80 112 83 116 85 L116 102 C106 99 96 103 86 101 C76 99 66 104 56 102 C46 100 34 105 24 102 C19 100 15 101 12 102 Z" fill="url(#microbial_mat-ochre)" stroke="#3F2E22" stroke-width="2.2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M12 82 C22 74 32 80 42 74 C52 68 60 76 70 70 C80 64 90 73 100 68 C106 65 112 68 116 71 L116 92 C106 88 96 94 86 90 C76 86 66 94 56 90 C46 86 34 93 24 89 C19 87 15 88 12 90 Z" fill="url(#microbial_mat-olive)" stroke="#3F2E22" stroke-width="2.4" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M14 81 C24 74 33 79 43 73 C53 67 61 75 71 69 C81 63 91 72 101 67 C107 64 112 67 115 70" fill="none" stroke="#A8C27E" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round" /><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3F2E22" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round">
+    <path d="M18 98 C30 95 42 98 54 95 C68 92 82 97 96 94" />
+    <path d="M20 87 C32 82 44 86 56 81 C68 76 82 82 96 78" />
+    <path d="M26 76 C38 70 50 76 62 71 C74 66 86 72 100 69" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#44552F" stroke-width="1.8" stroke-linecap="round">
+    <path d="M34 74 C33 68 31 64 29 60" />
+    <path d="M36 74 C38 69 40 65 43 62" />
+    <path d="M62 70 C61 63 59 59 57 55" />
+    <path d="M64 70 C66 65 69 61 72 58" />
+    <path d="M92 68 C91 62 89 58 87 54" />
+    <path d="M94 68 C96 63 99 60 102 57" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#8AA463" fill-opacity="0.85">
+    <circle cx="29" cy="59" r="2" />
+    <circle cx="43" cy="61" r="1.8" />
+    <circle cx="57" cy="54" r="2" />
+    <circle cx="72" cy="57" r="1.8" />
+    <circle cx="87" cy="53" r="1.9" />
+    <circle cx="102" cy="56" r="1.7" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#E7C48D" fill-opacity="0.55">
+    <circle cx="28" cy="92" r="1.8" /><circle cx="46" cy="96" r="1.4" />
+    <circle cx="70" cy="90" r="1.6" /><circle cx="90" cy="93" r="1.3" />
+    <circle cx="108" cy="88" r="1.2" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#8FAE66" fill-opacity="0.4">
+    <circle cx="40" cy="84" r="2.2" /><circle cx="60" cy="80" r="1.8" />
+    <circle cx="84" cy="78" r="2" /><circle cx="104" cy="76" r="1.6" />
+  </g></symbol>
+  <symbol id="icon-microbialite" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="microbialite-band" x1="0.12" y1="0.1" x2="0.88" y2="0.92">
+      <stop offset="0%" stop-color="#E3C69C" />
+      <stop offset="52%" stop-color="#C9A77C" />
+      <stop offset="100%" stop-color="#8F6A45" />
+    </linearGradient>
+    <linearGradient id="microbialite-band-dark" x1="0.12" y1="0.1" x2="0.88" y2="0.92">
+      <stop offset="0%" stop-color="#C9A77C" />
+      <stop offset="55%" stop-color="#A47C55" />
+      <stop offset="100%" stop-color="#6E4B32" />
+    </linearGradient>
+    <linearGradient id="microbialite-cap" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#EEDDBC" />
+      <stop offset="55%" stop-color="#D8BA92" />
+      <stop offset="100%" stop-color="#B08A5F" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="110" rx="46" ry="6" fill="#1B363C" fill-opacity="0.16" /><path xmlns="http://www.w3.org/2000/svg" d="M8 106 C8 94 16 84 28 82 C40 84 48 94 48 106 Z" fill="url(#microbialite-band-dark)" stroke="#3F2E22" stroke-width="2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M15 106 C15 97 21 89 28 87 C35 89 41 97 41 106 Z" fill="url(#microbialite-cap)" /><path xmlns="http://www.w3.org/2000/svg" d="M21 106 C21 100 24 95 28 93 C32 95 35 100 35 106 Z" fill="url(#microbialite-band)" /><path xmlns="http://www.w3.org/2000/svg" d="M79 106 C79 88 87 74 99 72 C110 74 117 88 117 106 Z" fill="url(#microbialite-band-dark)" stroke="#3F2E22" stroke-width="2" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M85 106 C85 92 91 81 99 79 C106 81 112 92 112 106 Z" fill="url(#microbialite-band)" /><path xmlns="http://www.w3.org/2000/svg" d="M91 106 C91 96 94 89 99 87 C103 89 107 96 107 106 Z" fill="url(#microbialite-cap)" /><path xmlns="http://www.w3.org/2000/svg" d="M96 106 C96 100 97 95 99 93 C101 95 103 100 103 106 Z" fill="url(#microbialite-band-dark)" /><path xmlns="http://www.w3.org/2000/svg" d="M18 106 C18 74 34 48 58 44 C82 48 98 74 98 106 Z" fill="url(#microbialite-band)" stroke="#3F2E22" stroke-width="2.4" stroke-linejoin="round" /><path xmlns="http://www.w3.org/2000/svg" d="M25 106 C25 78 39 56 58 52 C77 56 91 78 91 106 Z" fill="url(#microbialite-band-dark)" /><path xmlns="http://www.w3.org/2000/svg" d="M32 106 C32 82 44 64 58 60 C72 64 84 82 84 106 Z" fill="url(#microbialite-cap)" /><path xmlns="http://www.w3.org/2000/svg" d="M39 106 C39 88 48 72 58 68 C68 72 77 88 77 106 Z" fill="url(#microbialite-band)" /><path xmlns="http://www.w3.org/2000/svg" d="M46 106 C46 92 52 80 58 76 C64 80 70 92 70 106 Z" fill="url(#microbialite-band-dark)" /><path xmlns="http://www.w3.org/2000/svg" d="M52 106 C52 98 55 90 58 87 C61 90 64 98 64 106 Z" fill="url(#microbialite-cap)" /><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3F2E22" stroke-opacity="0.42" stroke-width="1.2" stroke-linecap="round">
+    <path d="M22 94 C34 88 44 88 52 94" />
+    <path d="M28 84 C38 79 46 79 54 84" />
+    <path d="M34 106 C34 84 46 64 58 60" />
+    <path d="M82 106 C82 94 90 84 99 81" />
+    <path d="M11 104 C20 100 31 100 40 104" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#5E4530" fill-opacity="0.45">
+    <circle cx="40" cy="96" r="1.5" /><circle cx="52" cy="90" r="1.2" />
+    <circle cx="66" cy="88" r="1.4" /><circle cx="74" cy="96" r="1.8" />
+    <circle cx="30" cy="100" r="1.2" /><circle cx="88" cy="98" r="1.4" />
+    <circle cx="103" cy="97" r="1.2" /><circle cx="60" cy="100" r="1.1" />
+  </g><g xmlns="http://www.w3.org/2000/svg" fill="#F0DEBC" fill-opacity="0.5">
+    <circle cx="46" cy="86" r="1.2" /><circle cx="60" cy="78" r="1.1" />
+    <circle cx="70" cy="82" r="1.2" /><circle cx="94" cy="88" r="1.1" />
+  </g></symbol>
+  <symbol id="icon-trait_pin" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="trait_pin-lens" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="58%" stop-color="#E8F0F0" />
+      <stop offset="100%" stop-color="#B6CBCB" />
+    </linearGradient>
+    <linearGradient id="trait_pin-stem" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#F4F6F4" />
+      <stop offset="58%" stop-color="#DCE7E7" />
+      <stop offset="100%" stop-color="#9CB5B6" />
+    </linearGradient>
+    <linearGradient id="trait_pin-ring" x1="0.12" y1="0.1" x2="0.88" y2="0.9">
+      <stop offset="0%" stop-color="#55A7AA" />
+      <stop offset="55%" stop-color="#2D7D82" />
+      <stop offset="100%" stop-color="#17585E" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="110" rx="20" ry="4.5" fill="#1B363C" fill-opacity="0.16" /><path xmlns="http://www.w3.org/2000/svg" d="M57 76 L64 106 L71 76 Z" fill="url(#trait_pin-stem)" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round" /><circle xmlns="http://www.w3.org/2000/svg" cx="64" cy="50" r="31" fill="url(#trait_pin-lens)" stroke="#1B363C" stroke-width="2.4" /><circle xmlns="http://www.w3.org/2000/svg" cx="64" cy="50" r="24" fill="none" stroke="url(#trait_pin-ring)" stroke-width="2.6" /><circle xmlns="http://www.w3.org/2000/svg" cx="64" cy="50" r="16.5" fill="#F4F6F4" fill-opacity="0.65" stroke="#1B363C" stroke-opacity="0.35" stroke-width="1.4" /><g xmlns="http://www.w3.org/2000/svg" stroke="#2D7D82" stroke-width="1.8" stroke-linecap="round">
+    <path d="M64 38 L64 47 M64 53 L64 62 M52 50 L61 50 M67 50 L76 50" />
+  </g><circle xmlns="http://www.w3.org/2000/svg" cx="64" cy="50" r="3.4" fill="#2D7D82" stroke="#1B363C" stroke-width="1.4" /><path xmlns="http://www.w3.org/2000/svg" d="M43 40 C48 31 56 26 65 25" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2.4" stroke-linecap="round" /><path xmlns="http://www.w3.org/2000/svg" d="M78 76 C83 80 86 86 87 92" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round" /></symbol>
+  <symbol id="icon-zooplankton" viewBox="0 0 128 128"><defs xmlns="http://www.w3.org/2000/svg">
+    <linearGradient id="zooplankton-shell" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#F4FDFD" />
+      <stop offset="52%" stop-color="#D4EEF0" />
+      <stop offset="100%" stop-color="#9CCFD4" />
+    </linearGradient>
+    <linearGradient id="zooplankton-head" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#EAF8F9" />
+      <stop offset="55%" stop-color="#C4E5E8" />
+      <stop offset="100%" stop-color="#86BCC3" />
+    </linearGradient>
+    <linearGradient id="zooplankton-pouch" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#DCEEB0" />
+      <stop offset="55%" stop-color="#B5D18A" />
+      <stop offset="100%" stop-color="#7FA568" />
+    </linearGradient>
+  </defs><ellipse xmlns="http://www.w3.org/2000/svg" cx="64" cy="112" rx="26" ry="4.5" fill="#1B363C" fill-opacity="0.13" /><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1B363C" stroke-width="1.6" stroke-linecap="round">
+    <path d="M50 42 C40 32 30 24 20 19" />
+    <path d="M50 44 C41 40 32 36 23 34" />
+    <path d="M50 44 C43 48 36 52 30 55" />
+    <path d="M86 66 C96 70 104 76 110 82" />
+    <path d="M88 74 C97 78 104 84 108 90" />
+  </g><path xmlns="http://www.w3.org/2000/svg" d="M50 44 C58 36 72 36 82 45 C90 52 93 65 88 78 C84 90 77 100 72 108 C67 101 61 97 57 91 C49 81 45 66 47 55 C47 51 48 47 50 44 Z" fill="url(#zooplankton-shell)" fill-opacity="0.82" stroke="#1B363C" stroke-width="2.2" stroke-linejoin="round" /><circle xmlns="http://www.w3.org/2000/svg" cx="49" cy="43" r="10" fill="url(#zooplankton-head)" fill-opacity="0.88" stroke="#1B363C" stroke-width="2" /><circle xmlns="http://www.w3.org/2000/svg" cx="47" cy="41" r="3.2" fill="#1B363C" /><circle xmlns="http://www.w3.org/2000/svg" cx="46.2" cy="40" r="1" fill="#F4FDFD" /><path xmlns="http://www.w3.org/2000/svg" d="M72 108 C77 108 82 106 85 103" fill="none" stroke="#1B363C" stroke-width="2" stroke-linecap="round" /><path xmlns="http://www.w3.org/2000/svg" d="M72 108 C73 111 77 112 80 111 M72 108 C71 111 68 112 65 111" fill="none" stroke="#1B363C" stroke-width="1.2" stroke-linecap="round" /><path xmlns="http://www.w3.org/2000/svg" d="M52 48 C56 62 62 80 69 100" fill="none" stroke="#1B363C" stroke-opacity="0.45" stroke-width="1.4" /><ellipse xmlns="http://www.w3.org/2000/svg" cx="63" cy="79" rx="9.5" ry="12" fill="url(#zooplankton-pouch)" fill-opacity="0.7" stroke="#1B363C" stroke-opacity="0.45" stroke-width="1.2" /><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1B363C" stroke-opacity="0.42" stroke-width="1.2" stroke-linecap="round">
+    <path d="M54 58 C50 62 48 68 48 74" />
+    <path d="M57 70 C51 76 47 82 46 88" />
+    <path d="M61 82 C56 90 52 96 50 101" />
+    <path d="M78 52 C82 60 83 70 80 80" />
+  </g><path xmlns="http://www.w3.org/2000/svg" d="M57 40 C63 34 73 34 80 40 C72 37 64 37 57 40 Z" fill="#FFFFFF" fill-opacity="0.7" /><g xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1B363C" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round">
+    <path d="M56 52 C62 48 70 48 76 52" />
+    <path d="M58 92 C64 94 70 94 76 91" />
+  </g></symbol>
+</svg>

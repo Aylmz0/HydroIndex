@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Keşfet — HydroIndex prototip{% endblock %}
+{% block content %}
+<section class="p04-hero" aria-labelledby="hero-title">
+  <div>
+    <p class="p04-eyebrow">Kanıtlı su atlası · Faz 6 prototipi</p>
+    <h1 id="hero-title">Suyun hikâyesini kaynağına kadar keşfet.</h1>
+    <p class="p04-lead">Bir su varlığı seç, ölçümleri gör, çelişkileri koru ve her sayıyı makale, sayfa ve cümleye götür.</p>
+    <div class="p04-actions">
+      <a class="p04-button" href="{{ url_for('prototype_water_detail') }}?body=1">Van Gölü’nü keşfet</a>
+      <a class="p04-button p04-button-secondary" href="{{ url_for('prototype_research') }}">Bilimsel görünüm</a>
+    </div>
+  </div>
+  <aside class="p04-hero-note" aria-label="Veri kapsamı">
+    <span class="p04-status">Canlı örnek veri</span>
+    <strong>{{ cards|length }}</strong>
+    <span>seçili su varlığı</span>
+    <strong>{{ cards|sum(attribute='measurement_count') }}</strong>
+    <span>kanıtlı ölçüm satırı</span>
+  </aside>
+</section>
+
+<section class="p04-section" aria-labelledby="featured-title">
+  <div class="p04-section-head">
+    <div>
+      <p class="p04-eyebrow">Öne çıkanlar</p>
+      <h2 id="featured-title">Bir göl, birçok kanıt</h2>
+    </div>
+    <p>Genel okur özeti ile ham veri aynı kayıtları kullanır.</p>
+  </div>
+  <div class="p04-card-grid">
+    {% for card in cards %}
+    <article class="p04-card">
+      <div class="p04-card-top">
+        <span class="p04-tag">{{ card.type }}</span>
+        <span class="p04-muted">{{ card.measurement_count }} ölçüm</span>
+      </div>
+      <h3>{{ card.name_tr }}</h3>
+      <dl class="p04-facts">
+        <div><dt>Havza</dt><dd>{{ card.basin or 'Veri yok' }}</dd></div>
+        <div><dt>Alan</dt><dd>{% if card.area_km2 %}{{ '%.0f'|format(card.area_km2) }} km²{% else %}Veri yok{% endif %}</dd></div>
+        <div><dt>Kaynak</dt><dd>{{ card.source_id }}</dd></div>
+      </dl>
+      <a href="{{ url_for('prototype_water_detail') }}?body={{ card.id }}">Detayı ve kanıtı aç →</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="p04-section p04-principles" aria-labelledby="principles-title">
+  <h2 id="principles-title">Atlasın üç kuralı</h2>
+  <div class="p04-card-grid">
+    <article><span class="p04-number">01</span><h3>Kaynak her zaman bir tık uzakta</h3><p>Ölçüm, sayfa, alıntı ve yöntem birlikte görünür.</p></article>
+    <article><span class="p04-number">02</span><h3>Çelişki gizlenmez</h3><p>Farklı değerler ayrı kalır; ortalama üretilmez.</p></article>
+    <article><span class="p04-number">03</span><h3>Eksik veri dürüsttür</h3><p>Alan, rakım veya tür bilgisi yoksa uydurulmaz.</p></article>
+  </div>
+</section>
+{% endblock %}

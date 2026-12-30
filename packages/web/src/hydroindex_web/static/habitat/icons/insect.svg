@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="insect-wing" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#F2FBFC"/>
+      <stop offset="52%" stop-color="#D6EDF0"/>
+      <stop offset="100%" stop-color="#A9CDD3"/>
+    </linearGradient>
+    <linearGradient id="insect-body" x1="0.12" y1="0.1" x2="0.88" y2="0.9">
+      <stop offset="0%" stop-color="#C39A6B"/>
+      <stop offset="55%" stop-color="#9C7A54"/>
+      <stop offset="100%" stop-color="#61452D"/>
+    </linearGradient>
+    <linearGradient id="insect-abdomen" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#C9A176"/>
+      <stop offset="55%" stop-color="#98724C"/>
+      <stop offset="100%" stop-color="#5A4029"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="112" rx="26" ry="4.5" fill="#1B363C" fill-opacity="0.13"/>
+  <g stroke="#3F2E22" stroke-width="1.6" stroke-linejoin="round" fill="url(#insect-wing)" fill-opacity="0.65">
+    <path d="M63 51 C73 38 88 25 106 18 C102 30 94 42 84 51 C77 57 69 56 63 51 Z"/>
+    <path d="M61 53 C51 40 35 27 18 20 C22 32 31 44 42 52 C49 57 57 57 61 53 Z"/>
+    <path d="M65 55 C74 52 86 50 98 52 C92 58 80 62 69 61 C65 61 63 58 65 55 Z"/>
+    <path d="M59 56 C50 54 38 53 28 55 C34 61 46 64 57 62 C60 61 62 58 59 56 Z"/>
+  </g>
+  <g fill="none" stroke="#3F2E22" stroke-opacity="0.5" stroke-width="1" stroke-linecap="round">
+    <path d="M64 51 C74 40 88 28 104 20 M66 49 C78 41 92 32 104 24 M70 46 C82 40 94 34 102 30"/>
+    <path d="M60 53 C50 42 36 30 20 22 M59 51 C48 44 34 36 23 28 M56 49 C46 44 36 38 28 33"/>
+    <path d="M66 56 C78 55 88 54 96 54 M63 58 C74 59 83 60 90 60"/>
+  </g>
+  <path d="M55 45 C52 39 48 33 43 29" fill="none" stroke="#3F2E22" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M61 43 C61 36 63 29 67 23" fill="none" stroke="#3F2E22" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="62" cy="52" rx="9" ry="11" fill="url(#insect-body)" stroke="#3F2E22" stroke-width="2.2"/>
+  <circle cx="57" cy="43" r="6" fill="url(#insect-body)" stroke="#3F2E22" stroke-width="2"/>
+  <circle cx="54.5" cy="41" r="2.4" fill="#3F2E22"/>
+  <circle cx="60" cy="40.5" r="1.7" fill="#3F2E22"/>
+  <path d="M67 58 C74 66 80 78 84 92 C85 97 83 101 80 103 C78 92 73 78 66 66 Z" fill="url(#insect-abdomen)" stroke="#3F2E22" stroke-width="2.2" stroke-linejoin="round"/>
+  <g fill="none" stroke="#3F2E22" stroke-opacity="0.62" stroke-width="1.3">
+    <path d="M68 66 L75 66 M70 73 L78 74 M73 81 L81 83 M76 89 L82 92"/>
+  </g>
+  <g fill="none" stroke="#3F2E22" stroke-width="1.5" stroke-linecap="round">
+    <path d="M55 59 L46 68 L42 80 M59 62 L54 74 L53 84 M64 63 L64 76 L68 84"/>
+    <path d="M80 103 L86 112 M80 103 L76 113 M80 103 L91 108"/>
+  </g>
+  <g fill="#E9D8BE" fill-opacity="0.6">
+    <circle cx="59" cy="50" r="1.6"/>
+    <circle cx="57" cy="56" r="1.4"/>
+  </g>
+</svg>

@@ -1,0 +1,705 @@
+/* ============================================================================
+   HydroIndex — Digital Twin Interactive Affordance & Hotspot UX Stylesheet
+   Drop-in companion to tokens-liquid-glass-v4.css & liquid-glass-surfaces.css
+   for Svelte 5 route /ikiz/[id].
+
+   Mobile GPU Performance Budget (STRICT):
+     - ZERO filter: blur(74px) on .lg-plume; soft radial-gradient falloff only.
+     - ZERO filter: blur(...) on .lg-bokeh.
+     - Mobile (<= 768px): computed --lg-blur strictly 10px (with theme specificity).
+     - ZERO nested backdrop-filter inside any .lg-surface container.
+     - Compositor-only motion (transform, opacity) + prefers-reduced-motion freeze.
+   License: CC0-1.0
+   ========================================================================== */
+
+:root,
+html[data-theme='light'],
+html[data-theme='sunlit-aqua'] {
+  --twin-atlas-url: url('/entity-workshop/entity-atlas-v4.webp');
+  --twin-halo-inner: #7CE4F0;
+  --twin-halo-outer: #58BEC0;
+  --twin-halo-glow: rgba(124, 228, 240, 0.42);
+  --twin-pin-bg: linear-gradient(152deg, rgba(255, 255, 255, 0.24) 0%, rgba(214, 248, 255, 0.08) 54%, rgba(162, 240, 252, 0.14) 100%), rgba(4, 38, 56, 0.56);
+  --twin-pin-bg-active: linear-gradient(180deg, #FFFFFF 0%, rgba(226, 249, 254, 0.96) 100%);
+  --twin-pin-fg: #FFFFFF;
+  --twin-pin-fg-active: #052C3E;
+  --twin-pin-rim: rgba(255, 255, 255, 0.52);
+  --twin-pin-stem: rgba(226, 252, 255, 0.78);
+  --twin-tooltip-bg: linear-gradient(154deg, rgba(255, 255, 255, 0.24) 0%, rgba(216, 248, 255, 0.08) 48%, rgba(162, 240, 252, 0.13) 100%), rgba(4, 36, 54, 0.72);
+  --twin-card-bg: rgba(4, 32, 48, 0.36);
+  --twin-card-bg-hover: rgba(255, 255, 255, 0.16);
+  --twin-card-bg-active: rgba(124, 228, 240, 0.20);
+  --twin-card-border: rgba(255, 255, 255, 0.18);
+  --twin-card-border-active: #7CE4F0;
+  --twin-pedestal-bg: radial-gradient(circle at 42% 32%, rgba(255, 255, 255, 0.22), rgba(5, 36, 54, 0.52));
+  --twin-count-bg: rgba(255, 255, 255, 0.15);
+  --twin-count-fg: #E9F9FC;
+  --twin-zone-water: #7CE4F0;
+  --twin-zone-terrain: #B8F5FA;
+  --twin-zone-cutaway: #E2C59B;
+  --twin-zone-slice: #7CE4F0;
+}
+
+html[data-theme='dark'],
+html[data-theme='deep-sapphire'] {
+  --twin-halo-inner: #7CE4F0;
+  --twin-halo-outer: #58BEC0;
+  --twin-halo-glow: rgba(88, 190, 192, 0.44);
+  --twin-pin-bg: linear-gradient(152deg, rgba(168, 224, 255, 0.20) 0%, rgba(44, 114, 166, 0.10) 54%, rgba(16, 54, 92, 0.22) 100%), rgba(5, 22, 42, 0.68);
+  --twin-pin-bg-active: linear-gradient(180deg, #F4FCFF 0%, rgba(212, 244, 252, 0.96) 100%);
+  --twin-pin-fg: #F5FCFF;
+  --twin-pin-fg-active: #062138;
+  --twin-pin-rim: rgba(182, 232, 255, 0.44);
+  --twin-pin-stem: rgba(176, 232, 250, 0.72);
+  --twin-tooltip-bg: linear-gradient(154deg, rgba(172, 226, 255, 0.20) 0%, rgba(28, 86, 134, 0.10) 48%, rgba(12, 46, 82, 0.24) 100%), rgba(4, 20, 40, 0.80);
+  --twin-card-bg: rgba(3, 18, 36, 0.44);
+  --twin-card-bg-hover: rgba(124, 228, 240, 0.13);
+  --twin-card-bg-active: rgba(88, 190, 192, 0.22);
+  --twin-card-border: rgba(180, 228, 250, 0.18);
+  --twin-card-border-active: #58BEC0;
+  --twin-pedestal-bg: radial-gradient(circle at 42% 32%, rgba(154, 224, 250, 0.20), rgba(3, 16, 30, 0.68));
+  --twin-count-bg: rgba(124, 228, 240, 0.16);
+  --twin-count-fg: #DFF6FC;
+  --twin-zone-water: #58BEC0;
+  --twin-zone-terrain: #7CE4F0;
+  --twin-zone-cutaway: #E2C59B;
+  --twin-zone-slice: #7CE4F0;
+}
+
+/* ---- Mobile GPU Budget: eliminate expensive full-layer blur() passes ---- */
+.lg-plume,
+.lg-bokeh {
+  filter: none !important;
+}
+
+/* Enforce mobile --lg-blur: 10px with matching theme selector specificity */
+@media (max-width: 768px) {
+  :root,
+  html[data-theme='light'],
+  html[data-theme='sunlit-aqua'],
+  html[data-theme='dark'],
+  html[data-theme='deep-sapphire'] {
+    --lg-blur: 10px;
+  }
+}
+
+/* ---- Zero Nested backdrop-filter Guard ---- */
+.lg-surface .lg-pill-glass,
+.lg-surface .lg-surface,
+.lg-surface .twin-entity-card,
+.lg-surface .twin-layer-btn,
+.lg-surface .lg-badge,
+.lg-surface .twin-hotspot-pin,
+.lg-drawer-scrim {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ---- CSS Sprite Helpers for entity-atlas-v4.webp (8x8 grid, 2048x2048) ---- */
+.twin-sprite {
+  display: inline-block;
+  flex: none;
+  background-image: var(--twin-atlas-url);
+  background-repeat: no-repeat;
+  background-size: 800% 800%;
+  image-rendering: auto;
+}
+
+.twin-sprite--22 { width: 22px; height: 22px; }
+.twin-sprite--28 { width: 28px; height: 28px; }
+.twin-sprite--32 { width: 32px; height: 32px; }
+.twin-sprite--48 { width: 48px; height: 48px; }
+
+/* ---- Upgrade 1: Interactive 3D Hotspot Callout Pins ---- */
+.twin-hotspot-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  transition: opacity var(--lg-dur-med) var(--lg-ease-spring);
+}
+
+.twin-stage[data-hotspots='off'] .twin-hotspot-layer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.twin-hotspot-stems {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.twin-hotspot-pin {
+  position: fixed;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 5px 12px 5px 8px;
+  border: 1px solid var(--twin-pin-rim);
+  border-radius: var(--lg-radius-pill);
+  background: var(--twin-pin-bg);
+  color: var(--twin-pin-fg);
+  font-family: var(--lg-font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), 0 12px 28px rgba(2, 20, 34, 0.30);
+  transition: transform var(--lg-dur-fast) var(--lg-ease-spring),
+    background var(--lg-dur-fast) var(--lg-ease-spring),
+    color var(--lg-dur-fast) var(--lg-ease-spring),
+    border-color var(--lg-dur-fast) var(--lg-ease-spring),
+    box-shadow var(--lg-dur-fast) var(--lg-ease-spring);
+}
+
+.twin-stage[data-hotspots='off'] .twin-hotspot-pin {
+  pointer-events: none;
+}
+
+.twin-hotspot-pin:hover,
+.twin-hotspot-pin.is-hovered {
+  border-color: var(--twin-halo-inner);
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 0 0 2px var(--twin-halo-glow), 0 16px 34px rgba(2, 20, 34, 0.36);
+}
+
+.twin-hotspot-pin.is-active {
+  background: var(--twin-pin-bg-active);
+  color: var(--twin-pin-fg-active);
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 3px var(--twin-halo-glow), 0 16px 36px rgba(2, 20, 34, 0.34);
+}
+
+.twin-hotspot-beacon {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--twin-halo-inner);
+  flex: none;
+}
+
+.twin-hotspot-beacon::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--twin-halo-inner);
+  opacity: 0.72;
+  animation: twin-beacon-pulse 1.9s var(--lg-ease-drift) infinite;
+}
+
+.twin-hotspot-pin.is-active .twin-hotspot-beacon {
+  background: #0A6C82;
+}
+
+.twin-hotspot-pin.is-active .twin-hotspot-beacon::after {
+  border-color: #0A6C82;
+}
+
+.twin-pin-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--twin-pedestal-bg);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  flex: none;
+}
+
+.twin-pin-chev {
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.82;
+  margin-left: 1px;
+}
+
+@keyframes twin-beacon-pulse {
+  0% { transform: scale(0.85); opacity: 0.82; }
+  70% { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* ---- Upgrade 2: Hover/Tap Floating Glass Specimen Tooltip ---- */
+.twin-hover-tooltip {
+  position: fixed;
+  z-index: 25;
+  width: 266px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(124, 228, 240, 0.56);
+  background: var(--twin-tooltip-bg);
+  color: var(--lg-text-1);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 0 0 1px var(--twin-halo-glow), 0 18px 40px rgba(2, 18, 32, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity var(--lg-dur-fast) var(--lg-ease-spring),
+    transform var(--lg-dur-fast) var(--lg-ease-spring);
+}
+
+.twin-hover-tooltip[hidden] {
+  display: none;
+}
+
+.tt-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.tt-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--twin-pedestal-bg);
+  border: 1px solid rgba(124, 228, 240, 0.40);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+}
+
+.tt-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tt-name {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.18;
+  color: #FFFFFF;
+}
+
+.tt-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tt-tag {
+  font-family: var(--lg-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(124, 228, 240, 0.18);
+  border: 1px solid rgba(124, 228, 240, 0.42);
+  color: #E8FDFF;
+}
+
+.tt-sources {
+  font-family: var(--lg-font-mono);
+  font-size: 10.5px;
+  color: var(--lg-text-muted);
+}
+
+.tt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.tt-hint {
+  font-size: 11px;
+  color: var(--lg-text-muted);
+}
+
+.tt-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  background: transparent;
+  color: #9CF2FA;
+  font-family: var(--lg-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---- Upgrade 3: Right-Hand Varlık Atölyesi Clickable Cards & Layer Buttons ---- */
+.twin-workshop-panel {
+  position: fixed;
+  top: var(--lg-nav-clearance);
+  right: 24px;
+  width: 326px;
+  max-height: calc(100dvh - var(--lg-nav-clearance) - 24px);
+  border-radius: var(--lg-radius-card);
+  padding: 16px;
+  background: var(--lg-glass-drawer-fill);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 20;
+}
+
+.wp-section-label {
+  margin: 2px 0 0;
+  font-family: var(--lg-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--lg-text-muted);
+}
+
+.wp-entity-list,
+.wp-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.twin-entity-card,
+.twin-layer-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--twin-card-border);
+  background: var(--twin-card-bg);
+  color: var(--lg-text-1);
+  font-family: var(--lg-font-body);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform var(--lg-dur-fast) var(--lg-ease-spring),
+    background-color var(--lg-dur-fast) var(--lg-ease-spring),
+    border-color var(--lg-dur-fast) var(--lg-ease-spring),
+    box-shadow var(--lg-dur-fast) var(--lg-ease-spring);
+}
+
+.twin-layer-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+}
+
+.twin-entity-card:hover,
+.twin-entity-card.is-hovered,
+.twin-layer-btn:hover,
+.twin-layer-btn.is-hovered {
+  background: var(--twin-card-bg-hover);
+  border-color: var(--twin-halo-inner);
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 0 0 1px var(--twin-halo-glow);
+}
+
+.twin-entity-card.is-active,
+.twin-layer-btn.is-active {
+  background: var(--twin-card-bg-active);
+  border-color: var(--twin-card-border-active);
+  box-shadow: 0 0 0 2px var(--twin-halo-glow);
+}
+
+.wp-thumb-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--twin-pedestal-bg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: none;
+}
+
+.wp-layer-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(124, 228, 240, 0.14);
+  border: 1px solid rgba(124, 228, 240, 0.28);
+  color: #D6FBFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.wp-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.wp-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wp-sub {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--lg-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wp-count {
+  font-family: var(--lg-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--twin-count-bg);
+  color: var(--twin-count-fg);
+  flex: none;
+}
+
+.wp-chev {
+  font-size: 17px;
+  line-height: 1;
+  color: rgba(235, 252, 255, 0.72);
+  flex: none;
+}
+
+/* ---- Upgrade 4: Compact Stage Gesture & Clickability Bar ---- */
+.twin-gesture-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 84px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 19;
+}
+
+.twin-gesture-bar {
+  pointer-events: auto;
+  border-radius: var(--lg-radius-pill);
+  padding: 4px 6px 4px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--lg-glass-nav-fill);
+}
+
+.gesture-copy {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lg-text-2);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.gesture-copy--touch {
+  display: none;
+}
+
+.gesture-toggle {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--lg-radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-family: var(--lg-font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--lg-dur-fast) var(--lg-ease-spring),
+    background-color var(--lg-dur-fast) var(--lg-ease-spring),
+    color var(--lg-dur-fast) var(--lg-ease-spring);
+}
+
+.gesture-toggle[aria-pressed='true'] {
+  background: var(--lg-pill-active-bg);
+  color: var(--lg-pill-active-fg);
+  border-color: #FFFFFF;
+}
+
+.gesture-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---- Upgrade 5: 3D Selection Halo Pulse (SVG/DOM mirror of Three.js spec) ---- */
+.twin-halo-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twin-halo-pulse 1.8s var(--lg-ease-drift) infinite alternate;
+}
+
+@keyframes twin-halo-pulse {
+  from { transform: scale(0.96); opacity: 0.58; }
+  to { transform: scale(1.08); opacity: 0.94; }
+}
+
+/* ---- Drawer specimen header ---- */
+.drawer-specimen-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--twin-card-bg);
+  border: 1px solid var(--twin-card-border);
+}
+
+/* ---- Touch & Mobile Responsive Layout (390x844 clean, zero overlap) ---- */
+.wp-desktop-only {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 768px), (any-pointer: coarse) {
+  .gesture-copy--desktop { display: none; }
+  .gesture-copy--touch { display: inline-flex; }
+}
+
+@media (max-width: 768px) {
+  .twin-side .wp-desktop-only {
+    display: none !important;
+  }
+
+  .wp-mobile-strip {
+    display: flex !important;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .wp-mobile-strip::-webkit-scrollbar { display: none; }
+
+  .twin-gesture-wrap {
+    bottom: 92px;
+    padding-inline: 12px;
+  }
+
+  .twin-gesture-bar {
+    width: 100%;
+    justify-content: space-between;
+    padding: 4px 4px 4px 12px;
+    gap: 6px;
+  }
+
+  .gesture-copy {
+    font-size: 11px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .twin-hotspot-pin {
+    padding: 4px 9px 4px 6px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+
+  .twin-hover-tooltip {
+    width: calc(100vw - 24px);
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: 162px !important;
+    padding: 10px 12px;
+  }
+
+}
+
+.wp-mobile-strip {
+  display: none;
+}
+
+.twin-side .wp-mobile-strip {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .twin-side .wp-mobile-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .twin-side .wp-mobile-strip::-webkit-scrollbar { display: none; }
+  .twin-side .wp-mobile-strip .twin-entity-card {
+    width: auto;
+    min-width: 168px;
+    min-height: 48px;
+    padding: 6px 10px;
+    flex: none;
+  }
+  .twin-side .wp-mobile-strip .wp-thumb-box { width: 32px; height: 32px; border-radius: 9px; }
+}
+
+/* ---- Reduced Motion & Transparency Fallbacks ---- */
+@media (prefers-reduced-motion: reduce) {
+  .twin-hotspot-beacon::after,
+  .twin-halo-ring {
+    animation: none !important;
+  }
+
+  .twin-hotspot-pin,
+  .twin-hover-tooltip,
+  .twin-entity-card,
+  .twin-layer-btn,
+  .gesture-toggle {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .twin-hotspot-pin,
+  .twin-hover-tooltip {
+    background: var(--lg-glass-solid-fallback);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .twin-hotspot-pin,
+  .twin-hover-tooltip {
+    background: var(--lg-glass-solid-fallback);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

@@ -1,0 +1,1014 @@
+{
+  "weighted": {
+    "recall": 0.3477694022778763,
+    "gold_sample": 359,
+    "strata": {
+      "H1_prose": {
+        "pages": 30,
+        "gold": 8,
+        "tp": 7,
+        "recall": 0.875
+      },
+      "H2_table": {
+        "pages": 30,
+        "gold": 344,
+        "tp": 114,
+        "recall": 0.3313953488372093
+      },
+      "H3_junk_formula": {
+        "pages": 30,
+        "gold": 7,
+        "tp": 2,
+        "recall": 0.2857142857142857
+      },
+      "H4_low_text": {
+        "pages": 30,
+        "gold": 0,
+        "tp": 0,
+        "recall": 0.0
+      }
+    }
+  },
+  "bootstrap": {
+    "estimate": 0.3477694022778763,
+    "low": 0.18558879374672152,
+    "high": 0.5581711246145172
+  },
+  "wilson": {
+    "estimate": 0.3426183844011142,
+    "low": 0.29542427509463504,
+    "high": 0.39314494087293345
+  },
+  "pooled_tp": 123,
+  "pooled_gold": 359,
+  "pages": {
+    "H1_prose": [
+      {
+        "oai": "oai:dergipark.org.tr:article/326482",
+        "page_no": 14,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1041321",
+        "page_no": 30,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/986185",
+        "page_no": 1,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1549036",
+        "page_no": 9,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1689495",
+        "page_no": 16,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/457627",
+        "page_no": 7,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/436054",
+        "page_no": 1,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1094460",
+        "page_no": 11,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/169956",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/180374",
+        "page_no": 6,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/401062",
+        "page_no": 9,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 4
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/31288",
+        "page_no": 17,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1246638",
+        "page_no": 10,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 2
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/905353",
+        "page_no": 12,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1320654",
+        "page_no": 11,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1817442",
+        "page_no": 10,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/885483",
+        "page_no": 14,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1751346",
+        "page_no": 19,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/383391",
+        "page_no": 5,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 2
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1697571",
+        "page_no": 9,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/121944",
+        "page_no": 13,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/860268",
+        "page_no": 5,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1520933",
+        "page_no": 5,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1480096",
+        "page_no": 2,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1922766",
+        "page_no": 3,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1018262",
+        "page_no": 11,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1996171",
+        "page_no": 10,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/413263",
+        "page_no": 8,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/67722",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 11
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1343861",
+        "page_no": 2,
+        "gold_count": 8,
+        "tp": 7,
+        "fn": 1,
+        "fp": 3
+      }
+    ],
+    "H2_table": [
+      {
+        "oai": "oai:dergipark.org.tr:article/1085292",
+        "page_no": 2,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/254138",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 20
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/456381",
+        "page_no": 5,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 1
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1337231",
+        "page_no": 3,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 3
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/788918",
+        "page_no": 10,
+        "gold_count": 2,
+        "tp": 1,
+        "fn": 1,
+        "fp": 1
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1560359",
+        "page_no": 7,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1924138",
+        "page_no": 7,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1609570",
+        "page_no": 7,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/471866",
+        "page_no": 6,
+        "gold_count": 3,
+        "tp": 3,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/647015",
+        "page_no": 3,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1845385",
+        "page_no": 1,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/397536",
+        "page_no": 14,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/303548",
+        "page_no": 3,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 6
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/746527",
+        "page_no": 5,
+        "gold_count": 16,
+        "tp": 2,
+        "fn": 14,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/340123",
+        "page_no": 3,
+        "gold_count": 5,
+        "tp": 3,
+        "fn": 2,
+        "fp": 5
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/278188",
+        "page_no": 6,
+        "gold_count": 4,
+        "tp": 0,
+        "fn": 4,
+        "fp": 4
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/805365",
+        "page_no": 8,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 2
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1023024",
+        "page_no": 12,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 3
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1637125",
+        "page_no": 7,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 2
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1653205",
+        "page_no": 1,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 1
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/411182",
+        "page_no": 6,
+        "gold_count": 89,
+        "tp": 13,
+        "fn": 76,
+        "fp": 17
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/180405",
+        "page_no": 1,
+        "gold_count": 4,
+        "tp": 4,
+        "fn": 0,
+        "fp": 2
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/68382",
+        "page_no": 7,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/68172",
+        "page_no": 2,
+        "gold_count": 85,
+        "tp": 15,
+        "fn": 70,
+        "fp": 74
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1055255",
+        "page_no": 11,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/567218",
+        "page_no": 6,
+        "gold_count": 19,
+        "tp": 4,
+        "fn": 15,
+        "fp": 4
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/270115",
+        "page_no": 8,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 8
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/341144",
+        "page_no": 4,
+        "gold_count": 116,
+        "tp": 68,
+        "fn": 48,
+        "fp": 64
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/925896",
+        "page_no": 2,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 1
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1024812",
+        "page_no": 1,
+        "gold_count": 1,
+        "tp": 1,
+        "fn": 0,
+        "fp": 0
+      }
+    ],
+    "H3_junk_formula": [
+      {
+        "oai": "oai:dergipark.org.tr:article/1140469",
+        "page_no": 21,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1133855",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1533352",
+        "page_no": 10,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1160254",
+        "page_no": 10,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/770694",
+        "page_no": 30,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1421135",
+        "page_no": 1,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/382705",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/918858",
+        "page_no": 19,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 5
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1847550",
+        "page_no": 1,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 1
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/616100",
+        "page_no": 1,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1310805",
+        "page_no": 8,
+        "gold_count": 1,
+        "tp": 0,
+        "fn": 1,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/902352",
+        "page_no": 22,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/193983",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/739379",
+        "page_no": 6,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/919741",
+        "page_no": 7,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/919741",
+        "page_no": 12,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/918858",
+        "page_no": 13,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 13
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1207329",
+        "page_no": 23,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/382705",
+        "page_no": 11,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1618430",
+        "page_no": 9,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/286284",
+        "page_no": 12,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1789569",
+        "page_no": 7,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/227962",
+        "page_no": 7,
+        "gold_count": 6,
+        "tp": 2,
+        "fn": 4,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/918858",
+        "page_no": 23,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 5
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/297869",
+        "page_no": 7,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1129552",
+        "page_no": 11,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/338785",
+        "page_no": 10,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1018268",
+        "page_no": 3,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1714001",
+        "page_no": 12,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1230467",
+        "page_no": 27,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      }
+    ],
+    "H4_low_text": [
+      {
+        "oai": "oai:dergipark.org.tr:article/692335",
+        "page_no": 24,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/890588",
+        "page_no": 8,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1092033",
+        "page_no": 19,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/122026",
+        "page_no": 18,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/280637",
+        "page_no": 8,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/406801",
+        "page_no": 20,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/264550",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/66960",
+        "page_no": 11,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/927923",
+        "page_no": 28,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/165069",
+        "page_no": 9,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/228335",
+        "page_no": 5,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/6901",
+        "page_no": 9,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/92713",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/751493",
+        "page_no": 25,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/264540",
+        "page_no": 55,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/121987",
+        "page_no": 5,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/68423",
+        "page_no": 6,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/227854",
+        "page_no": 6,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1194882",
+        "page_no": 11,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/264514",
+        "page_no": 34,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/689761",
+        "page_no": 27,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/68932",
+        "page_no": 46,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/900447",
+        "page_no": 70,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/228192",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1685630",
+        "page_no": 3,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/121988",
+        "page_no": 8,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/271674",
+        "page_no": 2,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/31382",
+        "page_no": 28,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/131405",
+        "page_no": 2,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      },
+      {
+        "oai": "oai:dergipark.org.tr:article/1787030",
+        "page_no": 4,
+        "gold_count": 0,
+        "tp": 0,
+        "fn": 0,
+        "fp": 0
+      }
+    ]
+  }
+}

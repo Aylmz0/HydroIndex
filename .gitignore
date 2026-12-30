@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Sanal ortam
+.venv/
+
+# Veri (büyük ikili dosyalar repoya girmez)
+data/*
+!data/*/.gitkeep
+!data/gold/
+packages/miner/data/*
+!packages/miner/data/.gitkeep
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+checkpoint.json
+pdf_errors.json
+error.log
+
+# Test ve lint artıkları
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+.mypy_cache/
+.hypothesis/
+
+# Doğrulama çıktıları (üretilmiş; elle düzenlenmez)
+verification/
+
+# Tarayıcı denetim çıktıları (üretilmiş)
+.playwright-mcp/
+
+# Ortam ve editör
+.env
+.vscode/
+.idea/
+*.swp
+*~
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+bundle-output/
+
+# Frontend (issue #40): built locally, never committed
+node_modules/
+packages/web-ui/dist/
+packages/web-ui/.astro/
+.astro/

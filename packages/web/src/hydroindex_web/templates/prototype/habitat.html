@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}{{ habitat.body.name_tr }} — Yaşayan Habitat Sahnesi (Prototip){% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('prototype-assets', path='habitat.css') }}">
+{% endblock %}
+{% block content %}
+<nav class="p04-breadcrumb" aria-label="Sayfa yolu">
+  <a href="{{ url_for('prototype_home') }}">Keşfet</a> <span>/</span>
+  <a href="{{ url_for('prototype_water_detail') }}?body={{ habitat.body.id }}">{{ habitat.body.name_tr }}</a>
+  <span>/</span> <span>Yaşayan habitat sahnesi</span>
+</nav>
+
+<section class="hab-hero" aria-labelledby="hab-title">
+  <header class="hab-header">
+    <div>
+      <p class="p04-eyebrow">{{ habitat.body.type }} · {{ habitat.body.basin }} · {{ '%.0f'|format(habitat.body.area_km2) }} km²</p>
+      <h1 id="hab-title">{{ habitat.body.name_tr }} — Yaşayan habitat sahnesi</h1>
+      <p class="hab-notice">
+        <span class="hab-badge hab-badge-schematic">Şematik kesit — derinlik ve uzaklık ölçekli değil</span>
+        <span class="hab-badge hab-badge-proto">Prototip — canlı ve olgu kartları "Örnek — kanıt değil" damgalıdır; çevre ölçümleri gerçek Van anlık görüntüsündendir</span>
+      </p>
+    </div>
+  </header>
+
+  <div class="hab-toolbar" role="toolbar" aria-label="Sahne kontrolleri">
+    <div class="hab-toolbar-primary">
+      <button type="button" class="hab-btn" id="btn-toggle-layer" aria-expanded="false" aria-controls="panel-layer">Katmanlar</button>
+      <button type="button" class="hab-btn" id="btn-toggle-period" aria-expanded="false" aria-controls="panel-period">Dönem</button>
+      <button type="button" class="hab-btn" id="btn-toggle-season" aria-expanded="false" aria-controls="panel-season">Mevsim</button>
+      <button type="button" class="hab-btn" id="btn-toggle-list" aria-expanded="false" aria-controls="habitat-list-view">Liste görünümü</button>
+      <button type="button" class="hab-btn" id="btn-pause" aria-pressed="false">Duraklat</button>
+      <button type="button" class="hab-btn" id="btn-center">Sahneyi ortala</button>
+      <div class="hab-zoom-group" role="group" aria-label="Yakınlaştırma">
+        <button type="button" class="hab-btn hab-btn-icon" id="btn-zoom-in" aria-label="Yakınlaştır">+</button>
+        <button type="button" class="hab-btn hab-btn-icon" id="btn-zoom-out" aria-label="Uzaklaştır">−</button>
+      </div>
+    </div>
+
+    <div class="hab-panels">
+      <div id="panel-layer" class="hab-subpanel" hidden>
+        <span class="hab-subpanel-title">Dürüst ölçüm katmanı:</span>
+        <div class="hab-chip-row" role="group" aria-label="Ölçüm katmanı seçimi">
+          <button type="button" class="hab-chip" data-layer="none" aria-pressed="true">Kapalı</button>
+          <button type="button" class="hab-chip" data-layer="temperature" aria-pressed="false">Sıcaklık (°C)</button>
+          <button type="button" class="hab-chip" data-layer="ph" aria-pressed="false">pH</button>
+          <button type="button" class="hab-chip" data-layer="conductivity_salinity" aria-pressed="false">İletkenlik / Tuzluluk</button>
+          <button type="button" class="hab-chip" data-layer="dissolved_oxygen" aria-pressed="false">Çözünmüş Oksijen (seyrek veri)</button>
+        </div>
+      </div>
+
+      <div id="panel-period" class="hab-subpanel" hidden>
+        <label class="hab-period-label" for="period-slider">
+          Dönem ({{ period_years }} yıllık): <strong id="period-readout">Tüm yıllar</strong>
+        </label>
+        <input id="period-slider" type="range" min="0" max="{{ habitat.periods|length }}" step="1" value="0">
+      </div>
+
+      <div id="panel-season" class="hab-subpanel" hidden>
+        <span class="hab-subpanel-title">Mevsim:</span>
+        <div class="hab-chip-row" role="group" aria-label="Mevsim seçimi">
+          <button type="button" class="hab-chip" data-season="neutral" aria-pressed="true">Nötr</button>
+          <button type="button" class="hab-chip" data-season="spring" aria-pressed="false">İlkbahar</button>
+          <button type="button" class="hab-chip" data-season="summer" aria-pressed="false">Yaz</button>
+          <button type="button" class="hab-chip" data-season="autumn" aria-pressed="false">Sonbahar</button>
+          <button type="button" class="hab-chip" data-season="winter" aria-pressed="false">Kış</button>
+        </div>
+        <span class="hab-badge hab-badge-season">Görsel mevsim — veri değildir</span>
+      </div>
+    </div>
+
+    <div id="hab-layer-status" class="hab-layer-status" role="status" aria-live="polite" hidden></div>
+
+    <div class="hab-zone-stops" role="group" aria-label="Bölge durakları">
+      <span class="hab-stops-label">Bölgeye git:</span>
+      <button type="button" class="hab-stop-btn" data-stop="shore">Kıyı</button>
+      <button type="button" class="hab-stop-btn" data-stop="surface">Yüzey</button>
+      <button type="button" class="hab-stop-btn" data-stop="pelagic">Açık su</button>
+      <button type="button" class="hab-stop-btn" data-stop="benthic">Dip</button>
+      <button type="button" class="hab-stop-btn" data-stop="unproven">Bölgesi kanıtlanmamış</button>
+    </div>
+  </div>
+
+  <div class="hab-stage-layout">
+    <div id="hab-viewport" class="hab-viewport" tabindex="0" aria-label="Van Gölü 2.5B habitat sahnesi; fareyle sürükleyin veya ok tuşlarıyla kaydırın">
+      <canvas id="habitat-canvas" aria-hidden="true"></canvas>
+      <div id="habitat-pins" class="hab-pins" role="group" aria-label="Etkileşimli sahne varlıkları"></div>
+
+      <aside id="habitat-unproven" class="hab-unproven-strip" aria-labelledby="unproven-title">
+        <p id="unproven-title" class="hab-unproven-title">Bölgesi kanıtlanmamış</p>
+        <div id="habitat-unproven-items" class="hab-unproven-items"></div>
+      </aside>
+
+      <figure class="hab-minimap" aria-label="Van Gölü kıyı çizgisi mini haritası">
+        <svg viewBox="{{ habitat.outline.viewbox }}" width="96" height="96" role="img" aria-label="Van Gölü OpenStreetMap kıyı çizgisi">
+          <polygon points="{% for pt in habitat.outline.points %}{{ pt[0] }},{{ pt[1] }} {% endfor %}" fill="#bfe0e2" stroke="#082f3a" stroke-width="2" />
+        </svg>
+        <figcaption>{{ habitat.outline.attribution }}</figcaption>
+      </figure>
+
+      <noscript>
+        <div class="hab-noscript">
+          <p>JavaScript kapalı olduğu için statik şematik göl kesiti gösteriliyor.</p>
+          <svg viewBox="0 0 600 220" width="100%" role="img" aria-label="Van Gölü beş bölgeli şematik kesit">
+            <rect x="0" y="0" width="600" height="55" fill="#e8f4f4" />
+            <text x="16" y="32" fill="#082f3a" font-size="14">Kıyı / Hava &amp; Littoral</text>
+            <rect x="0" y="55" width="600" height="45" fill="#bfe0e2" />
+            <text x="16" y="82" fill="#082f3a" font-size="14">Su Yüzeyi (Şamandıralar)</text>
+            <rect x="0" y="100" width="600" height="75" fill="#2b8c97" />
+            <text x="16" y="142" fill="#ffffff" font-size="14">Açık Su (Pelajik)</text>
+            <rect x="0" y="175" width="600" height="45" fill="#0b4350" />
+            <text x="16" y="202" fill="#ffffff" font-size="14">Dip / Sediment (Bentik)</text>
+          </svg>
+        </div>
+      </noscript>
+    </div>
+
+    <aside id="entity-drawer" class="hab-drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title" hidden>
+      <div class="hab-drawer-head">
+        <div>
+          <p id="drawer-eyebrow" class="p04-eyebrow"></p>
+          <h2 id="drawer-title"></h2>
+          <p id="drawer-sci" class="hab-drawer-sci"></p>
+        </div>
+        <button type="button" id="drawer-close" class="hab-btn hab-btn-icon" aria-label="Paneli kapat">✕</button>
+      </div>
+      <div id="drawer-stamps" class="hab-drawer-stamps"></div>
+      <p id="drawer-summary" class="hab-drawer-summary"></p>
+      <div id="drawer-conflicts" class="hab-drawer-conflicts" hidden></div>
+      <div id="drawer-body" class="hab-drawer-body"></div>
+      <footer id="drawer-license" class="hab-drawer-license"></footer>
+    </aside>
+  </div>
+
+  <p class="hab-legend-note">
+    Konum notu: X/Y konumu görsel yerleşimdir; derinlik ve uzaklık ölçekli değildir. Tıklanan her varlık aşağıdaki kaynaklara götürür.
+  </p>
+
+  <section id="habitat-list-view" class="hab-list-section" aria-labelledby="list-view-title" hidden>
+    <h2 id="list-view-title">Erişilebilir liste görünümü — bölgelere göre varlıklar</h2>
+    <p class="p04-muted">Her düğme varlık panelini açar; harita veya animasyon gerektirmez.</p>
+    <div id="habitat-list-groups" class="hab-list-groups">
+      {% for zone_key, zone_label in [
+        ('shore_air', 'Kıyı / Hava'),
+        ('littoral', 'Littoral (Kıyı Sığlığı)'),
+        ('surface', 'Su Yüzeyi'),
+        ('pelagic', 'Açık Su (Pelajik)'),
+        ('benthic', 'Dip / Sediment (Bentik)'),
+        ('unproven', 'Bölgesi kanıtlanmamış')
+      ] %}
+      <article class="hab-list-card">
+        <h3>{{ zone_label }}</h3>
+        <ul>
+          {% set ns = namespace(found=false) %}
+          {% for ent in habitat.entities if ent.zone == zone_key %}
+          {% set ns.found = true %}
+          <li>
+            <button type="button" class="hab-list-entity-btn" data-entity-key="{{ ent.key }}">
+              <span>{{ ent.name_tr }}</span>
+              <small>{{ ent.badge_label }}{% if ent.is_placeholder %} · {{ ent.stamp }}{% endif %}</small>
+            </button>
+          </li>
+          {% endfor %}
+          {% if not ns.found %}
+          <li class="p04-muted">Henüz kanıt yok.</li>
+          {% endif %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+
+<section id="bilimsel-kesit" class="p04-section" aria-labelledby="section-science-title">
+  <div class="p04-section-head">
+    <div>
+      <p class="p04-eyebrow">Bilimsel kesit</p>
+      <h2 id="section-science-title">Van Gölü — Kanıtlı ölçümler ({{ habitat.measurements|length }})</h2>
+    </div>
+    <p>Sahneyle aynı veri: her sayı makale, sayfa, birebir alıntı ve yöntem taşır. Çelişen kaynaklar ortalanmaz.</p>
+  </div>
+  <div class="p04-table-wrap">
+    <table class="p04-table">
+      <caption>Van Gölü denetlenmiş anlık görüntü ölçümleri</caption>
+      <thead>
+        <tr>
+          <th scope="col">Özellik</th>
+          <th scope="col">Değer</th>
+          <th scope="col">Zaman</th>
+          <th scope="col">Kaynak</th>
+          <th scope="col">Kanıt</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in habitat.measurements %}
+        <tr>
+          <th scope="row">{{ row.property_key }}</th>
+          <td>
+            <a href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer">{{ row.value }} {{ row.unit_raw }}</a>
+            <small>{{ row.value_si }} {{ row.unit_si }}</small>
+          </td>
+          <td>{{ row.time_start or 'Tarihsiz' }}</td>
+          <td>{{ row.title }}<small>{{ row.short_name }} · makale {{ row.paper_id }}</small></td>
+          <td>
+            <details>
+              <summary>Sayfa {{ row.page_no }} ve alıntı</summary>
+              <blockquote>{{ row.quote_span }}</blockquote>
+              <p>Yöntem: <code>{{ row.extraction_method }}</code></p>
+            </details>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script id="habitat-data" type="application/json">{{ habitat_json|safe }}</script>
+<script type="module" src="{{ url_for('prototype-assets', path='habitat_scene.js') }}"></script>
+{% endblock %}

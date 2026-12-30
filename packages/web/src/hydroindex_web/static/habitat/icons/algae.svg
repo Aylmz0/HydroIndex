@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="algae-cell-lit" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#C9ED9A"/>
+      <stop offset="48%" stop-color="#8BCB6C"/>
+      <stop offset="100%" stop-color="#3F7F43"/>
+    </linearGradient>
+    <linearGradient id="algae-cell-shade" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+      <stop offset="0%" stop-color="#A8D878"/>
+      <stop offset="55%" stop-color="#6FAF58"/>
+      <stop offset="100%" stop-color="#2B5E3A"/>
+    </linearGradient>
+    <linearGradient id="algae-diatom" x1="0.1" y1="0.12" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#D8F0BC"/>
+      <stop offset="50%" stop-color="#9AD07A"/>
+      <stop offset="100%" stop-color="#467F47"/>
+    </linearGradient>
+    <linearGradient id="algae-filament" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#B7E38B"/>
+      <stop offset="55%" stop-color="#75B45F"/>
+      <stop offset="100%" stop-color="#356C40"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="111" rx="34" ry="6.5" fill="#1B363C" fill-opacity="0.18"/>
+  <circle cx="58" cy="60" r="46" fill="#A8D878" fill-opacity="0.10"/>
+  <g stroke="#2B3F2E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 46 L52 42 L58 48 L56 56 L48 59 L41 54 Z" fill="url(#algae-cell-lit)"/>
+    <path d="M34 36 L41 32 L47 36 L46 44 L38 47 L32 42 Z" fill="url(#algae-cell-shade)"/>
+    <path d="M33 52 L39 49 L45 52 L45 59 L38 62 L32 58 Z" fill="url(#algae-cell-lit)"/>
+    <path d="M45 63 L51 60 L57 64 L56 71 L49 73 L44 69 Z" fill="url(#algae-cell-shade)"/>
+    <path d="M57 38 L63 35 L69 39 L68 46 L61 48 L55 44 Z" fill="url(#algae-cell-lit)"/>
+    <path d="M47 27 L53 25 L58 29 L56 35 L50 36 L45 32 Z" fill="url(#algae-cell-shade)"/>
+  </g>
+  <g fill="#EAF8CE" fill-opacity="0.66">
+    <circle cx="44" cy="46" r="2.4"/>
+    <circle cx="36" cy="37" r="1.9"/>
+    <circle cx="35" cy="53" r="1.8"/>
+    <circle cx="47" cy="64" r="1.8"/>
+    <circle cx="59" cy="39" r="1.9"/>
+    <circle cx="49" cy="28" r="1.6"/>
+  </g>
+  <g stroke="#2B3F2E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="76" cy="34" rx="6" ry="4.4" fill="url(#algae-cell-lit)"/>
+    <ellipse cx="87" cy="33" rx="6" ry="4.4" fill="url(#algae-cell-shade)"/>
+    <ellipse cx="98" cy="32" rx="6" ry="4.4" fill="url(#algae-cell-lit)"/>
+    <ellipse cx="109" cy="31" rx="6" ry="4.4" fill="url(#algae-cell-shade)"/>
+  </g>
+  <g stroke="#2B3F2E" stroke-width="2" stroke-linejoin="round">
+    <path d="M71 84 C81 78 92 72 104 64 C108 61 111 62 110 67 C103 78 92 86 78 92 C72 94 69 89 71 84 Z" fill="url(#algae-diatom)"/>
+    <path d="M76 84 C86 79 95 74 104 68" fill="none" stroke="#EFFAD9" stroke-opacity="0.7" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M80 87 L84 92 M87 82 L91 87 M94 77 L98 82" fill="none" stroke="#2B3F2E" stroke-opacity="0.4" stroke-width="1.2"/>
+  </g>
+  <g stroke="#2B3F2E" stroke-width="2">
+    <circle cx="55" cy="80" r="5" fill="url(#algae-filament)"/>
+    <circle cx="48" cy="87" r="5" fill="url(#algae-filament)"/>
+    <circle cx="43" cy="95" r="5" fill="url(#algae-filament)"/>
+    <circle cx="36" cy="101" r="4.6" fill="url(#algae-filament)"/>
+    <circle cx="29" cy="106" r="4.2" fill="url(#algae-filament)"/>
+  </g>
+  <g fill="#EAF8CE" fill-opacity="0.7">
+    <circle cx="55" cy="79" r="1.5"/>
+    <circle cx="48" cy="86" r="1.5"/>
+    <circle cx="43" cy="94" r="1.4"/>
+    <circle cx="36" cy="100" r="1.3"/>
+  </g>
+  <g fill="#2B3F2E" fill-opacity="0.55">
+    <circle cx="80" cy="34" r="1.3"/>
+    <circle cx="90" cy="33" r="1.3"/>
+    <circle cx="101" cy="32" r="1.3"/>
+    <circle cx="107" cy="31" r="1.2"/>
+  </g>
+</svg>

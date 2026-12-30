@@ -1,0 +1,13 @@
+[project]
+name = "hydroindex-normalize"
+version = "0.1.0"
+description = "Polars donusum hatti (birim, zaman, varlik)"
+requires-python = ">=3.14"
+dependencies = [
+    "polars>=1.0",
+    "pyarrow>=15.0",
+    "pint>=0.24",
+]
+
+[project.scripts]
+hydroindex-export-measurements = "hydroindex_normalize.gold:main"

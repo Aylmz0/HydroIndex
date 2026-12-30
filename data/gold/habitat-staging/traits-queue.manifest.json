@@ -1,0 +1,12 @@
+{
+  "file": "traits-queue.jsonl",
+  "flagship_body_ids": [
+    1,
+    4,
+    17
+  ],
+  "note": "Regenerated 2026-12-13 on cachy (habitat-traits-v2) from flagship-linked papers; filtered to bodies 1/4/17.",
+  "record_count": 199,
+  "review_status": "machine_checked",
+  "sha256": "7189586f2707975d3cc76f1c15bea72a63174a096d4edc388d1b06b54b69a0a6"
+}

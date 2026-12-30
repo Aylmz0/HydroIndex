@@ -1,0 +1,183 @@
+/* ============================================================================
+   HydroIndex — Entity Workshop / Design System v3 tokens bridge
+   (`design-system-v3.json`: Nocturne Vitrine Atelier + data-only daylight_imhof).
+   Runtime custom properties are applied from the strictly parsed JSON by
+   `designSystemStore.ts`; this stylesheet supplies pre-hydration defaults,
+   the light-theme surface overrides, focus rings, numeric tabular settings and
+   reduced-motion-safe transitions (no remote fonts, no runtime backdrop blur).
+   ========================================================================== */
+
+:root {
+	--nv-font-numeric: tabular-nums lining-nums;
+	--nv-touch-min: 44px;
+	--nv-focus-ring-width: 2px;
+	--nv-focus-ring-offset: 2px;
+}
+
+.nv-mono,
+.nv-meta-grid dd,
+.nv-quote,
+.twin-mono,
+.stat-value,
+.provenance-meta,
+.scale-line {
+	font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Accessible shared focus ring matching design-system-v3 components.focus_ring. */
+.nv-root :focus-visible,
+.nv-focusable:focus-visible,
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+	outline: var(--nv-focus-ring-width) solid var(--nv-focus, #bfe0dc);
+	outline-offset: var(--nv-focus-ring-offset);
+}
+
+/* Theme toggle button in GlobalNav (44px touch target, icon + label). */
+.theme-toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0;
+	border: 1px solid var(--nv-border-strong, rgba(191, 224, 220, 0.52));
+	border-radius: var(--nv-radius-pill, 999px);
+	background: transparent;
+	color: var(--nv-text-2, #d6dfda);
+	cursor: pointer;
+	flex: none;
+	transition:
+		color var(--nv-return-ms, 300ms) ease,
+		border-color var(--nv-return-ms, 300ms) ease,
+		background-color var(--nv-return-ms, 300ms) ease;
+}
+.theme-toggle:hover {
+	color: var(--nv-bio, #bfe0dc);
+	border-color: var(--nv-bio, #bfe0dc);
+	background: var(--nv-surface-2, #0f2a30);
+}
+
+/* ---- Daylight Imhof data-only preset (zero extra sprite bytes) ---- */
+html[data-theme='daylight_imhof'] {
+	color-scheme: light;
+	--fx-gradient-surface: linear-gradient(165deg, #ffffff 0%, #f2f6f5 55%, #e9efef 100%);
+	--fx-gradient-panel: linear-gradient(180deg, #ffffff 0%, #f4f7f6 100%);
+	--fx-gradient-hero:
+		radial-gradient(90% 120% at 88% -10%, rgba(15, 110, 117, 0.16), transparent 58%),
+		radial-gradient(70% 90% at 4% 110%, rgba(166, 93, 46, 0.12), transparent 62%),
+		linear-gradient(180deg, #f4f6f4 0%, #e9efef 100%);
+	--fx-shadow-card: 0 10px 28px rgba(27, 54, 60, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+	--fx-shadow-card-hover: 0 16px 36px rgba(27, 54, 60, 0.16);
+	--fx-shadow-button: 0 6px 18px rgba(15, 110, 117, 0.2);
+	--fx-border-soft: rgba(27, 54, 60, 0.16);
+	--nv-glow-teal: 0 0 18px rgba(15, 110, 117, 0.14);
+	--nv-shadow-panel: 0 18px 46px rgba(27, 54, 60, 0.14);
+	--nv-shadow-drawer: 0 30px 70px rgba(27, 54, 60, 0.2);
+	--nv-vignette: radial-gradient(75% 70% at 48% 46%, rgba(244, 246, 244, 0) 52%, rgba(27, 54, 60, 0.12) 100%);
+	background: var(--nv-bg, #f4f6f4);
+	color: var(--nv-text, #1b363c);
+}
+html[data-theme='daylight_imhof'] body,
+html[data-theme='daylight_imhof'] .nv-root {
+	background-color: var(--nv-bg, #f4f6f4);
+	color: var(--nv-text, #1b363c);
+}
+html[data-theme='daylight_imhof'] .nv-btn,
+html[data-theme='daylight_imhof'] .nv-btn:hover {
+	background-image: none;
+	background-color: var(--nv-bio, #0f6e75);
+	border-color: var(--nv-bio, #0f6e75);
+	color: var(--nv-text-on-accent, #ffffff);
+}
+html[data-theme='daylight_imhof'] .nv-btn:hover {
+	background-color: var(--nv-amber, #a65d2e);
+	border-color: var(--nv-amber, #a65d2e);
+}
+html[data-theme='daylight_imhof'] .nv-btn--ghost {
+	background-color: transparent;
+	background-image: none;
+	border-color: var(--nv-border-strong, rgba(27, 54, 60, 0.42));
+	color: var(--nv-bio, #0f6e75);
+}
+html[data-theme='daylight_imhof'] .nv-btn--ghost:hover {
+	background-color: var(--nv-bio, #0f6e75);
+	color: var(--nv-text-on-accent, #ffffff);
+}
+html[data-theme='daylight_imhof'] .global-nav,
+html[data-theme='daylight_imhof'] .global-nav .nav-links a.active,
+html[data-theme='daylight_imhof'] .picker-pop,
+html[data-theme='daylight_imhof'] .picker-input,
+html[data-theme='daylight_imhof'] .nv-chip,
+html[data-theme='daylight_imhof'] .nv-depth-node,
+html[data-theme='daylight_imhof'] .nv-hotspot,
+html[data-theme='daylight_imhof'] .nv-focus-tag,
+html[data-theme='daylight_imhof'] .twin-chip,
+html[data-theme='daylight_imhof'] .twin-overlay-hint,
+html[data-theme='daylight_imhof'] .twin-fallback-note,
+html[data-theme='daylight_imhof'] .twin-error,
+html[data-theme='daylight_imhof'] .scale-bars,
+html[data-theme='daylight_imhof'] .twin-season-readout,
+html[data-theme='daylight_imhof'] .catalog-filter,
+html[data-theme='daylight_imhof'] .evidence-drawer,
+html[data-theme='daylight_imhof'] .drawer-scrim,
+html[data-theme='daylight_imhof'] .search-panel,
+html[data-theme='daylight_imhof'] .atlas-panel,
+html[data-theme='daylight_imhof'] .layer-panel {
+	background-color: var(--nv-surface, #ffffff);
+	background-image: none;
+	color: var(--nv-text, #1b363c);
+	border-color: var(--nv-border-strong, rgba(27, 54, 60, 0.42));
+}
+html[data-theme='daylight_imhof'] .global-nav::after {
+	background: linear-gradient(90deg, transparent, rgba(15, 110, 117, 0.5), transparent);
+}
+html[data-theme='daylight_imhof'] .nv-drawer,
+html[data-theme='daylight_imhof'] .evidence-drawer {
+	background-color: var(--nv-bg, #f4f6f4);
+	background-image: linear-gradient(180deg, #ffffff, #f4f6f4);
+	color: var(--nv-text, #1b363c);
+}
+html[data-theme='daylight_imhof'] .nv-quote {
+	background: linear-gradient(90deg, rgba(166, 93, 46, 0.12), rgba(166, 93, 46, 0.03));
+}
+html[data-theme='daylight_imhof'] .twin-season-btn.active,
+html[data-theme='daylight_imhof'] .twin-season-btn[aria-pressed='true'],
+html[data-theme='daylight_imhof'] .catalog-filter.active {
+	background-image: none;
+	background-color: var(--nv-bio, #0f6e75);
+	border-color: var(--nv-bio, #0f6e75);
+	color: var(--nv-text-on-accent, #ffffff);
+}
+html[data-theme='daylight_imhof'] .twin-canvas-frame {
+	background: radial-gradient(85% 80% at 45% 38%, #e7f0ef 0%, #f4f6f4 58%, #dce7e8 100%);
+	border-color: var(--nv-border-strong, rgba(27, 54, 60, 0.42));
+}
+html[data-theme='daylight_imhof'] .brand-mark {
+	background: radial-gradient(circle at 35% 30%, rgba(15, 110, 117, 0.18), rgba(255, 255, 255, 0.8));
+}
+html[data-theme='daylight_imhof'] .provenance-badge--observation,
+html[data-theme='daylight_imhof'] .provenance-badge--geospatial_measured,
+html[data-theme='daylight_imhof'] .provenance-badge--geospatial_modeled,
+html[data-theme='daylight_imhof'] .provenance-badge--simulated {
+	border-color: var(--nv-border-strong, rgba(27, 54, 60, 0.42));
+}
+
+/* Reduced motion: instant swaps, no firefly/scroll motion. */
+@media (prefers-reduced-motion: reduce) {
+	.theme-toggle,
+	.nv-btn,
+	.nv-depth-node,
+	.nv-hotspot,
+	.fx-reveal,
+	.fx-fade {
+		transition: none !important;
+		animation: none !important;
+	}
+	html {
+		scroll-behavior: auto;
+	}
+}
