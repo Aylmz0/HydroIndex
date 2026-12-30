@@ -131,13 +131,13 @@ export function reduceRenderScheduler(
 	}
 }
 
-/** True when a one-off frame should be drawn now. Reduced motion still allows
- * on-demand static frames; paused/hidden/offscreen/data-view/disposed block. */
+/** True when a one-off frame should be drawn now. Paused/reduced motion still
+ * allow on-demand static frames (startup, drag, zoom, hover, preset, slider);
+ * hidden/offscreen/data-view/disposed block rendering. */
 export function needsRender(state: RenderSchedulerState): boolean {
 	return (
 		state.dirty &&
 		!state.disposed &&
-		!state.paused &&
 		!state.offscreen &&
 		!state.hidden &&
 		!state.dataView

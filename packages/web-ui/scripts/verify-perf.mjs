@@ -230,6 +230,20 @@ async function testTwinPerf(browser) {
 	check('twin /ikiz/1 HTTP 200', resp?.status() === 200, `status=${resp?.status()}`);
 	await waitForLake(page, 1);
 	await waitForScene(page, 1);
+	// Positive proof the static startup frame actually reached the GPU before
+	// measuring the idle window (an idle 0/0 check alone would pass on a blank canvas).
+	await page.waitForFunction(
+		() => (window.__perfRead?.().drawCalls ?? 0) > 0,
+		null,
+		{ timeout: 10000 }
+	);
+	const firstFrame = await page.evaluate(() => window.__perfRead?.());
+	metrics.idle.firstFrame = firstFrame;
+	check(
+		'twin startup static frame renders (drawCalls > 0)',
+		firstFrame.drawCalls > 0 && firstFrame.contextCount === 1,
+		JSON.stringify(firstFrame)
+	);
 	await waitForSettle(page, 900);
 
 	// Copy cleanliness on the default visitor DOM (collapsed technical details).

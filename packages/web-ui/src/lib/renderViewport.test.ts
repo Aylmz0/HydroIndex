@@ -134,11 +134,10 @@ test('render scheduler is idle by default and renders only when dirty and visibl
 	assert.equal(needsRender(state), false);
 	assert.equal(shouldAnimate(state), false);
 
-	// Hidden, offscreen, paused and data-view states block frames.
+	// Hidden, offscreen and data-view states block frames.
 	for (const action of [
 		{ type: 'hidden', value: true },
 		{ type: 'offscreen', value: true },
-		{ type: 'paused', value: true },
 		{ type: 'data-view', value: true }
 	] as const) {
 		const blocked = reduceRenderScheduler(
@@ -154,6 +153,22 @@ test('render scheduler is idle by default and renders only when dirty and visibl
 		} as never);
 		assert.equal(needsRender(reverted), true, action.type);
 	}
+});
+
+test('render scheduler paused allows one-off dirty frames but blocks animation', () => {
+	let state = createRenderSchedulerState({ paused: true, animating: true });
+	assert.equal(needsRender(state), false);
+	assert.equal(shouldAnimate(state), false);
+	// Startup/static frame or an interaction while motion is paused still renders once.
+	state = reduceRenderScheduler(state, { type: 'request' });
+	assert.equal(needsRender(state), true);
+	assert.equal(shouldRequestFrame(state), true);
+	assert.equal(shouldAnimate(state), false);
+	// The one-off frame clears dirty and does not start a continuous loop.
+	state = reduceRenderScheduler(state, { type: 'frame' });
+	assert.equal(needsRender(state), false);
+	assert.equal(shouldAnimate(state), false);
+	assert.equal(shouldRequestFrame(state), false);
 });
 
 test('render scheduler animates only when enabled and not reduced-motion', () => {
