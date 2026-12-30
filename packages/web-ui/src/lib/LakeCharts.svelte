@@ -519,7 +519,7 @@
 işaretlidir ve kaynaklar arası ortalama değildir.
 				{#if band}Soluk bant sunum eşiğidir, ölçüm değildir.{/if}
 				{#if hasTemporalOutliers}
-					<span class="outlier-chip" data-testid="temporal-outlier-badge" title="Ölçüm aralığı dışındaki uç değerler eksen ölçeğine katılmaz; ham değerleriyle tabloda ve grafik kenarında kalır">
+					<span class="outlier-chip" data-testid="temporal-outlier-badge" title="Ölçüm aralığı dışındaki uç değerler eksen ölçeğine katılmaz; gerçek değerleriyle tabloda ve grafik kenarında kalır">
 						<TriangleExclamationPoint size={11} strokeWidth={1.9} aria-hidden="true" /> {temporalOutliers.length} uç değer
 					</span>
 				{/if}
@@ -535,7 +535,7 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 				{/if}
 				{#if hasTemporalOutliers}
 					<span class="outlier-note" data-testid="temporal-outlier-note">
-						{temporalOutliers.length} uç değer eksen ölçeği dışında bırakıldı; grafik kenarında işaretli, ham değeriyle tabloda durur. Değerler değiştirilmez veya ortalanmaz.
+						{temporalOutliers.length} uç değer eksen ölçeği dışında bırakıldı; grafik kenarında işaretli, gerçek değeriyle tabloda durur. Değerler değiştirilmez veya ortalanmaz.
 					</span>
 				{/if}
 			</figcaption>
@@ -604,7 +604,7 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 			</p>
 			{#if hasTemporalOutliers}
 				<div class="outlier-strip" data-testid="temporal-outlier-strip" role="group" aria-label="Eksen dışı uç değerler">
-					<p class="outlier-strip__title nv-mono">Eksen dışı uç değerler (ham; tıklayınca kanıt açılır)</p>
+					<p class="outlier-strip__title nv-mono">Eksen dışı uç değerler (gerçek değer; tıklayınca kanıt açılır)</p>
 					<div class="outlier-strip__list">
 						{#each temporalOutliers as p (p.id)}
 							<button
@@ -715,7 +715,7 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 				{/if}
 				{#if hasDepthOutliers}
 					<span class="outlier-note">
-						Uç değerler eksen ölçeği dışında bırakıldı; grafik kenarında işaretli, ham değeriyle tabloda durur.
+						Uç değerler eksen ölçeği dışında bırakıldı; grafik kenarında işaretli, gerçek değeriyle tabloda durur.
 					</span>
 				{/if}
 			</figcaption>
@@ -780,7 +780,7 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 			</p>
 			{#if hasDepthOutliers}
 				<div class="outlier-strip" data-testid="depth-outlier-strip" role="group" aria-label="Eksen dışı derinlik uç değerleri">
-					<p class="outlier-strip__title nv-mono">Eksen dışı uç değerler (ham; tıklayınca kanıt açılır)</p>
+					<p class="outlier-strip__title nv-mono">Eksen dışı uç değerler (gerçek değer; tıklayınca kanıt açılır)</p>
 					<div class="outlier-strip__list">
 						{#each depthOutliers as p (p.id)}
 							<button

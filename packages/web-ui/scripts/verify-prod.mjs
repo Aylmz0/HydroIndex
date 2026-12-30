@@ -83,6 +83,110 @@ function check(name, ok, detail = '') {
 	if (!ok) failures.push(`${name}${detail ? ` — ${detail}` : ''}`);
 }
 
+/**
+ * Banned visitor-copy patterns, mirrored from src/lib/copy.ts so the built dist
+ * is audited at runtime on every owned route, opened drawer and tooltip.
+ */
+const VISITOR_BANNED_PATTERNS = [
+	/\bpaper_id\b/i,
+	/\bpage_no\b/i,
+	/\bquote_span\b/i,
+	/\bextraction_method\b/i,
+	/\bh-A-V\b/,
+	/\bregex_[a-z0-9_]+\b/i,
+	/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/i,
+	/\bHydroLAKES\b/i,
+	/\bGLOBathy\b/i,
+	/\bEMODnet\b/i,
+	/\bOSM\b/,
+	/\bPDF\b/,
+	/\bno_bathymetry\b/i,
+	/\bmarine_bathymetry_matched\b/i,
+	/\bmodeled_fallback\b/i,
+	/\bglobathy_matched\b/i,
+	/\bscaled_corroborated\b/i,
+	/\bnominal_absent\b/i,
+	/\bflow_cross_section\b/i,
+	/\bgeospatial_modeled\b/i,
+	/\bgeospatial_measured\b/i,
+	/\b(?:taxon|feature|trait|environment|unproven|littoral|pelagic|benthic|basin|simulated)\b/i,
+	/\bRejim WebGL\b/i,
+	/\bWebGL\b/i,
+	/\bortografik\b/i,
+	/Düşey abartı/i,
+	/\bKontur\b/i,
+	/statik katalog/i,
+	/çevrimdışı katalog/i,
+	/\bsalt okunur\b/i,
+	/Lego düzeneği/i,
+	/\bAPI\b/,
+	/\(#\d+\)/
+];
+
+function findBannedVisitorJargon(text) {
+	const found = new Set();
+	// URLs are machine-addressed provenance, not visitor copy.
+	const cleaned = String(text ?? '')
+		.replace(/DergiPark PDF/g, 'DergiParkBelgesi')
+		.replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, ' ');
+	for (const pattern of VISITOR_BANNED_PATTERNS) {
+		const global = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`);
+		for (const match of cleaned.matchAll(global)) {
+			const token = (match[0] ?? '').trim();
+			if (token) found.add(token.toLowerCase());
+		}
+	}
+	return [...found].sort();
+}
+
+async function collectVisibleCopy(page, rootSelector = 'body') {
+	return page.evaluate((selector) => {
+		const root = document.querySelector(selector);
+		if (!root) return { text: '', attrs: [] };
+		const attrs = [];
+		for (const el of root.querySelectorAll('[title],[aria-label],[placeholder],[alt]')) {
+			for (const name of ['title', 'aria-label', 'placeholder', 'alt']) {
+				const value = el.getAttribute(name);
+				if (value) attrs.push(value);
+			}
+		}
+		if (root !== document.body) {
+			for (const name of ['title', 'aria-label']) {
+				const value = root.getAttribute(name);
+				if (value) attrs.push(value);
+			}
+		}
+		// Source quotations and article titles are verbatim citation metadata; audit
+		// UI copy, labels, notes and accessible attributes without altering citations.
+		const parts = [];
+		const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+		let node;
+		while ((node = walker.nextNode())) {
+			const parent = node.parentElement;
+			if (!parent) continue;
+			if (parent.closest('blockquote, .ev-title, script, style, noscript, template')) continue;
+			const style = window.getComputedStyle(parent);
+			if (style.display === 'none' || style.visibility === 'hidden') continue;
+			const text = node.nodeValue?.trim();
+			if (text) parts.push(text);
+		}
+		return { text: parts.join('\n'), attrs };
+	}, rootSelector);
+}
+
+async function checkRouteCopyClean(page, label) {
+	const copy = await collectVisibleCopy(page, 'body');
+	const banned = findBannedVisitorJargon(`${copy.text}\n${copy.attrs.join('\n')}`);
+	check(`${label} zero banned visitor jargon`, banned.length === 0, banned.slice(0, 8).join(','));
+}
+
+async function checkDrawerCopyClean(page, label) {
+	await expandDrawerTechnicalPanels(page);
+	const copy = await collectVisibleCopy(page, '[data-testid="evidence-drawer"]');
+	const banned = findBannedVisitorJargon(`${copy.text}\n${copy.attrs.join('\n')}`);
+	check(`${label} opened drawer zero banned visitor jargon (incl technical details)`, banned.length === 0, banned.slice(0, 8).join(','));
+}
+
 function pngSize(buf) {
 	if (buf.slice(12, 16).toString('ascii') !== 'IHDR') return null;
 	return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
@@ -345,6 +449,7 @@ async function finishCommon(page, state, routePath, { mobile = false } = {}) {
 		state.problems.length === 0,
 		state.problems.slice(0, 5).join(' | ')
 	);
+	await checkRouteCopyClean(page, state.label);
 	return { csp, external, dom };
 }
 
@@ -888,6 +993,7 @@ async function testTwinManifestFallback(browser) {
 async function testAtlasRoute(browser, { path, label, waitFn, shotName, checkZoom = false, extra = null }) {
 	const results = [];
 	for (const mobile of [false, true]) {
+		// Each route's `extra` callback may open a drawer; close it before finishCommon.
 		const fullLabel = `${label}-${mobile ? 'mobile' : 'desktop'}`;
 		const { ctx, page, state } = await openRoute(browser, { path, mobile, label: fullLabel });
 		await waitFn(page);
@@ -998,7 +1104,7 @@ async function testVanDesktop(browser) {
 	check(
 		'van-desktop depth evidence link Turkish paper/page/method labels',
 		hero.linkHref === 'https://dergipark.org.tr/tr/pub/bitlisfen/article/545926' &&
-			/^Kanıt: 460 m · Makale 110906 · Sayfa 2 · Metin kalıbı eşleştirmesi$/.test(hero.linkText) &&
+			/^Kanıt: 460 m · Sayfa 2 · Metin kalıbı eşleştirmesi$/.test(hero.linkText) &&
 			!/\/makaleler\//.test(hero.linkHref),
 		`${hero.linkHref} ${hero.linkText}`
 	);
@@ -1051,6 +1157,7 @@ async function testVanDesktop(browser) {
 	);
 	await page.waitForTimeout(250);
 	const depthDrawer = await drawerState(page);
+	await checkDrawerCopyClean(page, 'van-desktop depth');
 	check(
 		'van-desktop KPI depth drawer ≤2 clicks with evidence chain',
 		depthDrawer.rows > 0 &&
@@ -1084,6 +1191,7 @@ async function testVanDesktop(browser) {
 	);
 	await page.waitForTimeout(300);
 	const conflictDrawer = await drawerState(page);
+	await checkDrawerCopyClean(page, 'van-desktop conflicts');
 	const summaries = conflictDrawer.conflictSummaries;
 	check(
 		'van-desktop conflicts drawer counters N kaynak · M uyumlu · K çelişkili',
@@ -1197,6 +1305,7 @@ async function testVanDesktop(browser) {
 		'chart drawer rows'
 	);
 	const pointDrawer = await drawerState(page);
+	await checkDrawerCopyClean(page, 'van-desktop chart point');
 	check(
 		'van-desktop chart point opens evidence drawer ≤2 clicks',
 		pointDrawer.rows > 0 && pointDrawer.hasPaperId && pointDrawer.hasPageNo && pointDrawer.hasQuote && pointDrawer.hasMethod,
@@ -1223,6 +1332,7 @@ async function testVanDesktop(browser) {
 	);
 	await page.waitForTimeout(300);
 	const envDrawer = await drawerState(page);
+	await checkDrawerCopyClean(page, 'van-desktop env entity');
 	check(
 		'van-desktop env entity drawer ≤2 clicks + chain fields',
 		envDrawer.rows > 0 &&
@@ -1311,6 +1421,7 @@ async function testVanMobile(browser) {
 		'Van mobile conflicts drawer'
 	);
 	await page.waitForTimeout(300);
+	await checkDrawerCopyClean(page, 'van-mobile conflicts');
 	await shot(page, `${PREFIX}-van-mobile-390-drawer`);
 	await runAxe(page, 'van-mobile drawer conflicts');
 	await closeDrawerWithEscape(page, 'kpi-conflicts', 'van-mobile');
@@ -1517,6 +1628,7 @@ async function testEgirdir(browser, mobile) {
 		);
 		await page.waitForTimeout(350);
 		const props = await drawerState(page);
+		await checkDrawerCopyClean(page, 'egirdir-desktop conductivity/salinity');
 		const propNames = props.envSections.map((e) => e.property);
 		const conductivitySection = props.envSections.find((e) => e.property === 'conductivity');
 		const salinitySection = props.envSections.find((e) => e.property === 'salinity');
@@ -1573,7 +1685,7 @@ async function testEgirdir(browser, mobile) {
 					mention_id: 'probe-weak-same-paper',
 					paper_id: 1,
 					page_no: 4,
-					quote_span: 'zayıf same_paper bağlantısı — ayrı panelde kalır',
+					quote_span: 'zayıf aynı-makale bağlantısı — ayrı panelde kalır',
 					extraction_method: 'taxon-mentions-v1',
 					mention_type: 'presence',
 					link_scope: 'same_paper',
@@ -1595,12 +1707,13 @@ async function testEgirdir(browser, mobile) {
 		);
 		await page.waitForTimeout(300);
 		const separated = await drawerState(page);
+		await checkDrawerCopyClean(page, 'egirdir-desktop separate panels');
 		check(
-			'egirdir-desktop absence/lab + weak same_paper separate panels',
+			'egirdir-desktop absence/lab + weak same-makale separate panels',
 			Boolean(separated.absencePanel) &&
 				Boolean(separated.weakPanel) &&
 				/laboratuvar yokluk/i.test(separated.absencePanel || '') &&
-				/zayıf same_paper/i.test(separated.weakPanel || '') &&
+				/zayıf aynı-makale/i.test(separated.weakPanel || '') &&
 				/ayrı kayıt panelinde|ayrı panelde/.test(separated.text),
 			`absence=${Boolean(separated.absencePanel)} weak=${Boolean(separated.weakPanel)}`
 		);
@@ -1668,6 +1781,36 @@ async function testCatalogArchetype(browser, mobile, spec) {
 	await ctx.close();
 }
 
+async function testTwinCatalog(browser, mobile) {
+	const label = mobile ? 'twin-catalog-mobile' : 'twin-catalog-desktop';
+	const { ctx, page, state } = await openRoute(browser, { path: '/ikiz', mobile, label });
+	await waitFor(
+		page,
+		() =>
+			document.querySelector('[data-testid="twin-catalog-title"]')?.textContent?.trim() === '52 Dijital İkiz' &&
+			document.querySelectorAll('[data-testid="twin-catalog-list"] [data-testid^="twin-catalog-link-"]').length === 52,
+		30000,
+		'twin catalog ready'
+	);
+	const catalog = await page.evaluate(() => ({
+		title: document.querySelector('[data-testid="twin-catalog-title"]')?.textContent?.trim() ?? '',
+		count: document.querySelector('[data-testid="twin-catalog-count"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+		cards: document.querySelectorAll('[data-testid="twin-catalog-list"] [data-testid^="twin-catalog-link-"]').length,
+		overflow: document.documentElement.scrollWidth - window.innerWidth
+	}));
+	check(
+		`${label} catalog renders 52 twins with clean count/overflow`,
+		catalog.title === '52 Dijital İkiz' &&
+			catalog.cards === 52 &&
+			catalog.overflow <= 1 &&
+			!/çevrimdışı|statik/i.test(catalog.count),
+		JSON.stringify(catalog)
+	);
+	await runAxe(page, `${label} catalog`);
+	await finishCommon(page, state, '/ikiz', { mobile });
+	await ctx.close();
+}
+
 async function testReducedMotion(browser) {
 	const { ctx, page, state } = await openRoute(browser, {
 		path: '/sular/1',
@@ -1726,7 +1869,7 @@ async function testRetryAnd404(browser) {
 	const errorText = (await page.locator('[data-testid="load-error"]').textContent())?.replace(/\s+/g, ' ').trim() ?? '';
 	check(
 		'honest API 500 error + retry button',
-		/Veri servisi yanıt vermedi/.test(errorText) &&
+		/Veri yüklenemedi/.test(errorText) &&
 			(await page.locator('[data-testid="load-retry"]').count()) === 1,
 		errorText
 	);
@@ -1829,7 +1972,22 @@ try {
 					document.querySelectorAll('[data-testid^="coverage-cell-"]').length > 0,
 				30000,
 				'atlas overview ready'
-			)
+			),
+		extra: async (page, label) => {
+			const cell = page.locator('[data-testid^="coverage-cell-"]').first();
+			await cell.scrollIntoViewIfNeeded();
+			await cell.click();
+			await waitFor(
+				page,
+				() =>
+					document.querySelectorAll('[data-testid="evidence-drawer"] [data-testid="evidence-row"]').length > 0,
+				15000,
+				'atlas coverage drawer rows'
+			);
+			await page.waitForTimeout(200);
+			await checkDrawerCopyClean(page, `${label} atlas coverage`);
+			await closeDrawerWithEscape(page, null, `${label} atlas coverage`);
+		}
 	}));
 	await timed('karsilastir', () => testAtlasRoute(browser, {
 		path: '/karsilastir',
@@ -1878,8 +2036,24 @@ try {
 				restored.search === after && restored.on >= 2,
 				JSON.stringify(restored)
 			);
+			const range = page.locator('[data-testid^="compare-range-"]').first();
+			await range.scrollIntoViewIfNeeded();
+			await range.click();
+			await waitFor(
+				page,
+				() =>
+					document.querySelectorAll('[data-testid="evidence-drawer"] [data-testid="evidence-row"]').length > 0,
+				15000,
+				'compare range drawer rows'
+			);
+			await page.waitForTimeout(200);
+			await checkDrawerCopyClean(page, `${label} compare range`);
+			await closeDrawerWithEscape(page, null, `${label} compare range`);
 		}
 	}));
+
+	await timed('twin-catalog-desktop', () => testTwinCatalog(browser, false));
+	await timed('twin-catalog-mobile', () => testTwinCatalog(browser, true));
 
 	await timed('van-desktop', () => testVanDesktop(browser));
 	await timed('van-mobile', () => testVanMobile(browser));

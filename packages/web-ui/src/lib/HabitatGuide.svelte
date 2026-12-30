@@ -67,7 +67,7 @@
 			<h2 id="habitat-guide-h" class="chart-title">Habitat Rehberi</h2>
 		</div>
 		<p class="guide-note sr-only">
-			Kartlar yalnız API’nin döndürdüğü kanıtlı varlıklardan gelir; uydurma takson veya
+			Kartlar yalnız kayıttaki kanıtlı varlıklardan gelir; uydurma tür veya
 			habitat öğesi çizilmez. Karta tıklamak kanıt çekmecesini açar.
 		</p>
 	</div>
@@ -137,7 +137,7 @@
 									? `${entity.evidence_count} kanıt satırı`
 									: 'kanıt satırı kayıtta yok'}
 							{:else}
-								kanıt sayısı API’de yok
+								kanıt sayısı kayıtta yok
 							{/if}
 						</span>
 						{#if entity.sparse}
@@ -152,7 +152,7 @@
 
 	{#if overflowCount > 0}
 		<p class="overflow" data-testid="habitat-overflow">
-			İlk 150 kanıtlı satır gösteriliyor; +{overflowCount} daha var (API sınırı 150). Tam
+			İlk 150 kanıtlı satır gösteriliyor; +{overflowCount} daha var (liste sınırı 150). Tam
 			liste sayfalanarak getirilir; kesilen kayıtlar uydurulmaz.
 		</p>
 	{/if}

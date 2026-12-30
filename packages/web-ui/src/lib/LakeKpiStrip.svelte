@@ -186,7 +186,7 @@
 			title: `${lakeName} · kanıtlı habitat öğeleri`,
 			rows: mainRows,
 			note: `${canonicalEntityCount} tekil kanıtlı öğe (görünür sayfa ${uniqueEntities.length})${
-				lake.overflowCount > 0 ? ` · +${lake.overflowCount} ham satır API sınırı dışında` : ''
+				lake.overflowCount > 0 ? ` · +${lake.overflowCount} kanıt satırı liste sınırı dışında` : ''
 			}. İlk ${top.length} öğenin kanıt satırları listelenir${
 				failedCount > 0 ? `; ${failedCount} öğenin kanıtı alınamadı` : ''
 			}; değerler ortalanmaz.`,
@@ -211,7 +211,7 @@
 				kind: 'rows',
 				title: `${lakeName} · çelişkili kaynaklar`,
 				rows: [],
-				note: 'Çelişki servisi yanıt vermedi; değer veya kaynak satırı uydurulmaz.'
+				note: 'Çelişki verisi yüklenemedi; değer veya kaynak satırı uydurulmaz.'
 			});
 			return;
 		}
@@ -219,7 +219,7 @@
 			? 'Çelişki grupları taranıyor; henüz liste yok.'
 			: conflictCount > 0
 				? conflictTruncated
-					? `${conflictCount} çelişkili grup kayıtlı; API sınırıyla ilk ${conflictReturned} grup alındı (${formatCountTr(conflictRowCount)} kaynak satırı bu pencerede). Değerler ortalanmaz; her kaynak ayrı satırdır.`
+					? `${conflictCount} çelişkili grup kayıtlı; liste sınırıyla ilk ${conflictReturned} grup alındı (${formatCountTr(conflictRowCount)} kaynak satırı bu pencerede). Değerler ortalanmaz; her kaynak ayrı satırdır.`
 					: `${conflictCount} çelişkili grup · ${formatCountTr(conflictRowCount)} kaynak satırı. Değerler ortalanmaz; her kaynak ayrı satırdır.`
 				: 'Bu su kütlesi için çelişkili değer grubu kaydı yok.';
 		onEvidence({
@@ -282,7 +282,7 @@
 		<span class="lg-kpi-value kpi-value">{busy === 'habitat' ? '…' : canonicalEntityCount}</span>
 		<span class="lg-kpi-note kpi-note">
 			katalogda tekil öğe · görünür sayfa {uniqueEntities.length}{lake.overflowCount > 0
-				? ` · +${lake.overflowCount} ham satır sınır dışı`
+				? ` · +${lake.overflowCount} kanıt satırı liste dışı`
 				: ''}
 		</span>
 	</button>
@@ -309,7 +309,7 @@
 			{#if conflictsLoading}
 				çelişki grupları taranıyor…
 			{:else if conflictsFailed}
-				çelişki servisi yanıt vermedi — değer uydurulmaz
+				çelişki verisi yüklenemedi — değer uydurulmaz
 			{:else if conflictCount > 0}
 				{#if conflictTruncated}
 					{conflictReturned}/{conflictCount} grup listelendi (sınır) · değerler ortalanmaz

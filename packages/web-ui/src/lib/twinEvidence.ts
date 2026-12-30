@@ -12,6 +12,7 @@ import { summarizeConflictRows, type ConflictSummary } from './evidence.ts';
 import type {
 	TwinBundle,
 	TwinCatalogLake,
+	TwinEntityGate,
 	TwinEntityItem,
 	TwinObservationProvenance,
 	TwinProvenanceEntry,
@@ -26,7 +27,21 @@ import {
 	twinRepresentationLabelFor,
 	twinSectionName
 } from './twinSchema.ts';
-import { guildLabel, layerLabel, provenanceKindLabel } from './copy.ts';
+import {
+	evidencePolicyLabel,
+	gateEvidenceTypeLabel,
+	gateRuleSummaryLabel,
+	gateStatusLabel,
+	guildLabel,
+	hasBannedJargon,
+	layerLabel,
+	matchMethodLabel,
+	provenanceDatasetLabel,
+	provenanceKindLabel,
+	provenanceLicenseLabel,
+	provenanceLicenseShortLabel,
+	sanitizeVisitorText
+} from './copy.ts';
 
 const FIELD_PROPERTY: Record<string, string> = {
 	depth_m: 'depth',
@@ -181,7 +196,8 @@ export function bundleDepthDivergenceLabel(bundle: TwinBundle): string | null {
 	if (!div?.flagged) return null;
 	const relation = div.direction === 'underestimate' ? 'düşük' : 'yüksek';
 	const obs = div.cited_observation;
-	return `Bilimsel kaynak uyarısı: Modellenmiş taban profili en fazla ${fmtNumber(div.modeled_max_depth_m)} m derinlik verirken alıntılı makale gözlemi ${fmtNumber(div.cited_max_depth_m)} m (${fmtNumber(div.ratio)}× ${relation}). Model bir alan ölçümü değildir; gözlem makale ${obs.paper_id} · sayfa ${obs.page_no} alıntısında ayrı tutulur.`;
+	void obs;
+	return `Bilimsel kaynak uyarısı: Modellenmiş taban profili en fazla ${fmtNumber(div.modeled_max_depth_m)} m derinlik verirken alıntılı makale gözlemi ${fmtNumber(div.cited_max_depth_m)} m (${fmtNumber(div.ratio)}× ${relation}). Model bir alan ölçümü değildir; gözlem makale alıntısında ayrı satırda tutulur.`;
 }
 
 /** Provenance category names in the catalog card, separated never merged. */
@@ -267,25 +283,19 @@ export function provenanceToEvidenceRow(entry: TwinProvenanceEntry): EvidenceRow
 			? `${fmtNumber(entry.resolution_m)} m`
 			: 'çözünürlük kayıtta yok';
 	const note = [
-		`Tür: ${entry.kind} (${TWIN_PROVENANCE_KIND_LABELS[entry.kind] ?? entry.kind})`,
-		`Katman: ${entry.layer}`,
-		`Veri kümesi: ${entry.dataset}`,
-		`Lisans: ${entry.license}`,
+		`Tür: ${provenanceKindLabel(entry.kind)}`,
+		`Katman: ${layerLabel(entry.layer)}`,
+		`Veri kümesi: ${provenanceDatasetLabel(entry.dataset)}`,
+		`Lisans: ${provenanceLicenseLabel(entry.license)}`,
 		`Çözünürlük: ${resolution}`,
-		entry.attribution ? `Atıf: ${entry.attribution}` : null,
+		entry.attribution ? `Atıf: ${sanitizeVisitorText(entry.attribution)}` : null,
 		`Alınma: ${entry.retrieved_at}`,
 		`Kaynak adresi: ${entry.source_url}`,
 		`SHA-256: ${entry.sha256.slice(0, 16)}…`
 	]
 		.filter(Boolean)
 		.join(' · ');
-	const licenseLabel = /^CC0/i.test(entry.license)
-		? 'CC0-1.0'
-		: /^CC-BY/i.test(entry.license)
-			? 'CC-BY-4.0'
-			: /^ODbL/i.test(entry.license)
-				? 'ODbL-1.0'
-				: 'Lisans bilgisi teknik detaylarda';
+	const licenseLabel = provenanceLicenseShortLabel(entry.license);
 	const docUrl = provenanceDatasetDocUrl(entry.dataset);
 	return {
 		source_label: provenanceKindLabel(entry.kind),
@@ -352,7 +362,7 @@ export function buildWaterRequest(bundle: TwinBundle): DrawerRequest {
 		kind: 'rows',
 		title: `${bundle.name} · Su yüzeyi ve optik kanıt`,
 		rows,
-		note: `Su optik tonu/berraklığı paketteki gerçek kimyasal sınırlardan türetilir (${bits.join(' · ') || 'kimyasal sınır kayıtta yok'}); Secchi/klorofil kaydı bu pakette yoktur, uydurulmaz.`
+		note: `Su optik tonu/berraklığı kayıtlı gerçek kimyasal sınırlardan türetilir (${bits.join(' · ') || 'kimyasal sınır kayıtta yok'}); Secchi/klorofil kaydı bu kayıtta yoktur, uydurulmaz.`
 	};
 }
 
@@ -363,9 +373,9 @@ export function buildTerrainRequest(bundle: TwinBundle): DrawerRequest {
 	];
 	return {
 		kind: 'rows',
-		title: `${bundle.name} · Teraslı kontur ve arazi kanıtı`,
+		title: `${bundle.name} · Teraslı yükselti ve arazi kanıtı`,
 		rows,
-		note: `Kontur aralığı ${fmtNumber(bundle.contour_interval_m)} m; düşey abartı ve renk basamakları gösterim amaçlıdır. Ölçüm/kaynak satırları ayrı tutulur.`
+		note: `Yükselti basamak aralığı ${fmtNumber(bundle.contour_interval_m)} m; renk basamakları gösterim amaçlıdır. Ölçüm ve kaynak satırları ayrı tutulur.`
 	};
 }
 
@@ -434,7 +444,7 @@ export function buildGeologyRequest(bundle: TwinBundle): DrawerRequest {
 		kind: 'rows',
 		title: `${bundle.name} · ${twinArchetypeLabel(bundle.archetype)} · Jeolojik kesit ve kıyı kanıtı`,
 		rows,
-		note: `Kesit gösterimi: ${twinRepresentationLabelFor(bundle.representation_mode)} (${bundle.representation_label_tr ?? twinRepresentationLabelFor(bundle.representation_mode)}).${sectionNote} Kesit blok duvarları jeolojik kesit gösterimidir; jeoloji/habitat gözlem satırları makale alıntılıdır; katman kayıtları veri kümesi, lisans ve çözünürlük taşır.`
+		note: `Kesit gösterimi: ${twinRepresentationLabelFor(bundle.representation_mode)} (${sanitizeVisitorText(bundle.representation_label_tr ?? twinRepresentationLabelFor(bundle.representation_mode))}).${sectionNote} Kesit blok duvarları jeolojik kesit gösterimidir; jeoloji/habitat gözlem satırları makale alıntılıdır; katman kayıtları veri kümesi, lisans ve çözünürlük taşır.`
 	};
 }
 
@@ -467,7 +477,7 @@ export function buildBathymetryRequest(bundle: TwinBundle): DrawerRequest {
 			source_label: 'Derinlik kaydı',
 			title: 'Modellenmiş derinlik ile makale gözlemi ayrıdır',
 			value_label: `Model ${fmtNumber(divergence.modeled_max_depth_m)} m · makale ${fmtNumber(divergence.cited_max_depth_m)} m (${fmtNumber(divergence.ratio)}×)`,
-			provenance_note: `Model gözlem değildir; alıntı makale ${obs.paper_id} · sayfa ${obs.page_no} · ${obs.quote_span}`,
+			provenance_note: `Model gözlem değildir; alıntı makale ${obs.paper_id} · sayfa ${obs.page_no} satırında ayrı tutulur.`,
 			paper_id: obs.paper_id,
 			page_no: obs.page_no
 		});
@@ -503,17 +513,26 @@ export function buildBathymetryRequest(bundle: TwinBundle): DrawerRequest {
 
 export function entityGateNote(item: TwinEntityItem, workshop?: TwinWorkshopEntity): string {
 	const gate = item.evidence_gate;
+	const name = workshop?.name_tr ?? guildLabel(item.guild);
+	const scientific =
+		gate.scientific_name && !hasBannedJargon(gate.scientific_name) ? gate.scientific_name : null;
+	const ruleSummary = gateRuleSummaryLabel(gate.rule);
+	const evidenceCount = gate.evidence_ids?.length ?? 0;
+	const evidenceType = (gate as TwinEntityGate & { evidence_type?: string }).evidence_type;
 	const lines = [
-		`Varlık: ${workshop?.name_tr ?? item.canonical_id} (${item.canonical_id})`,
-		workshop?.short_desc_tr ? `Açıklama: ${workshop.short_desc_tr}` : null,
-		`Lonca: ${item.guild}`,
-		workshop?.evidence_policy ? `Kanıt ilkesi: ${workshop.evidence_policy}` : null,
-		`Kanıt kapısı: ${gate.status} (geçti: ${gate.passed ? 'evet' : 'hayır'})`,
-		gate.rule ? `Kural: ${gate.rule}` : null,
-		gate.scientific_name ? `Takson: ${gate.scientific_name}` : null,
-		gate.occurrence_id ? `GBIF occurrence: ${gate.occurrence_id}` : null,
-		gate.license_id ? `GBIF lisans: ${gate.license_id}` : null,
-		gate.evidence_ids && gate.evidence_ids.length > 0 ? `Kanıt kimlikleri: ${gate.evidence_ids.join(', ')}` : null,
+		`Varlık: ${name}`,
+		workshop?.short_desc_tr ? `Açıklama: ${sanitizeVisitorText(workshop.short_desc_tr)}` : null,
+		`Grup: ${guildLabel(item.guild)}`,
+		workshop?.evidence_policy
+			? `Kanıt ilkesi: ${evidencePolicyLabel(workshop.evidence_policy)}`
+			: null,
+		evidenceType ? `Kanıt dayanağı: ${gateEvidenceTypeLabel(evidenceType)}` : null,
+		`Kanıt sonucu: ${gateStatusLabel(gate.status)} (${gate.passed ? 'geçti' : 'geçmedi'})`,
+		ruleSummary ? `Değerlendirme: ${ruleSummary}` : null,
+		scientific ? `Bilimsel ad: ${scientific}` : null,
+		gate.occurrence_id ? `GBIF kayıt no: ${gate.occurrence_id}` : null,
+		gate.license_id ? `GBIF lisansı: ${provenanceLicenseLabel(gate.license_id)}` : null,
+		evidenceCount > 0 ? `Dayanak makale alıntısı: ${evidenceCount} kayıt` : null,
 		`Konum: ${fmtNumber(item.lat, 5)}, ${fmtNumber(item.lon, 5)} · yükseklik ${fmtNumber(item.elevation_m)} m · derinlik ${fmtNumber(item.depth_m)} m`
 	];
 	return lines.filter(Boolean).join(' · ');
@@ -526,9 +545,10 @@ export function buildEntityRequest(
 ): DrawerRequest {
 	const provIds = new Set(item.provenance_ids);
 	const provenanceRows = provenanceRowsFor(bundle, (entry) => provIds.has(entry.id));
+	const visitorName = workshop?.name_tr ?? guildLabel(item.guild);
 	const gateRow: EvidenceRow = {
 		source_label: guildLabel(item.guild),
-		title: `${workshop?.name_tr ?? item.canonical_id} · ${guildLabel(item.guild)}`,
+		title: `${visitorName} · ${guildLabel(item.guild)}`,
 		value_label: item.evidence_gate.passed ? 'kanıt kapısı geçti' : 'kanıt kapısı geçmedi',
 		provenance_note: entityGateNote(item, workshop),
 		evidence_link: item.evidence_gate.source_record_url
@@ -538,9 +558,12 @@ export function buildEntityRequest(
 	if (funnelFauna && item.evidence_gate.occurrence_id) {
 		occurrenceRows.push({
 			source_label: 'GBIF',
-			value_label: item.evidence_gate.scientific_name ?? item.canonical_id,
-			title: `GBIF gözlem ${item.evidence_gate.occurrence_id}`,
-			provenance_note: `Kanıt türü: gerolokalize GBIF oluşumu · lisans: ${item.evidence_gate.license_id ?? 'kayıtta yok'} · eşleşme: ${item.evidence_gate.match_method ?? 'kayıtta yok'} · kaynak: ${item.evidence_gate.source_record_url ?? '—'}`,
+			value_label:
+				item.evidence_gate.scientific_name && !hasBannedJargon(item.evidence_gate.scientific_name)
+					? item.evidence_gate.scientific_name
+					: guildLabel(item.guild),
+			title: `GBIF gözlem kaydı ${item.evidence_gate.occurrence_id}`,
+			provenance_note: `Kanıt türü: GBIF tür gözlemi · lisans: ${provenanceLicenseLabel(item.evidence_gate.license_id)} · eşleşme: ${matchMethodLabel(item.evidence_gate.match_method)} · kaynak adresi: ${item.evidence_gate.source_record_url ?? 'kayıtta yok'}`,
 			evidence_link: item.evidence_gate.source_record_url
 		});
 	}
@@ -549,28 +572,56 @@ export function buildEntityRequest(
 	const cssPos = workshop?.css_bg_pos_pct?.value;
 	return {
 		kind: 'rows',
-		title: `${workshop?.name_tr ?? item.canonical_id} · Varlık kanıtı`,
+		title: `${visitorName} · Varlık kanıtı`,
 		rows,
 		...(cssPos
 			? {
 					sprite: {
 						bgPos: cssPos,
-						name: workshop?.name_tr ?? item.canonical_id,
+						name: visitorName,
 						badge: workshop
 							? `${guildLabel(item.guild)} · ${workshop.evidence_policy === 'evidence_gated' ? 'Kanıtlı' : 'Ortam'}`
 							: guildLabel(item.guild)
 					}
 				}
 			: {}),
-		note: 'Varlık işaretçisi yalnız paketteki gerçek uygunluk/oluşum kaydından gelir; kanıt kimlikleri makale alıntılarına çözülür, fauna işaretleri kanıt kapısı olmadan çizilmez.'
+		note: 'Varlık işaretçisi yalnız kayıtlı gerçek uygunluk/oluşum bilgisinden gelir; kanıt kimlikleri makale alıntılarına çözülür, fauna işaretleri kanıt kapısı olmadan çizilmez.'
 	};
+}
+
+const GAP_REASON_LABELS_TR: Record<string, string> = {
+	no_gbif_occurrences_artifact_for_lake: 'Bu göl için GBIF tür kaydı bulunmuyor',
+	no_cells_passed_suitability_gate: 'Uygunluk kapısını geçen hücre yok',
+	missing_karst_limestone_observation_evidence: 'Karst/kireçtaşı makale gözlemi yok',
+	missing_volcanic_basalt_observation_evidence: 'Volkanik/bazalt makale gözlemi yok',
+	missing_salt_crust_observation_evidence: 'Tuz kabuğu makale gözlemi yok',
+	missing_reed_bed_feature_evidence: 'Sazlık öğesi kanıtı yok',
+	missing_high_salinity_evidence: 'Yüksek tuzluluk kanıtı yok',
+	missing_hydromagnesite_observation_evidence: 'Hidromanyezit makale gözlemi yok',
+	missing_microbialite_observation_evidence: 'Mikrobiyalit makale gözlemi yok',
+	missing_posidonia_observation_evidence: 'Deniz çayırı makale gözlemi yok',
+	high_salinity_evidence_blocks_riparian_willow_gate: 'Yüksek tuzluluk kanıtı kıyı söğüdü koşulunu engelliyor',
+	no_water_cell_occurrence: 'Su hücresinde oluşum yok',
+	microbialite_tower_setting_excluded: 'Mikrobiyalit kule ortamı bu su kütlesi için uygun değil',
+	no_matching_georeferenced_occurrence: 'Eşleşen konumlu tür kaydı yok'
+};
+
+function gapReasonLabel(reason: string | null | undefined): string {
+	const raw = String(reason ?? '').trim();
+	if (!raw) return 'Uygunluk kapısı geçmedi';
+	return GAP_REASON_LABELS_TR[raw] ?? 'Bu su kütlesi için uygunluk koşulları sağlanmadı';
 }
 
 export function entityGapRows(bundle: TwinBundle): Array<{ canonicalId: string; reason: string; status: string; rule: string }> {
 	const byId = new Map(
 		(bundle.entities.evidence_gaps ?? []).map((gap) => [
 			gap.canonical_id,
-			{ canonicalId: gap.canonical_id, reason: gap.reason ?? 'uygunluk kapısı geçmedi', status: gap.status ?? 'zero_markers', rule: gap.rule ?? '' }
+			{
+				canonicalId: gap.canonical_id,
+				reason: gapReasonLabel(gap.reason),
+				status: 'İşaretçi çizilmedi',
+				rule: gateRuleSummaryLabel(gap.rule) ?? ''
+			}
 		])
 	);
 	const present = new Set<string>(bundle.entities.items.map((item) => item.canonical_id));
@@ -588,9 +639,9 @@ export function entityGapRows(bundle: TwinBundle): Array<{ canonicalId: string; 
 			return (
 				byId.get(id) ?? {
 					canonicalId: id,
-					reason: 'bu su kütlesi için uygunluk kapısı geçmedi',
-					status: 'zero_markers',
-					rule: contract[id]?.evidence_gate ?? ''
+					reason: 'Bu su kütlesi için uygunluk kapısı geçmedi',
+					status: 'İşaretçi çizilmedi',
+					rule: gateRuleSummaryLabel(contract[id]?.evidence_gate) ?? ''
 				}
 			);
 		});
