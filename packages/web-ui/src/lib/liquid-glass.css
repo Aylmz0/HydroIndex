@@ -1310,30 +1310,3 @@ html[data-route='harita'] .map-zoom-stack .lg-icon-pill {
   pointer-events: none;
   z-index: 3;
 }
-
-
-/* ---- Issue #1 E1: single-lake WebGL & catalog compositor budget ----
-   Replace overlapping backdrop-filter blur stacks over the live WebGL
-   viewport and the 52-card /ikiz grid with the existing denser map-glass
-   fill, preserving glass rim/sheen and WCAG AA contrast without per-frame
-   backdrop blur passes. */
-html:has(.twin-page) .lg-surface,
-html:has(.twin-page) .lg-hud-bar,
-html:has(.twin-page) .lg-season-dock,
-html:has(.twin-page) .lg-workshop-panel,
-html:has(.twin-page) .twin-card,
-html:has(.twin-page) .twin-hover-tooltip,
-html:has(.twin-page) .twin-hotspot-pin,
-html:has(.catalog-page) .lg-surface,
-html:has(.catalog-page) .lg-glass-card,
-html:has(.catalog-page) .lg-filter-dock {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-html:has(.twin-page) .lg-surface,
-html:has(.twin-page) .twin-card,
-html:has(.catalog-page) .ikiz-card,
-html:has(.catalog-page) .lg-filter-dock {
-  background: var(--lg-glass-map-fill);
-}

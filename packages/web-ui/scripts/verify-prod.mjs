@@ -42,7 +42,7 @@
  */
 import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -1938,15 +1938,24 @@ async function testTwinWorkspaceE4(browser) {
 				const m = item.bf.match(/blur\(([\d.]+)px\)/);
 				return m ? Math.max(max, Number(m[1])) : max;
 			}, 0);
-			const plumeBokeh = [...document.querySelectorAll('.lg-plume, .lg-bokeh')].map((el) => ({
-				cls: String(el.className),
-				display: window.getComputedStyle(el).display
-			}));
-			const floating = ['.twin-mode-bar', '.twin-callout', '.twin-season-dock', '.twin-edge-pill', '.twin-hover-tooltip', '.twin-data-card', '.mobile-bottom-bar', '.mobile-sheet']
+			const plumeBokeh = [...document.querySelectorAll('.lg-plume, .lg-bokeh')].map((el) => {
+				const s = window.getComputedStyle(el);
+				return {
+					cls: String(el.className),
+					display: s.display,
+					animationName: s.animationName
+				};
+			});
+			const floating = ['.twin-callout', '.twin-edge-pill', '.twin-hover-tooltip', '.mobile-bottom-bar', '.mobile-sheet']
+				.flatMap((sel) => [...document.querySelectorAll(sel)])
+				.map((el) => ({ cls: String(el.className), bf: window.getComputedStyle(el).backdropFilter }));
+			const innerRows = ['.twin-section-block', '.twin-ent-card', '.twin-layer-row', '.tele-cell', '.twin-btn', '.twin-detail-toggle']
 				.flatMap((sel) => [...document.querySelectorAll(sel)])
 				.map((el) => ({ cls: String(el.className), bf: window.getComputedStyle(el).backdropFilter }));
 			const navEl = document.querySelector('.global-nav .lg-nav');
 			const wingEls = [...document.querySelectorAll('.twin-wing')];
+			const modeEl = document.querySelector('.twin-mode-bar');
+			const dockEl = document.querySelector('.twin-season-dock');
 			return {
 				label,
 				bfCount: bfEls.length,
@@ -1955,15 +1964,19 @@ async function testTwinWorkspaceE4(browser) {
 				maxBlur,
 				blurFilterCount: blurFilters.length,
 				blurFilters,
-				plumeBokehHidden: plumeBokeh.every((x) => x.display === 'none'),
+				plumeBokehVisible: plumeBokeh.every((x) => x.display !== 'none'),
+				plumeBokehStatic: plumeBokeh.every((x) => x.animationName === 'none'),
 				plumeBokehCount: plumeBokeh.length,
 				floatingNonZero: floating.filter((x) => x.bf && x.bf !== 'none'),
+				innerNonZero: innerRows.filter((x) => x.bf && x.bf !== 'none'),
 				rootBlurToken: window
 					.getComputedStyle(document.documentElement)
 					.getPropertyValue('--twin-webgl-blur')
 					.trim(),
 				navBf: navEl ? window.getComputedStyle(navEl).backdropFilter : null,
 				wingBfs: wingEls.map((el) => window.getComputedStyle(el).backdropFilter),
+				modeBf: modeEl ? window.getComputedStyle(modeEl).backdropFilter : null,
+				dockBf: dockEl ? window.getComputedStyle(dockEl).backdropFilter : null,
 				gpuTier: document.documentElement.dataset.gpuTier ?? ''
 			};
 		}, label);
@@ -2047,15 +2060,157 @@ async function testTwinWorkspaceE4(browser) {
 
 	const gpuDesktop = await measureGpu(page, 'desktop-twin');
 	check(
-		'e4 desktop GPU budget: exactly 3 outer BF surfaces (nav + 2 wings) <=8px, 0 nested, 0 blur filter, plumes/bokeh hidden',
-		gpuDesktop.bfCount === 3 &&
-			gpuDesktop.bfEls.every((x) => /lg-nav|twin-wing--left|twin-wing--right/.test(x.cls)) &&
-			gpuDesktop.maxBlur <= 8 &&
+		'e4 desktop GPU budget: live LG4 outer glass shells (nav + modebar/2 wings/dock) share identical live 24px .lg-surface blur, 0 nested, 0 blur filter, static visible plumes',
+		gpuDesktop.bfCount === 5 &&
+			gpuDesktop.bfEls.every((x) => /lg-nav|twin-mode-bar|twin-wing--left|twin-wing--right|twin-season-dock/.test(x.cls)) &&
+			gpuDesktop.maxBlur <= 24 &&
+			/blur\(24px\)/.test(gpuDesktop.navBf ?? '') &&
+			gpuDesktop.wingBfs.length === 2 &&
+			gpuDesktop.wingBfs.every((v) => v === gpuDesktop.navBf) &&
+			gpuDesktop.modeBf === gpuDesktop.navBf &&
+			gpuDesktop.dockBf === gpuDesktop.navBf &&
 			gpuDesktop.nestedBfCount === 0 &&
 			gpuDesktop.blurFilterCount === 0 &&
-			gpuDesktop.plumeBokehHidden &&
-			gpuDesktop.floatingNonZero.length === 0,
+			gpuDesktop.plumeBokehVisible &&
+			gpuDesktop.plumeBokehStatic &&
+			gpuDesktop.plumeBokehCount > 0 &&
+			gpuDesktop.floatingNonZero.length === 0 &&
+			gpuDesktop.innerNonZero.length === 0,
 		JSON.stringify(gpuDesktop)
+	);
+	const liquidGlassAudit = await page.evaluate(() => {
+		const pseudo = (sel, which, prop) => {
+			const el = document.querySelector(sel);
+			return el ? window.getComputedStyle(el, which)[prop] : null;
+		};
+		const style = (sel) => {
+			const el = document.querySelector(sel);
+			if (!el) return null;
+			const s = window.getComputedStyle(el);
+			return {
+				cls: String(el.className),
+				bg: s.backgroundImage,
+				bgColor: s.backgroundColor,
+				radius: s.borderRadius,
+				shadow: s.boxShadow,
+				bf: s.backdropFilter,
+				font: s.fontFamily
+			};
+		};
+		return {
+			bodyFont: window.getComputedStyle(document.body).fontFamily,
+			pageBg: getComputedStyle(document.querySelector('.twin-page')).backgroundImage,
+			tv5Nodes: document.querySelectorAll('[class*="tv5"], .tv5-bg-grid').length,
+			backdropPresent: Boolean(document.querySelector('.lg-backdrop')),
+			plumesVisible: [...document.querySelectorAll('.lg-backdrop .lg-plume')].map((el) => getComputedStyle(el).display),
+			wing: style('.twin-wing'),
+			mode: style('.twin-mode-bar'),
+			dock: style('.twin-season-dock'),
+			callout: style('.twin-callout'),
+			lakeTitle: style('.lake-title'),
+			coVal: style('.co-val'),
+			section: style('.twin-section-block'),
+			wingBefore: pseudo('.twin-wing', '::before', 'backgroundImage'),
+			wingAfter: pseudo('.twin-wing', '::after', 'backgroundImage'),
+			calloutBefore: pseudo('.twin-callout', '::before', 'backgroundImage'),
+			calloutAfter: pseudo('.twin-callout', '::after', 'backgroundImage'),
+			calloutBeforeBorder: pseudo('.twin-callout', '::before', 'borderTopWidth'),
+			hudPathCount: document.querySelectorAll('.twin-hud-svg path').length,
+			dataCard: style('.twin-data-card'),
+			targets: [...document.querySelectorAll('button, a[href], select, [role="tab"], [role="separator"]')]
+				.filter((el) => {
+					const r = el.getBoundingClientRect();
+					return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+				})
+				.map((el) => {
+					const r = el.getBoundingClientRect();
+					return { cls: String(el.className), w: r.width, h: r.height };
+				})
+				.filter((t) => t.w < 44 - 0.5 || t.h < 44 - 0.5)
+		};
+	});
+	check(
+		'e4 LG4 tokens-twin-v5.css removed + zero tv5-bg-grid/nodes + transparent page shows live backdrop & static plumes',
+		!existsSync(join(pkgRoot, 'src', 'lib', 'tokens-twin-v5.css')) &&
+			liquidGlassAudit.tv5Nodes === 0 &&
+			liquidGlassAudit.pageBg === 'none' &&
+			liquidGlassAudit.backdropPresent &&
+			liquidGlassAudit.plumesVisible.length > 0 &&
+			liquidGlassAudit.plumesVisible.every((d) => d !== 'none'),
+		JSON.stringify(liquidGlassAudit)
+	);
+	const workspaceCssSource = readFileSync(join(pkgRoot, 'src', 'lib', 'twin-workspace-v5.css'), 'utf8');
+	const twinPageSource = readFileSync(join(pkgRoot, 'src', 'routes', 'ikiz', '[id]', '+page.svelte'), 'utf8');
+	check(
+		'e4 LG4 CSS source: no tv5 tokens/import, 0px blur token under mobile/eco/reduced-transparency/@supports-not',
+		!/--tv5-/.test(workspaceCssSource) &&
+			!/tokens-twin-v5\.css/.test(twinPageSource) &&
+			/@supports not \(backdrop-filter: blur\(1px\)\)[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource) &&
+			/prefers-reduced-transparency: reduce[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource) &&
+			/data-gpu-tier='eco'[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource) &&
+			/@media \(max-width: 768px\)[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource),
+		''
+	);
+	check(
+		'e4 LG4 typography: Bricolage Grotesque body, Fraunces display, JetBrains Mono tabular',
+		/Bricolage Grotesque/.test(liquidGlassAudit.bodyFont) &&
+			/Fraunces/.test(liquidGlassAudit.lakeTitle?.font ?? '') &&
+			/JetBrains Mono/.test(liquidGlassAudit.coVal?.font ?? ''),
+		JSON.stringify({ body: liquidGlassAudit.bodyFont, title: liquidGlassAudit.lakeTitle?.font, co: liquidGlassAudit.coVal?.font })
+	);
+	check(
+		'e4 LG4 side wings use live .lg-surface fill/rim/dome/24px radius, no matte slabs',
+		/twin-wing/.test(liquidGlassAudit.wing?.cls) &&
+			/lg-surface/.test(liquidGlassAudit.wing?.cls) &&
+			liquidGlassAudit.wing?.radius === '24px' &&
+			/linear-gradient/.test(liquidGlassAudit.wing?.bg ?? '') &&
+			/linear-gradient/.test(liquidGlassAudit.wingBefore ?? '') &&
+			/gradient/.test(liquidGlassAudit.wingAfter ?? '') &&
+			liquidGlassAudit.wing?.shadow !== 'none' &&
+			!liquidGlassAudit.wing?.bg.includes('rgb(6, 54, 76)'),
+		JSON.stringify(liquidGlassAudit.wing)
+	);
+	check(
+		'e4 LG4 mode bar + season dock + hud callouts are rounded glass capsules; zero square L-brackets/paths',
+		/lg-surface/.test(liquidGlassAudit.mode?.cls ?? '') &&
+			liquidGlassAudit.mode?.radius === '9999px' &&
+			/lg-surface/.test(liquidGlassAudit.dock?.cls ?? '') &&
+			/lg-season-dock/.test(liquidGlassAudit.dock?.cls ?? '') &&
+			liquidGlassAudit.callout?.radius === '18px' &&
+			/linear-gradient/.test(liquidGlassAudit.callout?.bg ?? '') &&
+			/linear-gradient/.test(liquidGlassAudit.calloutBefore ?? '') &&
+			/gradient/.test(liquidGlassAudit.calloutAfter ?? '') &&
+			liquidGlassAudit.calloutBeforeBorder === '0px' &&
+			liquidGlassAudit.hudPathCount === 0,
+		JSON.stringify({ mode: liquidGlassAudit.mode, dock: liquidGlassAudit.dock, callout: liquidGlassAudit.callout })
+	);
+	check(
+		'e4 LG4 >=44px visible workspace targets',
+		liquidGlassAudit.targets.length === 0,
+		JSON.stringify(liquidGlassAudit.targets.slice(0, 6))
+	);
+	const navFromHome = await (async () => {
+		const homeCtx = await createContext(browser, { mobile: false });
+		const homePage = await homeCtx.newPage();
+		await homePage.goto(`${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+		await waitFor(homePage, () => Boolean(document.querySelector('.global-nav .lg-nav')), 15000, 'home nav ready');
+		const navHome = await homePage.evaluate(() => {
+			const el = document.querySelector('.global-nav .lg-nav');
+			const s = getComputedStyle(el);
+			return { bg: s.backgroundImage, bgColor: s.backgroundColor, bf: s.backdropFilter, radius: s.borderRadius, h: s.height, w: s.width, font: s.fontFamily };
+		});
+		await homeCtx.close();
+		return navHome;
+	})();
+	const navIkiz = await page.evaluate(() => {
+		const el = document.querySelector('.global-nav .lg-nav');
+		const s = getComputedStyle(el);
+		return { bg: s.backgroundImage, bgColor: s.backgroundColor, bf: s.backdropFilter, radius: s.borderRadius, h: s.height, w: s.width, font: s.fontFamily };
+	});
+	check(
+		'e4 LG4 GlobalNav 100% identical on /ikiz/[id] vs live home (un-overridden)',
+		JSON.stringify(navIkiz) === JSON.stringify(navFromHome),
+		JSON.stringify({ navIkiz, navFromHome })
 	);
 	await runAxe(page, 'e4 desktop twin');
 	await finishCommon(page, state, '/ikiz/1', { mobile: false });
@@ -2121,6 +2276,39 @@ async function testTwinWorkspaceE4(browser) {
 				st.overflow <= 1,
 			JSON.stringify(st)
 		);
+		if (id === 'life') {
+			const lifeGlass = await page.evaluate(() => {
+				const card = document.querySelector('.twin-data-card');
+				const s = card ? getComputedStyle(card) : null;
+				const pseudo = (which, prop) => (card ? getComputedStyle(card, which)[prop] : null);
+				const inner = [...document.querySelectorAll('.twin-data-shell .twin-data-card *')]
+					.map((el) => ({ cls: String(el.className), bf: getComputedStyle(el).backdropFilter }))
+					.filter((x) => x.bf && x.bf !== 'none');
+				return {
+					cls: card ? String(card.className) : '',
+					radius: s?.borderRadius,
+					bg: s?.backgroundImage,
+					shadow: s?.boxShadow,
+					beforeBg: pseudo('::before', 'backgroundImage'),
+					afterBg: pseudo('::after', 'backgroundImage'),
+					innerNonZero: inner,
+					cards: document.querySelectorAll('.twin-data-shell .twin-data-card.lg-surface.lg-glass-card').length
+				};
+			});
+			check(
+				'e4 LG4 data view cards are live .lg-surface.lg-glass-card (24px, glass fill, Fresnel rim, dome) with zero nested blur',
+				lifeGlass.cards >= 6 &&
+					/lg-surface/.test(lifeGlass.cls) &&
+					/lg-glass-card/.test(lifeGlass.cls) &&
+					lifeGlass.radius === '24px' &&
+					/linear-gradient/.test(lifeGlass.bg ?? '') &&
+					lifeGlass.shadow !== 'none' &&
+					/linear-gradient/.test(lifeGlass.beforeBg ?? '') &&
+					/gradient/.test(lifeGlass.afterBg ?? '') &&
+					lifeGlass.innerNonZero.length === 0,
+				JSON.stringify(lifeGlass)
+			);
+		}
 		await runAxe(page, `e4 desktop ${id}`);
 		if (id === 'life') await shot(page, 'e4-twin-desktop-mode-life');
 		if (id === 'timeline') await shot(page, 'e4-twin-desktop-mode-timeline');
@@ -2192,11 +2380,17 @@ async function testTwinWorkspaceE4(browser) {
 	);
 	const gpuCollapsed = await measureGpu(page, 'desktop-collapsed');
 	check(
-		'e4 collapsed GPU budget: only nav BF surface, 0 nested, 0 blur filter',
-		gpuCollapsed.bfCount === 1 &&
-			gpuCollapsed.bfEls[0]?.cls.includes('lg-nav') &&
+		'e4 collapsed GPU budget: live LG4 outer shells (nav + mode bar + season dock) share live 24px blur, edge tabs no blur, 0 nested, 0 blur filter',
+		gpuCollapsed.bfCount === 3 &&
+			gpuCollapsed.bfEls.every((x) => /lg-nav|twin-mode-bar|twin-season-dock/.test(x.cls)) &&
+			/blur\(24px\)/.test(gpuCollapsed.navBf ?? '') &&
+			gpuCollapsed.modeBf === gpuCollapsed.navBf &&
+			gpuCollapsed.dockBf === gpuCollapsed.navBf &&
 			gpuCollapsed.nestedBfCount === 0 &&
-			gpuCollapsed.blurFilterCount === 0,
+			gpuCollapsed.blurFilterCount === 0 &&
+			gpuCollapsed.floatingNonZero.length === 0 &&
+			gpuCollapsed.plumeBokehVisible &&
+			gpuCollapsed.plumeBokehStatic,
 		JSON.stringify(gpuCollapsed)
 	);
 	await shot(page, 'e4-twin-desktop-collapsed-winter');
@@ -2357,8 +2551,19 @@ async function testTwinWorkspaceE4(browser) {
 		});
 		const bottom = document.querySelector('.mobile-bottom-bar')?.getBoundingClientRect();
 		const bottomButtons = [...document.querySelectorAll('.mobile-bottom-bar .mb-btn')].map((el) => el.getBoundingClientRect().height);
+		const targetsBelow44 = [...document.querySelectorAll('button, a[href], select, [role="tab"], [role="separator"]')]
+			.filter((el) => {
+				const r = el.getBoundingClientRect();
+				return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+			})
+			.map((el) => {
+				const r = el.getBoundingClientRect();
+				return { cls: String(el.className), w: r.width, h: r.height };
+			})
+			.filter((t) => t.w < 44 - 0.5 || t.h < 44 - 0.5);
 		return {
 			tabs,
+			targetsBelow44,
 			barLeft: barRect?.left,
 			barRight: barRect?.right,
 			barScrollW: bar?.scrollWidth,
@@ -2397,16 +2602,19 @@ async function testTwinWorkspaceE4(browser) {
 			mobileAudit.dock === 0 &&
 			(mobileAudit.bottomHeight ?? 0) >= 48 &&
 			mobileAudit.bottomButtons.length === 3 &&
-			mobileAudit.bottomButtons.every((h) => h >= 48),
+			mobileAudit.bottomButtons.every((h) => h >= 48) &&
+			mobileAudit.targetsBelow44.length === 0,
 		JSON.stringify(mobileAudit)
 	);
 	const gpuMobile = await measureGpu(mobilePage, 'mobile-twin');
 	check(
-		'e4 mobile GPU budget: 0 backdrop-filter, 0 blur filter, plumes/bokeh hidden',
+		'e4 mobile GPU budget: 0 backdrop-filter, 0 blur filter, token 0px, static visible plumes',
 		gpuMobile.bfCount === 0 &&
 			gpuMobile.nestedBfCount === 0 &&
 			gpuMobile.blurFilterCount === 0 &&
-			gpuMobile.plumeBokehHidden,
+			gpuMobile.rootBlurToken === '0px' &&
+			gpuMobile.plumeBokehVisible &&
+			gpuMobile.plumeBokehStatic,
 		JSON.stringify(gpuMobile)
 	);
 	await runAxe(mobilePage, 'e4 mobile twin');
@@ -2488,14 +2696,17 @@ async function testTwinWorkspaceE4(browser) {
 	);
 	const gpuReducedTransparency = await measureGpu(reducedTransparencyPage, 'desktop-reduced-transparency');
 	check(
-		'e4 reduced-transparency: media matches, --twin-webgl-blur 0px, nav/wings backdrop-filter none, 0 blur filters/plumes hidden',
+		'e4 reduced-transparency: media matches, --twin-webgl-blur 0px, nav/wings/modebar/dock backdrop-filter none, 0 blur filters, glass geometry + static plumes intact',
 		reducedTransparencyMedia === true &&
 			gpuReducedTransparency.rootBlurToken === '0px' &&
 			gpuReducedTransparency.bfCount === 0 &&
 			gpuReducedTransparency.nestedBfCount === 0 &&
 			gpuReducedTransparency.blurFilterCount === 0 &&
-			gpuReducedTransparency.plumeBokehHidden &&
+			gpuReducedTransparency.plumeBokehVisible &&
+			gpuReducedTransparency.plumeBokehStatic &&
 			gpuReducedTransparency.navBf === 'none' &&
+			gpuReducedTransparency.modeBf === 'none' &&
+			gpuReducedTransparency.dockBf === 'none' &&
 			gpuReducedTransparency.wingBfs.length === 2 &&
 			gpuReducedTransparency.wingBfs.every((value) => value === 'none'),
 		JSON.stringify({ reducedTransparencyMedia, ...gpuReducedTransparency })
@@ -2530,14 +2741,17 @@ async function testTwinWorkspaceE4(browser) {
 	await ecoPage.waitForTimeout(250);
 	const gpuEco = await measureGpu(ecoPage, 'desktop-eco-gpu');
 	check(
-		'e4 eco GPU tier: data-gpu-tier=eco, --twin-webgl-blur 0px, nav/wings backdrop-filter none, 0 blur filters/plumes hidden',
+		'e4 eco GPU tier: data-gpu-tier=eco, --twin-webgl-blur 0px, nav/wings/modebar/dock backdrop-filter none, 0 blur filters, glass geometry + static plumes intact',
 		gpuEco.gpuTier === 'eco' &&
 			gpuEco.rootBlurToken === '0px' &&
 			gpuEco.bfCount === 0 &&
 			gpuEco.nestedBfCount === 0 &&
 			gpuEco.blurFilterCount === 0 &&
-			gpuEco.plumeBokehHidden &&
+			gpuEco.plumeBokehVisible &&
+			gpuEco.plumeBokehStatic &&
 			gpuEco.navBf === 'none' &&
+			gpuEco.modeBf === 'none' &&
+			gpuEco.dockBf === 'none' &&
 			gpuEco.wingBfs.length === 2 &&
 			gpuEco.wingBfs.every((value) => value === 'none'),
 		JSON.stringify(gpuEco)
@@ -2548,6 +2762,69 @@ async function testTwinWorkspaceE4(browser) {
 		ecoState.problems.slice(0, 5).join(' | ')
 	);
 	await ecoCtx.close();
+
+	// Catalog /ikiz matte flattening repair (PR #9 regression): cards keep
+	// luminous fill/rim/dome with zero card blur, while nav/filter dock blur.
+	const catalogCtx = await createContext(browser, { mobile: false });
+	const catalogPage = await catalogCtx.newPage();
+	const catalogState = trackPage(catalogPage, 'e4-catalog-lg4');
+	const catalogResp = await catalogPage.goto(`${BASE}/ikiz`, {
+		waitUntil: 'domcontentloaded',
+		timeout: 60000
+	});
+	catalogState.docStatus = catalogResp?.status() ?? 0;
+	catalogState.docCsp = catalogResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		catalogPage,
+		() => document.querySelectorAll('[data-testid="twin-catalog-list"] [data-testid^="twin-catalog-link-"]').length === 52,
+		30000,
+		'e4 catalog 52 cards ready'
+	);
+	await catalogPage.evaluate(() => document.fonts?.ready);
+	await catalogPage.waitForTimeout(400);
+	const catalogGlass = await catalogPage.evaluate(() => {
+		const card = document.querySelector('.ikiz-card');
+		const s = card ? getComputedStyle(card) : null;
+		const pseudo = (which, prop) => (card ? getComputedStyle(card, which)[prop] : null);
+		const nav = document.querySelector('.global-nav .lg-nav');
+		const dock = document.querySelector('.lg-filter-dock');
+		return {
+			cards: document.querySelectorAll('.ikiz-card').length,
+			cardCls: card ? String(card.className) : '',
+			cardBf: s?.backdropFilter,
+			cardBg: s?.backgroundImage,
+			cardBgColor: s?.backgroundColor,
+			cardRadius: s?.borderRadius,
+			cardShadow: s?.boxShadow,
+			cardBeforeBg: pseudo('::before', 'backgroundImage'),
+			cardAfterBg: pseudo('::after', 'backgroundImage'),
+			navBf: nav ? getComputedStyle(nav).backdropFilter : null,
+			dockBf: dock ? getComputedStyle(dock).backdropFilter : null
+		};
+	});
+	check(
+		'e4 catalog live parity: 52 .ikiz-card .lg-glass-card.lg-surface use live nav-fill + Fresnel rim + dome + live 24px blur; nav + filter dock identical live blur',
+		catalogGlass.cards === 52 &&
+			/lg-glass-card/.test(catalogGlass.cardCls) &&
+			/lg-surface/.test(catalogGlass.cardCls) &&
+			catalogGlass.cardBf === catalogGlass.navBf &&
+			/blur\(24px\)/.test(catalogGlass.cardBf ?? '') &&
+			/linear-gradient/.test(catalogGlass.cardBg ?? '') &&
+			catalogGlass.cardRadius === '24px' &&
+			catalogGlass.cardShadow !== 'none' &&
+			/linear-gradient/.test(catalogGlass.cardBeforeBg ?? '') &&
+			/gradient/.test(catalogGlass.cardAfterBg ?? '') &&
+			/blur\(24px\)/.test(catalogGlass.navBf ?? '') &&
+			catalogGlass.dockBf === catalogGlass.navBf,
+		JSON.stringify(catalogGlass)
+	);
+	await runAxe(catalogPage, 'e4 catalog lg4');
+	check(
+		'e4 catalog zero console/page/HTTP errors',
+		catalogState.problems.length === 0,
+		catalogState.problems.slice(0, 5).join(' | ')
+	);
+	await catalogCtx.close();
 }
 
 const browser = await launch();

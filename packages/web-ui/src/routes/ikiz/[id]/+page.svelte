@@ -16,7 +16,6 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import '$lib/tokens-twin-v5.css';
 	import '$lib/twin-workspace-v5.css';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -1441,7 +1440,7 @@
 
 {#snippet briefingBody()}
 	<div class="twin-briefing-head">
-		<h1 class="lake-title tv5-display" data-testid="twin-title">{lakeName}</h1>
+		<h1 class="lake-title" data-testid="twin-title">{lakeName}</h1>
 		<p class="lake-sub">
 			{bundle?.water_body_id === 1 ? ui.lakeSub : `${archetypeLabel} · ${shorelineLabel}`}
 		</p>
@@ -1457,12 +1456,12 @@
 			</p>
 		{:else if catalog}
 			<div class="twin-switcher-row">
-				<a class="hud-icon-link" href="/ikiz" data-testid="twin-catalog-back" aria-label={ui.catalogBackAria}>
+				<a class="hud-icon-link lg-pill-glass" href="/ikiz" data-testid="twin-catalog-back" aria-label={ui.catalogBackAria}>
 					<Boxes size={15} strokeWidth={1.75} aria-hidden="true" />
 				</a>
 				{#if neighbors.prev}
 					<a
-						class="hud-icon-link"
+						class="hud-icon-link lg-pill-glass"
 						href="/ikiz/{neighbors.prev.water_body_id}"
 						rel="prev"
 						data-testid="twin-prev-link"
@@ -1470,7 +1469,7 @@
 						><ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /></a
 					>
 				{:else}
-					<span class="hud-icon-link is-disabled" aria-disabled="true" data-testid="twin-prev-disabled"
+					<span class="hud-icon-link is-disabled lg-pill-glass" aria-disabled="true" data-testid="twin-prev-disabled"
 						><ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /></span
 					>
 				{/if}
@@ -1492,7 +1491,7 @@
 				</select>
 				{#if neighbors.next}
 					<a
-						class="hud-icon-link"
+						class="hud-icon-link lg-pill-glass"
 						href="/ikiz/{neighbors.next.water_body_id}"
 						rel="next"
 						data-testid="twin-next-link"
@@ -1500,7 +1499,7 @@
 						><ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" /></a
 					>
 				{:else}
-					<span class="hud-icon-link is-disabled" aria-disabled="true" data-testid="twin-next-disabled"
+					<span class="hud-icon-link is-disabled lg-pill-glass" aria-disabled="true" data-testid="twin-next-disabled"
 						><ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" /></span
 					>
 				{/if}
@@ -1569,7 +1568,7 @@
 										? `${formatDecimal(bundle.bathymetry.max_depth_m, $locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m`
 										: '—'}
 								</span>
-								<span class="twin-badge twin-badge--mod">{ui.mod}</span>
+								<span class="twin-badge lg-badge lg-badge--sim">{ui.mod}</span>
 							</div>
 							<div class="tele-cell">
 								<span class="tele-lbl">{ui.obsDepth}</span>
@@ -1578,7 +1577,7 @@
 										? `${formatDecimal(bathymetryStats.observedDepthM, $locale, { maximumFractionDigits: 0 })} m`
 										: '—'}
 								</span>
-								<span class="twin-badge twin-badge--obs">{ui.obs}</span>
+								<span class="twin-badge lg-badge lg-badge--obs">{ui.obs}</span>
 							</div>
 							<div class="tele-cell">
 								<span class="tele-lbl">{ui.area}</span>
@@ -1587,7 +1586,7 @@
 										? `${formatInteger(Math.round(bathymetryStats.areaKm2), $locale)} km²`
 										: '—'}
 								</span>
-								<span class="twin-badge twin-badge--obs">{ui.obs}</span>
+								<span class="twin-badge lg-badge lg-badge--obs">{ui.obs}</span>
 							</div>
 							<div class="tele-cell">
 								<span class="tele-lbl">{ui.volume}</span>
@@ -1596,7 +1595,7 @@
 										? `${formatDecimal(bathymetryStats.volumeKm3, $locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km³`
 										: '—'}
 								</span>
-								<span class="twin-badge twin-badge--mod">{ui.mod}</span>
+								<span class="twin-badge lg-badge lg-badge--sim">{ui.mod}</span>
 							</div>
 						</div>
 					{:else if sectionId === 'controls'}
@@ -1679,7 +1678,7 @@
 							<div class="button-row" role="group" aria-label={ui.secControls}>
 								<button
 									type="button"
-									class="twin-btn"
+									class="twin-btn lg-pill-glass"
 									aria-pressed={!motionPaused}
 									onclick={toggleMotion}
 									data-testid="twin-motion-toggle"
@@ -1688,7 +1687,7 @@
 								</button>
 								<button
 									type="button"
-									class="twin-btn"
+									class="twin-btn lg-pill-glass"
 									aria-pressed={hotspotsVisible}
 									onclick={() => (hotspotsVisible = !hotspotsVisible)}
 									data-testid="twin-hotspot-toggle"
@@ -1699,7 +1698,7 @@
 						</div>
 					{:else}
 						<p class="season-desc">{ui.seasonDescs[season]}</p>
-						<span class="twin-badge twin-badge--mod">{ui.visualContext}</span>
+						<span class="twin-badge lg-badge lg-badge--sim">{ui.visualContext}</span>
 					{/if}
 				</div>
 			{/if}
@@ -1764,7 +1763,7 @@
 								<span class="ent-thumb">
 									{#if group.spritePos}
 										<span
-											class="tv5-sprite"
+											class="twin-sprite"
 											style={`width:26px;height:26px;background-position:${group.spritePos};`}
 											aria-hidden="true"
 										></span>
@@ -1789,7 +1788,7 @@
 								onclick={() => openZoneById(zone)}
 							>
 								<span>{ui.layerLabels[zone]}</span>
-								<span class="tv5-mono row-meta">{twinZoneSourceCount(bundle!, zone)} {ui.sourcesWord} ›</span>
+								<span class="lg-mono row-meta">{twinZoneSourceCount(bundle!, zone)} {ui.sourcesWord} ›</span>
 							</button>
 						{/each}
 					{/if}
@@ -1797,7 +1796,7 @@
 			{/if}
 		</div>
 	{/each}
-	<a class="wing-cta" href="/sular/{bodyId}">{ui.openDossier}</a>
+	<a class="wing-cta lg-pill-primary" href="/sular/{bodyId}">{ui.openDossier}</a>
 	<div class="twin-details-wrap">
 		<TechnicalDetails testid="twin-technical-details" summary={ui.technical}>
 			{@render technicalDetailsBody()}
@@ -1819,11 +1818,9 @@
 	data-briefing-hud={workspaceLayout.briefingHudVisible ? 'on' : 'off'}
 	data-season={season}
 	data-layout-error={workspaceLayoutError ? 'true' : 'false'}
-	style={`--tv5-wing-left-w: ${colWidths.leftWidthPx}px; --tv5-wing-right-w: ${colWidths.rightWidthPx}px; --tv5-stage-top: ${isMobileViewport ? '170px' : '142px'}; --tv5-stage-bottom: ${isMobileViewport ? '92px' : '84px'}; --tv5-stage-left: ${isMobileViewport ? '8px' : briefingOnLeft && !workspaceLayout.briefingCollapsed ? `${20 + colWidths.leftWidthPx + 20}px` : !briefingOnLeft && !workspaceLayout.atelierCollapsed ? `${20 + workspaceLayout.atelierWidthPx + 20}px` : '20px'}; --tv5-stage-right: ${isMobileViewport ? '8px' : !briefingOnLeft && !workspaceLayout.briefingCollapsed ? `${20 + workspaceLayout.briefingWidthPx + 20}px` : briefingOnLeft && !workspaceLayout.atelierCollapsed ? `${20 + workspaceLayout.atelierWidthPx + 20}px` : '20px'};`}
+	style={`--twin-wing-left-w: ${colWidths.leftWidthPx}px; --twin-wing-right-w: ${colWidths.rightWidthPx}px; --twin-stage-top: ${isMobileViewport ? '176px' : '148px'}; --twin-stage-bottom: ${isMobileViewport ? '92px' : '84px'}; --twin-stage-left: ${isMobileViewport ? '8px' : briefingOnLeft && !workspaceLayout.briefingCollapsed ? `${20 + colWidths.leftWidthPx + 20}px` : !briefingOnLeft && !workspaceLayout.atelierCollapsed ? `${20 + workspaceLayout.atelierWidthPx + 20}px` : '20px'}; --twin-stage-right: ${isMobileViewport ? '8px' : !briefingOnLeft && !workspaceLayout.briefingCollapsed ? `${20 + workspaceLayout.briefingWidthPx + 20}px` : briefingOnLeft && !workspaceLayout.atelierCollapsed ? `${20 + workspaceLayout.atelierWidthPx + 20}px` : '20px'};`}
 >
-	<div class="tv5-bg-grid" aria-hidden="true"></div>
-
-	<header class="twin-mode-bar" bind:this={modeBarEl} data-testid="twin-mode-bar">
+	<header class="twin-mode-bar lg-surface" bind:this={modeBarEl} data-testid="twin-mode-bar">
 		<div class="twin-mode-seg" role="tablist" aria-label={ui.viewsAria}>
 			{#each ['twin', 'life', 'timeline', 'sources'] as const as viewId}
 				<button
@@ -1843,7 +1840,7 @@
 		<div class="twin-util-group">
 			<button
 				type="button"
-				class="twin-util-btn"
+				class="twin-util-btn lg-pill-glass"
 				id="btn-hud"
 				aria-pressed={workspaceLayout.briefingHudVisible}
 				data-testid="twin-hud-toggle"
@@ -1854,7 +1851,7 @@
 			</button>
 			<button
 				type="button"
-				class="twin-util-btn"
+				class="twin-util-btn lg-pill-glass"
 				aria-pressed={workspaceLayout.swapped}
 				data-testid="twin-swap-btn"
 				onclick={toggleSwapPanels}
@@ -1863,7 +1860,7 @@
 			</button>
 			<button
 				type="button"
-				class="twin-util-btn"
+				class="twin-util-btn lg-pill-glass"
 				data-testid="twin-reset-layout"
 				onclick={resetWorkspaceLayout}
 			>
@@ -1923,16 +1920,22 @@
 		{#if bundle && grids && workshop && palettes}
 			{#if workspaceLayout.briefingHudVisible}
 				<svg class="twin-hud-svg" aria-hidden="true">
-					{#if hudLayout.bracketPath}
-						<path d={hudLayout.bracketPath} fill="none" stroke="rgba(196,238,252,0.42)" stroke-width="1.1" />
-					{/if}
 					{#each hudLayout.callouts as callout (callout.id)}
+						{@const leaderColor = callout.kind === 'obs' ? 'var(--lg-chart-line)' : 'var(--lg-chart-conflict)'}
 						<polyline
 							points={formatLeaderPoints(callout)}
 							fill="none"
-							stroke={callout.kind === 'obs' ? 'var(--hud-obs-stroke)' : 'var(--hud-mod-stroke)'}
+							stroke={leaderColor}
 							stroke-width="1.2"
 							stroke-dasharray={leaderDashArray(callout.kind)}
+						/>
+						<circle
+							class="twin-leader-halo"
+							cx={callout.anchorX}
+							cy={callout.anchorY}
+							r="12"
+							fill={leaderColor}
+							fill-opacity="0.18"
 						/>
 						<circle
 							class="twin-leader-circle"
@@ -1940,13 +1943,11 @@
 							cy={callout.anchorY}
 							r={callout.kind === 'obs' ? '6.5' : '7'}
 							fill="none"
-							stroke={callout.kind === 'obs' ? 'var(--hud-obs-stroke)' : 'var(--hud-mod-stroke)'}
+							stroke={leaderColor}
 							stroke-width="1.2"
 							stroke-dasharray={leaderDashArray(callout.kind)}
 						/>
-						{#if callout.kind === 'obs'}
-							<circle cx={callout.anchorX} cy={callout.anchorY} r="2.1" fill="var(--hud-obs-stroke)" />
-						{/if}
+						<circle cx={callout.anchorX} cy={callout.anchorY} r="2.4" fill={leaderColor} />
 					{/each}
 				</svg>
 				<div class="twin-hud-callouts">
@@ -1966,7 +1967,7 @@
 							{#if callout.spritePos}
 								<div class="co-row">
 									<span
-										class="tv5-sprite"
+										class="twin-sprite"
 										style={`width:22px;height:22px;background-position:${callout.spritePos};`}
 										aria-hidden="true"
 									></span>
@@ -1989,7 +1990,7 @@
 				{#if !workspaceLayout.briefingCollapsed}
 					<aside
 						bind:this={briefingWingEl}
-						class="twin-wing {briefingOnLeft ? 'twin-wing--left' : 'twin-wing--right'}"
+						class="twin-wing lg-surface {briefingOnLeft ? 'twin-wing--left' : 'twin-wing--right'}"
 						aria-label={ui.briefingAria}
 						data-wing="briefing"
 						data-testid="twin-wing-briefing"
@@ -1998,7 +1999,7 @@
 							<span class="wing-kicker">{ui.briefingTitle}</span>
 							<button
 								type="button"
-								class="wing-collapse-btn"
+								class="wing-collapse-btn lg-pill-glass"
 								data-testid="twin-collapse-briefing"
 								onclick={() => toggleWing('briefing')}
 							>
@@ -2026,7 +2027,7 @@
 				{:else}
 					<button
 						type="button"
-						class="twin-edge-pill {briefingOnLeft ? 'twin-edge-pill--left' : 'twin-edge-pill--right'}"
+						class="twin-edge-pill lg-surface {briefingOnLeft ? 'twin-edge-pill--left' : 'twin-edge-pill--right'}"
 						data-testid="twin-edge-briefing"
 						onclick={() => toggleWing('briefing')}
 					>
@@ -2037,7 +2038,7 @@
 				{#if !workspaceLayout.atelierCollapsed}
 					<aside
 						bind:this={atelierWingEl}
-						class="twin-wing {sides.right === 'atelier' ? 'twin-wing--right' : 'twin-wing--left'}"
+						class="twin-wing lg-surface {sides.right === 'atelier' ? 'twin-wing--right' : 'twin-wing--left'}"
 						aria-label={ui.atelierAria}
 						data-wing="atelier"
 						data-testid="twin-wing-atelier"
@@ -2046,7 +2047,7 @@
 							<span class="wing-kicker">{ui.atelierTitle}</span>
 							<button
 								type="button"
-								class="wing-collapse-btn"
+								class="wing-collapse-btn lg-pill-glass"
 								data-testid="twin-collapse-atelier"
 								onclick={() => toggleWing('atelier')}
 							>
@@ -2074,7 +2075,7 @@
 				{:else}
 					<button
 						type="button"
-						class="twin-edge-pill {sides.right === 'atelier' ? 'twin-edge-pill--right' : 'twin-edge-pill--left'}"
+						class="twin-edge-pill lg-surface {sides.right === 'atelier' ? 'twin-edge-pill--right' : 'twin-edge-pill--left'}"
 						data-testid="twin-edge-atelier"
 						onclick={() => toggleWing('atelier')}
 					>
@@ -2082,12 +2083,12 @@
 					</button>
 				{/if}
 
-				<footer class="twin-season-dock" bind:this={seasonDockEl} role="group" aria-label={ui.seasonAria}>
+				<footer class="twin-season-dock lg-surface lg-season-dock" bind:this={seasonDockEl} role="group" aria-label={ui.seasonAria}>
 					<div class="twin-season-switcher" role="group" aria-label={ui.seasonAria} data-testid="twin-season-switcher">
 						{#each TWIN_SEASONS as option (option)}
 							<button
 								type="button"
-								class="sd-btn"
+								class="sd-btn lg-pill-glass"
 								aria-pressed={season === option}
 								data-testid={`twin-season-${option}`}
 								onclick={() => setSeason(option)}
@@ -2101,7 +2102,7 @@
 					<span class="sd-sep" aria-hidden="true"></span>
 					<button
 						type="button"
-						class="sd-evidence-btn"
+						class="sd-evidence-btn lg-pill-primary"
 						onclick={() =>
 							openDrawer({
 								kind: 'rows',
@@ -2121,17 +2122,17 @@
 					<span class="sr-only" data-testid="twin-season-honesty">{TWIN_SEASON_HONESTY_NOTE}</span>
 				</footer>
 			{:else}
-				<div class="mobile-bottom-bar" id="mobile-bar" bind:this={mobileBarEl}>
+				<div class="mobile-bottom-bar lg-surface" id="mobile-bar" bind:this={mobileBarEl}>
 					<button type="button" class="mb-btn" class:is-active={activeSheet === 'briefing'} onclick={() => openSheet('briefing')}>{ui.mobileBtns.briefing}</button>
 					<button type="button" class="mb-btn" class:is-active={activeSheet === 'season'} onclick={() => openSheet('season')}>{ui.seasons[season]}</button>
 					<button type="button" class="mb-btn" class:is-active={activeSheet === 'atelier'} onclick={() => openSheet('atelier')}>{ui.mobileBtns.atelier}</button>
 				</div>
 				{#if activeSheet !== 'none'}
-					<div class="mobile-sheet" role="dialog" aria-modal="false" aria-label={ui.mobileSheetAria} data-testid="mobile-sheet">
+					<div class="mobile-sheet lg-surface" role="dialog" aria-modal="false" aria-label={ui.mobileSheetAria} data-testid="mobile-sheet">
 						<div class="ms-handle" aria-hidden="true"></div>
 						<div class="ms-head">
 							<strong>{activeSheet === 'briefing' ? ui.briefingTitle : activeSheet === 'atelier' ? ui.atelierTitle : ui.secSeason}</strong>
-							<button type="button" class="ms-close" aria-label={ui.close} onclick={() => (activeSheet = 'none')}>×</button>
+							<button type="button" class="ms-close lg-pill-glass" aria-label={ui.close} onclick={() => (activeSheet = 'none')}>×</button>
 						</div>
 						{#if activeSheet === 'briefing'}
 							<div class="ms-body">{@render briefingBody()}</div>
@@ -2152,7 +2153,7 @@
 								{/each}
 							</div>
 							<p class="season-desc">{ui.seasonDescs[season]}</p>
-							<span class="twin-badge twin-badge--mod">{ui.visualContext}</span>
+							<span class="twin-badge lg-badge lg-badge--sim">{ui.visualContext}</span>
 						{/if}
 						{#if activeSheet === 'briefing' || activeSheet === 'atelier'}
 							<button
@@ -2168,14 +2169,14 @@
 		{/if}
 	{:else}
 		<section class="twin-data-shell" id="view-data" data-view={workspaceView}>
-			<div class="data-header-strip" data-header-strip>
+			<div class="data-header-strip lg-surface lg-glass-card" data-header-strip>
 				<div class="data-head-left">
-					<h1 class="data-title tv5-display">{ui.modes[workspaceView]} — {lakeName}</h1>
-					<span class="data-paused-pill" data-testid="twin-paused-badge">{ui.webglPaused}</span>
+					<h1 class="data-title lg-display">{ui.modes[workspaceView]} — {lakeName}</h1>
+					<span class="data-paused-pill lg-badge lg-badge--sim" data-testid="twin-paused-badge">{ui.webglPaused}</span>
 				</div>
 				<button
 					type="button"
-					class="twin-util-btn data-back-btn"
+					class="twin-util-btn data-back-btn lg-pill-primary"
 					data-testid="twin-back-to-3d"
 					onclick={() => setWorkspaceView('twin')}
 				>{ui.backTo3d}</button>
@@ -2191,7 +2192,7 @@
 							{@const total = guild.evidenced_count + guild.ambient_count}
 							{@const pct = total > 0 ? Math.round((guild.evidenced_count / total) * 100) : 0}
 							<article
-								class="twin-data-card"
+								class="twin-data-card lg-surface lg-glass-card"
 								data-testid={`twin-guild-${guild.guild}`}
 								data-evidenced-ids={guild.evidenced_ids.join(' ')}
 								data-ambient-pieces={guild.ambient_pieces.join(' ')}
@@ -2217,7 +2218,7 @@
 					<p class="twin-note" role="status">{ui.dataLoading}</p>
 				{/if}
 			{:else if workspaceView === 'timeline'}
-				<section class="twin-data-card" aria-labelledby="twin-temporal-h" data-testid="twin-temporal-section">
+				<section class="twin-data-card lg-surface lg-glass-card" aria-labelledby="twin-temporal-h" data-testid="twin-temporal-section">
 					<span class="dc-kicker">{ui.timeline.kicker}</span>
 					<h2 id="twin-temporal-h" class="dc-title">{ui.modes.timeline} — {lakeName}</h2>
 					<p class="dc-desc">{ui.reliefNote}</p>
@@ -2254,10 +2255,10 @@
 								aria-label={ui.timeline.year}
 							/>
 							<div class="button-row">
-								<button type="button" class="twin-btn" onclick={() => stepObservedYear(-1)} data-testid="twin-temporal-prev">
+								<button type="button" class="twin-btn lg-pill-glass" onclick={() => stepObservedYear(-1)} data-testid="twin-temporal-prev">
 									<ChevronLeft size={14} strokeWidth={1.75} aria-hidden="true" /> {ui.timeline.prev}
 								</button>
-								<button type="button" class="twin-btn" onclick={() => stepObservedYear(1)} data-testid="twin-temporal-next">
+								<button type="button" class="twin-btn lg-pill-glass" onclick={() => stepObservedYear(1)} data-testid="twin-temporal-next">
 									{ui.timeline.next} <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
 								</button>
 							</div>
@@ -2312,7 +2313,7 @@
 										</ul>
 										<button
 											type="button"
-											class="twin-detail-toggle"
+											class="twin-detail-toggle lg-pill-glass"
 											aria-expanded={openTemporalGroup === temporalGroupKey(group.property_key, group.unit_si)}
 											data-testid={`twin-temporal-details-toggle-${group.property_key}`}
 											onclick={() => toggleTemporalGroup(group.property_key, group.unit_si)}
@@ -2349,7 +2350,7 @@
 						{#if conflict}
 							<button
 								type="button"
-								class="twin-contradiction"
+								class="twin-contradiction lg-badge lg-badge--con"
 								onclick={() => bundle && openDrawer(buildContradictionRequest(bundle))}
 								data-testid="twin-contradiction-badge"
 								aria-label={`${ui.sources.contradiction}: ${conflict.total} · ${conflict.compatible} · ${conflict.conflict}`}
@@ -2374,7 +2375,7 @@
 						{/each}
 					</ul>
 					<div class="provenance-detail-grid">
-						<article class="twin-data-card">
+						<article class="twin-data-card lg-surface lg-glass-card">
 							<h3 class="twin-card-title">{ui.sources.policyTitle}</h3>
 							<p class="twin-note" data-testid="twin-contradiction-policy">{ui.sources.policy}</p>
 							<p class="twin-note">
