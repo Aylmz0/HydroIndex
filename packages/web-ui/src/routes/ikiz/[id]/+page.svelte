@@ -135,8 +135,15 @@
 		formatInteger,
 		locale,
 		provenanceKindLabel as provenanceKindLabelI18n,
+		seasonLabel,
 		type CanonicalEntityId
 	} from '$lib/i18n';
+	import {
+		atlasSeasonToken,
+		entityVisibleInSeason,
+		resolveSeasonProfile,
+		seasonHonestyBadge
+	} from '$lib/twinSeasons';
 	import TechnicalDetails from '$lib/TechnicalDetails.svelte';
 	import {
 		bathymetrySummaryLabel,
@@ -784,9 +791,12 @@
 	const hasStageData = $derived(Boolean(bundle && grids && workshop && palettes));
 
 	const ui = $derived(WORKSPACE_UI[$locale]);
-	const seasonToken = $derived(
-		({ spring: 'ilkbahar', summer: 'yaz', autumn: 'sonbahar', winter: 'kis' } as const)[season]
-	);
+	const seasonToken = $derived(atlasSeasonToken(season));
+	const seasonHonesty = $derived(seasonHonestyBadge($locale));
+	const seasonProfile = $derived(resolveSeasonProfile(season));
+	function seasonLabelFor(option: TwinSeason): string {
+		return seasonLabel(atlasSeasonToken(option), $locale);
+	}
 	const sides = $derived(resolveTwinSides(workspaceLayout));
 	const briefingOnLeft = $derived(sides.left === 'briefing');
 	const hasBathymetry = $derived(bundle ? hasTwinBathymetry(bundle) : false);
@@ -874,31 +884,34 @@
 				});
 			}
 		});
-		return [...map.values()].map((group) => {
-			let label = group.ws?.name_tr ?? group.canonicalId;
-			try {
-				label = entityName(group.canonicalId as CanonicalEntityId, $locale);
-			} catch (error) {
-				label = group.ws?.name_tr ?? group.canonicalId;
-				void error;
-			}
-			const guild = group.ws
-				? (ui.guildTitles[group.ws.guild as keyof typeof ui.guildTitles] ?? group.ws.guild)
-				: group.canonicalId;
-			const policy = group.ws?.evidence_policy === 'evidence_gated' ? ui.evidenced : ui.ambient;
-			return {
-				canonicalId: group.canonicalId,
-				count: group.count,
-				firstIndex: group.firstIndex,
-				ws: group.ws,
-				label,
-				sub: `${guild} · ${policy}`,
-				spritePos: twinSpritePosition(group.ws),
-				sourceCount: bundle ? twinEntitySourceCount(bundle, group.canonicalId) : 0,
-				seasons: group.ws?.seasons ?? []
-			};
-		});
+		return [...map.values()]
+			.filter((group) => entityVisibleInSeason(group.ws, season))
+			.map((group) => {
+				let label = group.ws?.name_tr ?? group.canonicalId;
+				try {
+					label = entityName(group.canonicalId as CanonicalEntityId, $locale);
+				} catch (error) {
+					label = group.ws?.name_tr ?? group.canonicalId;
+					void error;
+				}
+				const guild = group.ws
+					? (ui.guildTitles[group.ws.guild as keyof typeof ui.guildTitles] ?? group.ws.guild)
+					: group.canonicalId;
+				const policy = group.ws?.evidence_policy === 'evidence_gated' ? ui.evidenced : ui.ambient;
+				return {
+					canonicalId: group.canonicalId,
+					count: group.count,
+					firstIndex: group.firstIndex,
+					ws: group.ws,
+					label,
+					sub: `${guild} · ${policy}`,
+					spritePos: twinSpritePosition(group.ws),
+					sourceCount: bundle ? twinEntitySourceCount(bundle, group.canonicalId) : 0,
+					seasons: group.ws?.seasons ?? []
+				};
+			});
 	});
+	const visibleEntityCount = $derived(entityGroups.reduce((sum, group) => sum + group.count, 0));
 	const layerRows = $derived(TWIN_ZONE_IDS);
 	const provenanceCounts = $derived.by(() => {
 		const categories = bundle?.provenance_categories;
@@ -1968,8 +1981,8 @@
 	{/if}
 	<div class="wp-body">
 		<section class="twin-card" aria-labelledby="twin-entities-h">
-			<h3 id="twin-entities-h" class="twin-card-title">
-				{ui.entitiesTitle} · {bundle?.entities.items.length ?? 0}
+			<h3 id="twin-entities-h" class="twin-card-title" data-testid="twin-entity-count">
+				{ui.entitiesTitle} · {visibleEntityCount}
 			</h3>
 			<p class="twin-note">{ui.entitiesNote}</p>
 			<div class="entity-buttons wp-desktop-only" role="group" aria-label={ui.entitiesGroupAria}>
@@ -2116,10 +2129,19 @@
 	data-briefing-hud={workspaceLayout.briefingHudVisible ? 'on' : 'off'}
 	data-entity-markers={hotspotsVisible ? 'on' : 'off'}
 	data-season={season}
+	data-season-entity-count={visibleEntityCount}
 	data-layout-error={workspaceLayoutError ? 'true' : 'false'}
 	style={`--twin-stage-top: ${isMobileViewport ? '176px' : '148px'}; --twin-stage-bottom: ${isMobileViewport ? '92px' : '84px'}; --twin-stage-left: ${stageInsetLeft}px; --twin-stage-right: ${stageInsetRight}px;`}
 >
 	<div class="twin-3d-shell" id="view-twin" hidden={workspaceView !== 'twin'}>
+		{#if bundle && grids && workshop && palettes}
+			<p
+				class="twin-season-honesty-badge"
+				data-testid="twin-season-honesty-badge"
+				data-season={season}
+				role="note"
+			>{seasonHonesty}</p>
+		{/if}
 		<div class="twin-stage-host">
 			{#if !hasStageData && loading}
 				<p class="twin-state" role="status" data-testid="twin-loading">{ui.dataLoading}</p>
@@ -2294,7 +2316,7 @@
 			{:else}
 				<div class="mobile-bottom-bar lg-surface" id="mobile-bar" bind:this={mobileBarEl}>
 					<button type="button" class="mb-btn" class:is-active={activeSheet === 'briefing'} onclick={() => openSheet('briefing')}>{ui.mobileBtns.briefing}</button>
-					<button type="button" class="mb-btn twin-icon-btn" class:is-active={activeSheet === 'season'} aria-label={ui.seasons[season]} title={ui.seasons[season]} onclick={() => openSheet('season')}>
+					<button type="button" class="mb-btn twin-icon-btn" class:is-active={activeSheet === 'season'} aria-label={seasonLabelFor(season)} title={seasonLabelFor(season)} onclick={() => openSheet('season')}>
 						<CurrentSeasonIcon size={18} strokeWidth={1.75} aria-hidden="true" />
 					</button>
 					<button type="button" class="mb-btn" class:is-active={activeSheet === 'atelier'} onclick={() => openSheet('atelier')}>{ui.mobileBtns.atelier}</button>
@@ -2318,8 +2340,8 @@
 										type="button"
 										class="mb-btn ms-season-btn"
 										class:is-active={season === option}
-										aria-label={ui.seasons[option]}
-										title={ui.seasons[option]}
+										aria-label={seasonLabelFor(option)}
+										title={seasonLabelFor(option)}
 										onclick={() => {
 											setSeason(option);
 											activeSheet = 'none';
@@ -2328,7 +2350,7 @@
 								{/each}
 							</div>
 							<p class="season-desc">{ui.seasonDescs[season]}</p>
-							<span class="twin-badge lg-badge lg-badge--sim">{ui.visualContext}</span>
+							<span class="twin-badge lg-badge lg-badge--sim" data-testid="twin-season-honesty-badge-mobile">{seasonHonesty}</span>
 						{/if}
 						{#if activeSheet === 'briefing' || activeSheet === 'atelier'}
 							<button
@@ -2640,8 +2662,8 @@
 						type="button"
 						class="sd-btn twin-icon-btn lg-pill-glass"
 						aria-pressed={season === option}
-						aria-label={ui.seasons[option]}
-						title={ui.seasons[option]}
+						aria-label={seasonLabelFor(option)}
+						title={seasonLabelFor(option)}
 						data-testid={`twin-season-${option}`}
 						onclick={() => setSeason(option)}
 					>
@@ -2670,10 +2692,7 @@
 				{ui.chainBtn}
 			</button>
 			<span class="sr-only" data-testid="twin-season-state">
-				{assembly?.weather.season_label_tr} · gökyüzü tonu {assembly?.weather.sky_hex} · pus{' '}
-				{assembly?.weather.haze_opacity.toFixed(2)} · buharlaşma{' '}
-				{assembly?.weather.evaporation.toFixed(2)} · kar/kar sınırı{' '}
-				{assembly?.weather.snow_rim_intensity.toFixed(2)}
+				{seasonLabelFor(season)} · {seasonProfile.cue_tr} · {seasonProfile.particles.count} parçacık · {seasonProfile.birds.flock_count * seasonProfile.birds.birds_per_flock} kuş
 			</span>
 			<span class="sr-only" data-testid="twin-season-honesty">{TWIN_SEASON_HONESTY_NOTE}</span>
 		{/if}
