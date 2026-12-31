@@ -43,6 +43,37 @@ html[data-route='ikiz'] {
   inset: var(--twin-stage-top, 148px) var(--twin-stage-right, 20px) var(--twin-stage-bottom, 84px) var(--twin-stage-left, 20px);
 }
 
+/* Honest seasonal context badge: every season view carries the non-measurement label. */
+.twin-season-honesty-badge {
+  position: absolute;
+  top: calc(var(--twin-stage-top, 148px) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  margin: 0;
+  padding: 4px 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--lg-badge-sim-rim);
+  background: var(--lg-badge-sim-bg);
+  color: var(--lg-badge-sim-fg);
+  font-family: var(--lg-font-body);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (max-width: 768px) {
+  .twin-season-honesty-badge {
+    top: calc(var(--twin-stage-top, 176px) + 4px);
+    font-size: 10.5px;
+    padding: 3px 9px;
+  }
+}
+
 /* ---- Mode controls live inside the persistent bottom dock ---- */
 .twin-mode-bar {
   display: flex;
@@ -1120,6 +1151,29 @@ body.twin-panel-dragging {
   }
 }
 
+/* E4 nit: 250px narrow panels at 769-900px wrap the header row instead of
+   clipping the "Bilimsel dosya" back-link label; 1440px look is untouched. */
+@media (max-width: 900px) and (min-width: 769px) {
+  .twin-hud .hud-top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .twin-hud .hud-top-right {
+    margin-left: auto;
+  }
+  .twin-hud .hud-back {
+    flex: 0 0 auto;
+    max-width: 100%;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .twin-hud .hud-back > span:last-child {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
 @media (max-width: 768px) {
   html[data-route='ikiz'] {
     --twin-webgl-blur: 0px;
@@ -1318,6 +1372,11 @@ html[data-route='ikiz'][data-gpu-tier='eco'] .lg-pill-glass {
   .twin-temporal-point {
     transition: none !important;
     transform: none !important;
+  }
+  /* Shared .lg-surface reduced-motion transform reset must not break the
+     centered bottom dock (left:50% + translateX(-50%)) on /ikiz. */
+  html[data-route='ikiz'] .twin-season-dock.twin-bottom-dock {
+    transform: translateX(-50%) !important;
   }
 }
 

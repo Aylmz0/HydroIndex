@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
 	import { DESIGN_ICONS } from '$lib/icons';
 	import type * as ThreeTypes from 'three';
 	import type { DrawerRequest } from '$lib/data';
@@ -12,11 +12,33 @@
 		TwinWorkshopManifest
 	} from '$lib/twinSchema';
 	import {
-		TWIN_AMBIENT_HONESTY_NOTE,
-		TWIN_SEASON_HONESTY_NOTE,
+		TWIN_SEASONS,
 		type TwinAmbientPlacement,
-		type TwinAssembly
+		type TwinAssembly,
+		type TwinSeason
 	} from '$lib/twinAssembler';
+	import {
+		entityVisibleInSeason,
+		resolveSeasonProfile,
+		seasonAmbientPalette
+	} from '$lib/twinSeasons';
+	import {
+		TWIN_FLOCK_TRANSFORM_STRIDE,
+		TWIN_MAX_FLOCK_BIRDS,
+		buildFlockBirdSpecs,
+		buildIceRimBuffers,
+		buildPrecipitationField,
+		buildRippleSpecs,
+		buildTaperedWingGeometryBuffers,
+		ripplePulse,
+		waterCentroidWorld,
+		writeFlockBirdTransforms,
+		writePrecipitationPositions,
+		writeSeasonTerrainColors,
+		type TwinPrecipitationField,
+		type TwinRippleSpec,
+		type TwinSeasonSceneArea
+	} from '$lib/twinWeatherSystem';
 	import {
 		TWIN_CAMERA_DISTANCE,
 		TWIN_CAMERA_PITCH_DEG,
@@ -175,8 +197,10 @@
 	let activeZoneState = $state<TwinZoneId | null>(null);
 	let haloVisibleState = $state(false);
 	let haloSceneCount = $state(0);
+	let activeSeasonState = $state<TwinSeason>('spring');
 
 	const layout = $derived(computeTwinLayout(bundle, grids));
+	const activeSeasonProfile = $derived(resolveSeasonProfile(activeSeasonState));
 	const hasBathymetry = $derived(hasTwinBathymetry(bundle));
 	const activePresetName = $derived(presetName || defaultPresetName(palettes));
 	const preset = $derived(resolvePalettePreset(palettes, activePresetName));
@@ -213,19 +237,22 @@
 			workshop.entities.map((entry) => [entry.id as string, entry])
 		)
 	);
+	const stageSeason = $derived<TwinSeason>(assembly?.season ?? 'spring');
 	const entityGroupsDetailed = $derived(
-		entityGroups.map((group) => {
-			const ws = workshopById.get(group.canonicalId);
-			return {
-				...group,
-				ws,
-				sub: `${ws ? guildLabel(ws.guild) : group.guild} · ${
-					ws?.evidence_policy === 'evidence_gated' ? 'Kanıtlı' : 'Ortam'
-				}`,
-				spritePos: twinSpritePosition(ws),
-				sourceCount: twinEntitySourceCount(bundle, group.canonicalId)
-			};
-		})
+		entityGroups
+			.map((group) => {
+				const ws = workshopById.get(group.canonicalId);
+				return {
+					...group,
+					ws,
+					sub: `${ws ? guildLabel(ws.guild) : group.guild} · ${
+						ws?.evidence_policy === 'evidence_gated' ? 'Kanıtlı' : 'Ortam'
+					}`,
+					spritePos: twinSpritePosition(ws),
+					sourceCount: twinEntitySourceCount(bundle, group.canonicalId)
+				};
+			})
+			.filter((group) => entityVisibleInSeason(group.ws, stageSeason))
 	);
 	const tooltipData = $derived.by(() => {
 		const target = tooltipTarget;
@@ -271,17 +298,38 @@
 	let sliceMesh: ThreeTypes.Mesh | null = null;
 	let entityGroup: ThreeTypes.Group | null = null;
 	let ambientGroup: ThreeTypes.Group | null = null;
-	let birdLines: ThreeTypes.LineSegments | null = null;
-	let birdGeometry: ThreeTypes.BufferGeometry | null = null;
+	type AmbientColorRole = 'flora' | 'flora2' | 'stone' | 'stone2' | 'benthic' | 'bird' | 'evap' | 'fixed';
 	let ambientMeshes: Array<{
 		mesh: ThreeTypes.InstancedMesh;
 		placements: TwinAmbientPlacement[];
 		baseMatrices: Float32Array;
+		role: AmbientColorRole;
 	}> = [];
-	let evapPoints: ThreeTypes.Points | null = null;
-	let evapGeometry: ThreeTypes.BufferGeometry | null = null;
-	let evapBase: TwinAmbientPlacement[] = [];
-	let birdPlacements: TwinAmbientPlacement[] = [];
+	let hemiLight: ThreeTypes.HemisphereLight | null = null;
+	let sunLight: ThreeTypes.DirectionalLight | null = null;
+	let terrainBaseColors: Float32Array | null = null;
+	let seasonGroup: ThreeTypes.Group | null = null;
+	let precipitationMeshes: Array<{
+		mesh: ThreeTypes.Points | ThreeTypes.LineSegments;
+		field: TwinPrecipitationField;
+		geometry: ThreeTypes.BufferGeometry;
+		material: ThreeTypes.PointsMaterial | ThreeTypes.LineBasicMaterial;
+		positions: Float32Array;
+	}> = [];
+	let rippleMeshes: Array<{
+		mesh: ThreeTypes.Mesh;
+		material: ThreeTypes.MeshBasicMaterial;
+		spec: TwinRippleSpec;
+		geometry: ThreeTypes.RingGeometry;
+	}> = [];
+	let iceRimMesh: ThreeTypes.Mesh | null = null;
+	let iceRimGeometry: ThreeTypes.BufferGeometry | null = null;
+	let iceRimMaterial: ThreeTypes.MeshBasicMaterial | null = null;
+	let flockMesh: ThreeTypes.InstancedMesh | null = null;
+	let flockGeometry: ThreeTypes.BufferGeometry | null = null;
+	let flockMaterial: ThreeTypes.MeshBasicMaterial | null = null;
+	let flockTransforms = new Float32Array(TWIN_MAX_FLOCK_BIRDS * TWIN_FLOCK_TRANSFORM_STRIDE);
+	let seasonArea: TwinSeasonSceneArea | null = null;
 	let fog: ThreeTypes.Fog | null = null;
 	let offscreenObserver: IntersectionObserver | null = null;
 	let entityMeshes: Array<{
@@ -316,6 +364,12 @@
 	let rebuildSeq = 0;
 	let lastBuiltBodyId = 0;
 	let sceneBuiltId = $state(0);
+	let terrainBuildCount = $state(0);
+	let terrainGeometryId = $state('');
+	let seasonSwitchCount = $state(0);
+	let seasonInitialized = false;
+	let sceneRebuildInFlight = false;
+	let currentSeason: TwinSeason = 'spring';
 	let builtScene: {
 		bundle: TwinBundle;
 		grids: DecodedTwinGrids;
@@ -325,7 +379,9 @@
 	} | null = null;
 
 	function currentSceneKey(): string {
-		return `${activePresetName}|${assembly?.weather.sky_hex ?? ''}|${assembly?.season ?? ''}|${assembly?.ambient_count ?? ''}`;
+		// Season changes never alter the static terrain key: they update uniforms,
+		// vertex colors, particle emitters and instanced visibility in place.
+		return activePresetName;
 	}
 	const cameraState = {
 		yawDeg: TWIN_CAMERA_YAW_DEG,
@@ -397,6 +453,7 @@
 			material.opacity = clamp(base + hoverDelta + Math.sin(time / 1600) * 0.035, 0.25, 0.98);
 		}
 		updateAmbientMotion(time / 1000);
+		updateSeasonMotion(time / 1000);
 		updateHaloPulse(time / 1000);
 	}
 
@@ -995,7 +1052,37 @@
 		scheduleRender();
 	}
 
+	function disposeSeasonEffects(): void {
+		if (seasonGroup) {
+			if (scene) scene.remove(seasonGroup);
+			seasonGroup = null;
+		}
+		for (const entry of precipitationMeshes) {
+			entry.geometry.dispose();
+			entry.material.dispose();
+		}
+		precipitationMeshes = [];
+		for (const entry of rippleMeshes) {
+			entry.geometry.dispose();
+			entry.material.dispose();
+		}
+		rippleMeshes = [];
+		iceRimGeometry?.dispose();
+		iceRimMaterial?.dispose();
+		iceRimGeometry = null;
+		iceRimMaterial = null;
+		iceRimMesh = null;
+		flockGeometry?.dispose();
+		flockMaterial?.dispose();
+		flockGeometry = null;
+		flockMaterial = null;
+		flockMesh = null;
+		seasonArea = null;
+		flockTransforms.fill(0);
+	}
+
 	function disposeSceneObjects(): void {
+		disposeSeasonEffects();
 		if (haloGroup) {
 			scene?.remove(haloGroup);
 			haloGroup = null;
@@ -1018,6 +1105,7 @@
 		atlasGeometries = [];
 		entityMeshes = [];
 		terrainMesh = null;
+		terrainBaseColors = null;
 		contourLines = null;
 		cutawayMesh = null;
 		waterMesh = null;
@@ -1025,10 +1113,6 @@
 		entityGroup = null;
 		ambientGroup = null;
 		ambientMeshes = [];
-		birdLines = null;
-		birdGeometry = null;
-		evapPoints = null;
-		evapGeometry = null;
 		fog = null;
 		pickables = [];
 		haloGroup = null;
@@ -1156,32 +1240,6 @@
 		}
 	}
 
-	function weatherTint(): {
-		snowRimIntensity: number;
-		snowColor?: [number, number, number];
-		tint?: [number, number, number];
-		tintStrength?: number;
-	} {
-		const weather = assembly?.weather;
-		if (!weather) return { snowRimIntensity: 0 };
-		const hexRgb = (hex: string): [number, number, number] => {
-			const n = Number.parseInt(hex.replace('#', ''), 16);
-			return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-		};
-		const seasonTint: Record<string, [number, number, number]> = {
-			spring: [126, 196, 148],
-			summer: [142, 196, 128],
-			autumn: [206, 152, 92],
-			winter: [214, 229, 236]
-		};
-		return {
-			snowRimIntensity: weather.snow_rim_intensity,
-			tint: seasonTint[weather.season] ?? [140, 180, 160],
-			tintStrength: weather.season === 'winter' ? 0.12 : 0.08,
-			snowColor: hexRgb(weather.fog_hex)
-		};
-	}
-
 	function applyAtmosphere(): void {
 		if (!THREE.mod || !renderer || !scene) return;
 		const mod = THREE.mod;
@@ -1209,46 +1267,8 @@
 		const mod = THREE.mod;
 		const nowAssembly = assembly;
 		if (!nowAssembly) return;
-		const weather = nowAssembly.weather;
-		const seasonColors: Record<string, Record<string, string>> = {
-			spring: {
-				flora: '#4f9a63',
-				flora2: '#79b56c',
-				stone: '#7d8c90',
-				stone2: '#5f6d72',
-				benthic: '#2f8d88',
-				bird: '#f2e7c6',
-				evap: '#c9eef2'
-			},
-			summer: {
-				flora: '#3d8a4a',
-				flora2: '#6fae54',
-				stone: '#8b988f',
-				stone2: '#69756f',
-				benthic: '#2a8f8f',
-				bird: '#fff3d4',
-				evap: '#d9f4f6'
-			},
-			autumn: {
-				flora: '#a8743d',
-				flora2: '#c08e48',
-				stone: '#8a857a',
-				stone2: '#6b665e',
-				benthic: '#2d7f7c',
-				bird: '#f4d8a2',
-				evap: '#cfe3e2'
-			},
-			winter: {
-				flora: '#6f8b84',
-				flora2: '#9bb2ac',
-				stone: '#a8b6ba',
-				stone2: '#7f8d92',
-				benthic: '#3b7f86',
-				bird: '#eef3f5',
-				evap: '#e4f0f4'
-			}
-		};
-		const colors = seasonColors[weather.season] ?? seasonColors.spring;
+		const profile = resolveSeasonProfile(nowAssembly.season ?? currentSeason);
+		const palette = seasonAmbientPalette(profile);
 		const geometric = nowAssembly.ambient.filter(
 			(placement) => placement.piece !== 'ambient_underwater_drift' && placement.piece !== 'ambient_fish_silhouette' && placement.piece !== 'ambient_evaporation'
 		);
@@ -1258,13 +1278,15 @@
 		const placeInstances = (
 			placements: TwinAmbientPlacement[],
 			geometryFactory: () => ThreeTypes.BufferGeometry,
-			color: string,
+			role: AmbientColorRole,
+			colorOverride?: string,
 			transparent = false,
 			opacity = 1
 		): void => {
 			if (placements.length === 0 || !ambientGroup) return;
 			const geometry = geometryFactory();
 			sceneGeometries.push(geometry);
+			const color = colorOverride ?? palette[role as keyof typeof palette] ?? palette.flora;
 			const material = new mod.MeshLambertMaterial({
 				color: new mod.Color(color),
 				transparent,
@@ -1301,32 +1323,33 @@
 			mesh.frustumCulled = false;
 			mesh.userData = { kind: 'ambient', evidenced: false };
 			ambientGroup.add(mesh);
-			ambientMeshes.push({ mesh, placements, baseMatrices: base });
+			ambientMeshes.push({ mesh, placements, baseMatrices: base, role });
 		};
 		placeInstances(
 			geometric.filter((p) => p.piece === 'ambient_shrub'),
 			() => new mod.IcosahedronGeometry(0.8, 0),
-			colors.flora
+			'flora'
 		);
 		placeInstances(
 			geometric.filter((p) => p.piece === 'ambient_grass_tussock'),
 			() => new mod.ConeGeometry(0.42, 1.5, 4),
-			colors.flora2
+			'flora2'
 		);
 		placeInstances(
 			geometric.filter((p) => p.piece === 'ambient_shore_stone' || p.piece === 'ambient_littoral_pebble'),
 			() => new mod.DodecahedronGeometry(0.7, 0),
-			colors.stone
+			'stone'
 		);
 		placeInstances(
 			geometric.filter((p) => p.piece === 'ambient_terrace_scree'),
 			() => new mod.TetrahedronGeometry(0.55, 0),
-			colors.stone2
+			'stone2'
 		);
 		placeInstances(
 			geometric.filter((p) => p.piece === 'ambient_benthic_patch'),
 			() => new mod.SphereGeometry(0.6, 6, 4),
-			colors.benthic,
+			'benthic',
+			undefined,
 			true,
 			0.55
 		);
@@ -1334,126 +1357,38 @@
 		placeInstances(
 			geometric.filter((p) => p.piece === 'geo_thermal_vent'),
 			() => new mod.CylinderGeometry(0.32, 0.72, 1.5, 6),
+			'fixed',
 			'#c58f6a'
 		);
 		placeInstances(
 			geometric.filter((p) => p.piece === 'geo_karst_sinkhole'),
 			() => new mod.CylinderGeometry(0.95, 0.55, 0.35, 8),
-			colors.stone
+			'stone'
 		);
 		placeInstances(
 			geometric.filter((p) => p.piece === 'struct_bird_tower'),
 			() => new mod.BoxGeometry(0.42, 2.1, 0.42),
+			'fixed',
 			'#9a845f'
 		);
 		placeInstances(
 			geometric.filter((p) => p.piece === 'struct_hydro_station'),
 			() => new mod.BoxGeometry(0.85, 0.75, 0.65),
+			'fixed',
 			'#c9d8d8'
 		);
 		placeInstances(
 			dynamicWater,
-			() =>
-				new mod.ConeGeometry(
-					0.24,
-					0.9,
-					4
-				),
-			weather.season === 'winter' ? colors.benthic : colors.bird,
+			() => new mod.ConeGeometry(0.24, 0.9, 4),
+			nowAssembly.season === 'winter' ? 'benthic' : 'bird',
+			undefined,
 			true,
 			0.72
 		);
-		// Birds: dynamic line segments (calm analytic soaring/wading motion).
-		birdPlacements = [...nowAssembly.birds];
-		const birdPositions = new Float32Array(birdPlacements.length * 4 * 3);
-		birdGeometry = new mod.BufferGeometry();
-		birdGeometry.setAttribute('position', new mod.BufferAttribute(birdPositions, 3));
-		sceneGeometries.push(birdGeometry);
-		const birdMaterial = new mod.LineBasicMaterial({
-			color: new mod.Color(colors.bird),
-			transparent: true,
-			opacity: 0.92
-		});
-		sceneMaterials.push(birdMaterial);
-		birdLines = new mod.LineSegments(birdGeometry, birdMaterial);
-		birdLines.frustumCulled = false;
-		birdLines.renderOrder = 8;
-		birdLines.userData = { kind: 'ambient', evidenced: false };
-		ambientGroup.add(birdLines);
-		updateBirdGeometry(0);
-		// Evaporation / mist points hovering above water cells.
-		evapBase = nowAssembly.ambient.filter((p) => p.zone === 'water').slice(0, 10);
-		if (evapBase.length > 0 && weather.evaporation > 0.05) {
-			const evapPositions = new Float32Array(evapBase.length * 3);
-			evapGeometry = new mod.BufferGeometry();
-			evapGeometry.setAttribute('position', new mod.BufferAttribute(evapPositions, 3));
-			sceneGeometries.push(evapGeometry);
-			const evapMaterial = new mod.PointsMaterial({
-				color: new mod.Color(colors.evap),
-				size: 0.42,
-				transparent: true,
-				opacity: Math.min(0.75, 0.18 + weather.evaporation * 0.28),
-				depthWrite: false,
-				sizeAttenuation: true
-			});
-			sceneMaterials.push(evapMaterial);
-			evapPoints = new mod.Points(evapGeometry, evapMaterial);
-			evapPoints.frustumCulled = false;
-			evapPoints.renderOrder = 7;
-			evapPoints.userData = { kind: 'ambient', evidenced: false };
-			ambientGroup.add(evapPoints);
-			updateEvaporationGeometry(0);
-		}
-	}
-
-	function updateBirdGeometry(timeSeconds: number): void {
-		if (!birdGeometry || birdPlacements.length === 0) return;
-		const attr = birdGeometry.getAttribute('position') as ThreeTypes.BufferAttribute;
-		const array = attr.array as Float32Array;
-		for (let i = 0; i < birdPlacements.length; i += 1) {
-			const bird = birdPlacements[i];
-			const t = timeSeconds * bird.speed + bird.phase;
-			const x = bird.x + Math.sin(t) * bird.amplitude;
-			const z = bird.z + Math.cos(t * 0.8) * bird.amplitude * 0.65;
-			const y = bird.y + Math.sin(t * 1.3) * bird.amplitude * 0.22;
-			const span = 0.75 + bird.scale * 0.75;
-			const flap = (bird.flap ?? 0.4) * Math.sin(timeSeconds * bird.speed * 5 + bird.phase);
-			const offset = i * 12;
-			array[offset] = x - span;
-			array[offset + 1] = y + flap * span * 0.6;
-			array[offset + 2] = z;
-			array[offset + 3] = x;
-			array[offset + 4] = y;
-			array[offset + 5] = z;
-			array[offset + 6] = x;
-			array[offset + 7] = y;
-			array[offset + 8] = z;
-			array[offset + 9] = x + span;
-			array[offset + 10] = y + flap * span * 0.6;
-			array[offset + 11] = z;
-		}
-		attr.needsUpdate = true;
-	}
-
-	function updateEvaporationGeometry(timeSeconds: number): void {
-		if (!evapGeometry || evapBase.length === 0) return;
-		const attr = evapGeometry.getAttribute('position') as ThreeTypes.BufferAttribute;
-		const array = attr.array as Float32Array;
-		const intensity = assembly?.weather.evaporation ?? 0;
-		for (let i = 0; i < evapBase.length; i += 1) {
-			const base = evapBase[i];
-			const cycle = (timeSeconds * 0.18 + base.phase / (Math.PI * 2)) % 1;
-			array[i * 3] = base.x + Math.sin(base.phase + timeSeconds * 0.25) * 0.8;
-			array[i * 3 + 1] = base.y + 1.6 + cycle * (3.2 + intensity * 2.2);
-			array[i * 3 + 2] = base.z + Math.cos(base.phase + timeSeconds * 0.2) * 0.7;
-		}
-		attr.needsUpdate = true;
 	}
 
 	function updateAmbientMotion(timeSeconds: number): void {
 		if (!THREE.mod) return;
-		updateBirdGeometry(timeSeconds);
-		updateEvaporationGeometry(timeSeconds);
 		for (const entry of ambientMeshes) {
 			const placements = entry.placements;
 			if (placements.length === 0) continue;
@@ -1476,6 +1411,242 @@
 		}
 	}
 
+	function buildSeasonEffects(): void {
+		if (!scene || !THREE.mod) return;
+		const mod = THREE.mod;
+		seasonGroup = new mod.Group();
+		seasonGroup.name = 'twin-season-effects';
+		scene.add(seasonGroup);
+		seasonArea = {
+			minX: -layout.sceneWidth / 2,
+			maxX: layout.sceneWidth / 2,
+			minZ: -layout.sceneHeight / 2,
+			maxZ: layout.sceneHeight / 2,
+			minY: -2,
+			maxY: Math.max(26, layout.reliefAboveWaterM * layout.verticalScale + 34)
+		};
+		for (const season of TWIN_SEASONS) {
+			const profile = resolveSeasonProfile(season);
+			const field = buildPrecipitationField(profile);
+			if (field.count <= 0) continue;
+			const positions = new Float32Array(field.kind === 'line_segments' ? field.count * 6 : field.count * 3);
+			writePrecipitationPositions(field, 0, seasonArea, positions);
+			const geometry = new mod.BufferGeometry();
+			geometry.setAttribute('position', new mod.BufferAttribute(positions, 3));
+			let material: ThreeTypes.PointsMaterial | ThreeTypes.LineBasicMaterial;
+			let mesh: ThreeTypes.Points | ThreeTypes.LineSegments;
+			if (field.kind === 'line_segments') {
+				const lineMaterial = new mod.LineBasicMaterial({
+					color: new mod.Color(field.color),
+					transparent: true,
+					opacity: field.opacity,
+					depthWrite: false
+				});
+				material = lineMaterial;
+				mesh = new mod.LineSegments(geometry, lineMaterial);
+			} else {
+				const size =
+					field.particleKind === 'snowfall' ? 0.58 : field.particleKind === 'drifting_leaves' ? 0.74 : 0.52;
+				const pointMaterial = new mod.PointsMaterial({
+					color: new mod.Color(field.color),
+					size,
+					transparent: true,
+					opacity: field.opacity,
+					depthWrite: false,
+					sizeAttenuation: true
+				});
+				material = pointMaterial;
+				mesh = new mod.Points(geometry, pointMaterial);
+			}
+			mesh.frustumCulled = false;
+			mesh.renderOrder = 9;
+			mesh.visible = false;
+			mesh.userData = { kind: 'weather', season, evidenced: false };
+			seasonGroup.add(mesh);
+			precipitationMeshes.push({ mesh, field, geometry, material, positions });
+		}
+		const springProfile = resolveSeasonProfile('spring');
+		const centroid = waterCentroidWorld(grids, layout);
+		const baseRadius = Math.max(2.6, Math.min(layout.sceneWidth, layout.sceneHeight) * 0.036);
+		for (const spec of buildRippleSpecs(springProfile, baseRadius)) {
+			const geometry = new mod.RingGeometry(spec.radius, spec.radius + spec.ringWidth, 48);
+			const material = new mod.MeshBasicMaterial({
+				color: new mod.Color(springProfile.particles.color),
+				transparent: true,
+				opacity: spec.opacity,
+				side: mod.DoubleSide,
+				depthWrite: false
+			});
+			const mesh = new mod.Mesh(geometry, material);
+			mesh.rotation.x = -Math.PI / 2;
+			mesh.position.set(centroid.x, 0.09, centroid.z);
+			mesh.renderOrder = 5;
+			mesh.visible = false;
+			mesh.userData = { kind: 'ripple', evidenced: false };
+			seasonGroup.add(mesh);
+			rippleMeshes.push({ mesh, material, spec, geometry });
+		}
+		const winterProfile = resolveSeasonProfile('winter');
+		const iceBuffers = buildIceRimBuffers(grids, layout, winterProfile);
+		if (iceBuffers.cellCount > 0) {
+			iceRimGeometry = new mod.BufferGeometry();
+			iceRimGeometry.setAttribute('position', new mod.BufferAttribute(iceBuffers.positions, 3));
+			iceRimGeometry.setIndex(new mod.BufferAttribute(iceBuffers.indices, 1));
+			iceRimGeometry.computeVertexNormals();
+			iceRimMaterial = new mod.MeshBasicMaterial({
+				color: new mod.Color(winterProfile.ice_rim.color ?? '#DFF2FC'),
+				transparent: true,
+				opacity: winterProfile.ice_rim.opacity,
+				side: mod.DoubleSide,
+				depthWrite: false
+			});
+			iceRimMesh = new mod.Mesh(iceRimGeometry, iceRimMaterial);
+			iceRimMesh.renderOrder = 4;
+			iceRimMesh.visible = false;
+			iceRimMesh.userData = { kind: 'ice-rim', evidenced: false, cellCount: iceBuffers.cellCount };
+			seasonGroup.add(iceRimMesh);
+		}
+		const wing = buildTaperedWingGeometryBuffers(1);
+		flockGeometry = new mod.BufferGeometry();
+		flockGeometry.setAttribute('position', new mod.BufferAttribute(wing.positions, 3));
+		flockGeometry.computeVertexNormals();
+		flockMaterial = new mod.MeshBasicMaterial({
+			color: new mod.Color('#FFF3D4'),
+			side: mod.DoubleSide,
+			transparent: true,
+			opacity: 0.96,
+			depthWrite: false
+		});
+		flockMesh = new mod.InstancedMesh(flockGeometry, flockMaterial, TWIN_MAX_FLOCK_BIRDS);
+		flockMesh.instanceMatrix.setUsage(mod.DynamicDrawUsage);
+		flockMesh.frustumCulled = false;
+		flockMesh.renderOrder = 8;
+		flockMesh.count = 0;
+		flockMesh.visible = false;
+		flockMesh.userData = { kind: 'season-flock', evidenced: false };
+		seasonGroup.add(flockMesh);
+	}
+
+	function updateSeasonMotion(timeSeconds: number): void {
+		const mod = THREE.mod;
+		const area = seasonArea;
+		if (!mod || !area) return;
+		const profile = resolveSeasonProfile(currentSeason);
+		for (const entry of precipitationMeshes) {
+			if (!entry.mesh.visible) continue;
+			writePrecipitationPositions(entry.field, timeSeconds, area, entry.positions);
+			const attr = entry.geometry.getAttribute('position') as ThreeTypes.BufferAttribute;
+			attr.needsUpdate = true;
+		}
+		if (profile.surface_ripples?.enabled) {
+			for (const entry of rippleMeshes) {
+				const pulse = ripplePulse(timeSeconds, entry.spec.phase);
+				entry.mesh.scale.setScalar(pulse.scale);
+				entry.material.opacity = entry.spec.opacity * pulse.opacity;
+			}
+		}
+		if (flockMesh && flockMesh.visible && camera) {
+			const specs = buildFlockBirdSpecs(profile);
+			if (specs.length > 0) {
+				writeFlockBirdTransforms(profile, area, timeSeconds, flockTransforms);
+				const matrix = new mod.Matrix4();
+				const position = new mod.Vector3();
+				const quaternion = new mod.Quaternion();
+				const rollQuat = new mod.Quaternion();
+				const scale = new mod.Vector3();
+				const zAxis = new mod.Vector3(0, 0, 1);
+				for (let i = 0; i < specs.length; i += 1) {
+					const offset = i * TWIN_FLOCK_TRANSFORM_STRIDE;
+					position.set(flockTransforms[offset], flockTransforms[offset + 1], flockTransforms[offset + 2]);
+					const birdScale = flockTransforms[offset + 3];
+					scale.set(birdScale, birdScale, birdScale);
+					rollQuat.setFromAxisAngle(zAxis, flockTransforms[offset + 4]);
+					quaternion.copy(camera.quaternion).multiply(rollQuat);
+					matrix.compose(position, quaternion, scale);
+					flockMesh.setMatrixAt(i, matrix);
+				}
+				flockMesh.count = specs.length;
+				flockMesh.instanceMatrix.needsUpdate = true;
+			}
+		}
+	}
+
+	function applySeasonVisuals(seasonInput: string): void {
+		const mod = THREE.mod;
+		if (!mod) return;
+		const profile = resolveSeasonProfile(seasonInput);
+		const season = seasonInput as TwinSeason;
+		if (seasonInitialized && currentSeason !== season) seasonSwitchCount += 1;
+		seasonInitialized = true;
+		currentSeason = season;
+		activeSeasonState = season;
+		if (hemiLight) {
+			hemiLight.color.set(profile.lighting.hemi_sky);
+			hemiLight.groundColor.set(profile.lighting.hemi_ground);
+			hemiLight.intensity = profile.lighting.hemi_intensity;
+		}
+		if (sunLight) {
+			sunLight.color.set(profile.lighting.sun_hex);
+			sunLight.intensity = profile.lighting.sun_intensity;
+			sunLight.position.set(
+				profile.lighting.sun_pos[0],
+				profile.lighting.sun_pos[1],
+				profile.lighting.sun_pos[2]
+			);
+		}
+		const terrainCellCount = grids.width * grids.height;
+		if (
+			terrainMesh &&
+			terrainBaseColors &&
+			terrainBaseColors.length === terrainCellCount * 4
+		) {
+			const attr = terrainMesh.geometry.getAttribute('color') as ThreeTypes.BufferAttribute | undefined;
+			if (attr && attr.array.length === terrainCellCount * 4) {
+				writeSeasonTerrainColors(terrainBaseColors, grids, profile, attr.array as Float32Array);
+				attr.needsUpdate = true;
+			}
+		}
+		if (waterMesh) {
+			const material = waterMesh.material as ThreeTypes.MeshPhongMaterial;
+			material.specular.set(profile.water_specular_hex ?? '#c8fbf7');
+			material.shininess = profile.water_specular_hex ? 96 : 48;
+		}
+		applyAtmosphere();
+		const palette = seasonAmbientPalette(profile);
+		for (const entry of ambientMeshes) {
+			const material = entry.mesh.material as ThreeTypes.MeshLambertMaterial;
+			if (entry.role === 'fixed') continue;
+			const color = palette[entry.role as keyof typeof palette];
+			if (color) material.color.set(color);
+		}
+		for (const entry of precipitationMeshes) {
+			entry.mesh.visible = entry.field.particleKind === profile.particles.kind;
+		}
+		for (const entry of rippleMeshes) {
+			entry.mesh.visible = Boolean(profile.surface_ripples?.enabled);
+		}
+		if (iceRimMesh && iceRimMaterial) {
+			iceRimMesh.visible = Boolean(profile.ice_rim.enabled);
+			iceRimMaterial.color.set(profile.ice_rim.color ?? '#DFF2FC');
+			iceRimMaterial.opacity = profile.ice_rim.opacity;
+		}
+		if (flockMesh && flockMaterial) {
+			const specs = buildFlockBirdSpecs(profile);
+			flockMesh.count = specs.length;
+			flockMesh.visible = specs.length > 0;
+			flockMaterial.color.set(
+				profile.birds.mode === 'spring_arrival'
+					? '#F2E7C6'
+					: profile.birds.mode === 'summer_glide'
+						? '#FFF3D4'
+						: '#F2DAB0'
+			);
+		}
+		updateSeasonMotion(motionTime / 1000);
+		updateEntityDynamic();
+		scheduleRender();
+	}
+
 	async function buildTwinStaticBuffersChunked(): Promise<
 		Pick<TwinSceneBuffers, 'terrain' | 'contours' | 'cutaway'>
 	> {
@@ -1483,13 +1654,11 @@
 		const snapshotGrids = grids;
 		const snapshotLayout = layout;
 		const snapshotPreset = preset;
-		const snapshotWeather = weatherTint();
 		const terrain = buildTerrainBuffers(
 			snapshotBundle,
 			snapshotGrids,
 			snapshotLayout,
-			snapshotPreset,
-			snapshotWeather
+			snapshotPreset
 		);
 		await yieldToMainThread();
 		const contours = await buildContourBuffersAsync(
@@ -1515,6 +1684,9 @@
 		if (!scene || !THREE.mod) return;
 		const mod = THREE.mod;
 		const terrainGeometry = buildGeometryFromBuffers(buffers.terrain, true);
+		terrainBaseColors = new Float32Array(buffers.terrain.colors);
+		terrainGeometryId = terrainGeometry.uuid;
+		terrainBuildCount += 1;
 		sceneGeometries.push(terrainGeometry);
 		const terrainMaterial = new mod.MeshLambertMaterial({
 			vertexColors: true,
@@ -1753,12 +1925,13 @@
 		);
 		entityFirstPositions.clear();
 		for (const group of buffers.groups) {
+			if (!entityVisibleInSeason(group.workshop, currentSeason)) continue;
 			const first = group.placements[0];
 			if (first) entityFirstPositions.set(String(group.canonicalId), [...first.position]);
 		}
 		for (const entry of entityMeshes) {
 			const group = byId.get(entry.canonicalId);
-			if (!group) {
+			if (!group || !entityVisibleInSeason(group.workshop, currentSeason)) {
 				entry.mesh.count = 0;
 				continue;
 			}
@@ -1918,9 +2091,11 @@
 
 			const hemi = new mod.HemisphereLight(0xe4f4f1, 0x0e252c, 0.95);
 			scene.add(hemi);
+			hemiLight = hemi;
 			const sun = new mod.DirectionalLight(0xfff3da, 2.45);
 			sun.position.set(-68, 108, 52);
 			scene.add(sun);
+			sunLight = sun;
 			const fill = new mod.DirectionalLight(0x62c8cf, 0.62);
 			fill.position.set(60, 32, -72);
 			scene.add(fill);
@@ -1943,9 +2118,12 @@
 			}
 			buildEntities();
 			buildAmbient();
+			buildSeasonEffects();
 			updateWaterAndSlice();
 			updateEntityDynamic();
 			updateCameraAspect();
+			currentSeason = (assembly?.season ?? 'spring') as TwinSeason;
+			applySeasonVisuals(currentSeason);
 			builtScene = {
 				bundle,
 				grids,
@@ -2003,7 +2181,13 @@
 			return;
 		}
 		const seq = ++rebuildSeq;
-		const buffers = await buildTwinStaticBuffersChunked();
+		sceneRebuildInFlight = true;
+		let buffers: Awaited<ReturnType<typeof buildTwinStaticBuffersChunked>>;
+		try {
+			buffers = await buildTwinStaticBuffersChunked();
+		} finally {
+			if (seq === rebuildSeq) sceneRebuildInFlight = false;
+		}
 		if (
 			seq !== rebuildSeq ||
 			destroyed ||
@@ -2033,9 +2217,12 @@
 		applyStaticSceneBuffers(buffers);
 		buildEntities();
 		buildAmbient();
+		buildSeasonEffects();
 		updateWaterAndSlice();
 		updateEntityDynamic();
 		updateAmbientMotion(motionTime / 1000);
+		currentSeason = (assembly?.season ?? 'spring') as TwinSeason;
+		applySeasonVisuals(currentSeason);
 		applyAffordanceHighlight();
 		updateHotspotPins();
 		builtScene = {
@@ -2346,16 +2533,10 @@
 		const currentWorkshop = workshop;
 		const currentPalettes = palettes;
 		const name = activePresetName;
-		const weatherKey = assembly?.weather.sky_hex;
-		const seasonKey = assembly?.season;
-		const ambientKey = assembly?.ambient_count;
 		void currentGrids;
 		void currentWorkshop;
 		void currentPalettes;
 		void name;
-		void weatherKey;
-		void seasonKey;
-		void ambientKey;
 		if (!ready || renderMode !== 'webgl') return;
 		const key = currentSceneKey();
 		if (
@@ -2386,6 +2567,16 @@
 			updateCameraAspect();
 		}
 		void rebuildWebGLScene();
+	});
+
+	$effect(() => {
+		const seasonKey = assembly?.season ?? 'spring';
+		void seasonKey;
+		if (!ready || renderMode !== 'webgl') return;
+		if (webglLifecycle !== 'live' || contextLost || sceneRebuildInFlight) return;
+		untrack(() => {
+			applySeasonVisuals(seasonKey);
+		});
 	});
 
 	$effect(() => {
@@ -2452,6 +2643,10 @@
 			if (reducedMotion) {
 				motionPaused = true;
 				applySchedulerAction({ type: 'paused', value: motionPaused });
+				motionTime = 0;
+				if (renderMode === 'webgl' && webglLifecycle === 'live') {
+					updateSeasonMotion(0);
+				}
 				stopMotionLoop();
 				scheduleRender();
 			} else {
@@ -2522,6 +2717,16 @@
 	data-halo-visible={haloVisibleState ? 'true' : 'false'}
 	data-halo-groups={haloSceneCount}
 	data-workspace-paused={pausedByView ? 'true' : 'false'}
+	data-season={activeSeasonState}
+	data-weather-kind={activeSeasonProfile.particles.kind}
+	data-weather-particles={activeSeasonProfile.particles.count}
+	data-snowline={activeSeasonProfile.snowline?.enabled ? 'on' : 'off'}
+	data-ice-rim={activeSeasonProfile.ice_rim.enabled ? 'on' : 'off'}
+	data-foliage-hex={activeSeasonProfile.foliage_blend.hex}
+	data-flock-birds={activeSeasonProfile.birds.flock_count * activeSeasonProfile.birds.birds_per_flock}
+	data-terrain-builds={terrainBuildCount}
+	data-terrain-geometry-id={terrainGeometryId}
+	data-season-switches={seasonSwitchCount}
 >
 	<div class="twin-stage-wrap">
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->

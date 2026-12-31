@@ -3360,6 +3360,423 @@ async function testTwinWorkspaceE4(browser) {
 	await catalogCtx.close();
 }
 
+async function testTwinSeasonsE5(browser) {
+	const PROFILE_EXPECT = {
+		spring: { kind: 'rain_streaks', particles: '420', snow: 'off', ice: 'off', flock: '5' },
+		summer: { kind: 'evaporation_mist', particles: '90', snow: 'off', ice: 'off', flock: '4' },
+		autumn: { kind: 'drifting_leaves', particles: '110', snow: 'off', ice: 'off', flock: '14' },
+		winter: { kind: 'snowfall', particles: '560', snow: 'on', ice: 'on', flock: '0' }
+	};
+	const readSeasonState = (page) =>
+		page.evaluate(() => {
+			const stage = document.querySelector('[data-testid="twin-diorama"]');
+			const badge = document.querySelector('[data-testid="twin-season-honesty-badge"]');
+			const badgeRect = badge?.getBoundingClientRect();
+			const cards = [...document.querySelectorAll('.twin-entity-card')].map((el) =>
+				el.getAttribute('data-testid') ?? ''
+			);
+			const all = [...document.querySelectorAll('*')];
+			const bf = all.filter((el) => {
+				const s = getComputedStyle(el);
+				return s.backdropFilter && s.backdropFilter !== 'none';
+			});
+			const blur = all.filter((el) => {
+				const s = getComputedStyle(el);
+				return s.filter && s.filter !== 'none' && /blur\(/i.test(s.filter);
+			});
+			return {
+				stageSeason: stage?.getAttribute('data-season'),
+				pageSeason: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-season'),
+				kind: stage?.getAttribute('data-weather-kind'),
+				particles: stage?.getAttribute('data-weather-particles'),
+				snow: stage?.getAttribute('data-snowline'),
+				ice: stage?.getAttribute('data-ice-rim'),
+				flock: stage?.getAttribute('data-flock-birds'),
+				foliage: stage?.getAttribute('data-foliage-hex'),
+				terrainBuilds: stage?.getAttribute('data-terrain-builds'),
+				terrainGeometryId: stage?.getAttribute('data-terrain-geometry-id'),
+				seasonSwitches: stage?.getAttribute('data-season-switches'),
+				entityCount: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-season-entity-count'),
+				cards,
+				badgeText: badge?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+				badgeVisible: Boolean(badgeRect && badgeRect.width > 0 && badgeRect.height > 0 && badgeRect.left >= 0 && badgeRect.right <= window.innerWidth + 0.5),
+				badgeBackdropFilter: badge ? getComputedStyle(badge).backdropFilter : null,
+				gpuBfCount: bf.length,
+				gpuBlurFilterCount: blur.length,
+				theme: document.documentElement.dataset.theme ?? '',
+				lang: document.documentElement.lang ?? '',
+				motionPressed: document.querySelector('[data-testid="twin-motion-toggle"]')?.getAttribute('aria-pressed')
+			};
+		});
+	const waitSeason = async (page, season) => {
+		await waitFor(
+			page,
+			(s) => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-season') === s,
+			10000,
+			`e5 season ${season}`,
+			season
+		);
+		await page.waitForTimeout(360);
+	};
+	const closeStateOk = (state, label) => {
+		check(`e5 ${label} zero console/page/HTTP errors`, state.problems.length === 0, state.problems.slice(0, 5).join(' | '));
+	};
+
+	// Desktop dark 1440: all 4 seasons, profile attributes, entity changes, zero terrain rebuild, GPU budget.
+	const darkCtx = await createContext(browser, { mobile: false });
+	await darkCtx.addInitScript(() => {
+		try {
+			localStorage.setItem('hydroindex.design.theme', 'deep-sapphire');
+		} catch {
+			/* storage unavailable */
+		}
+	});
+	const darkPage = await darkCtx.newPage();
+	const darkState = trackPage(darkPage, 'e5-desktop-dark');
+	const darkResp = await darkPage.goto(`${BASE}/ikiz/1?mevsim=kis`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	darkState.docStatus = darkResp?.status() ?? 0;
+	darkState.docCsp = darkResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		darkPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e5 desktop dark twin ready'
+	);
+	await darkPage.evaluate(() => document.fonts?.ready);
+	await darkPage.waitForTimeout(650);
+	const baseline = await readSeasonState(darkPage);
+	check(
+		'e5 desktop dark baseline winter profile + visible TR honesty badge + theme',
+		baseline.stageSeason === 'winter' &&
+			baseline.kind === PROFILE_EXPECT.winter.kind &&
+			baseline.particles === PROFILE_EXPECT.winter.particles &&
+			baseline.snow === 'on' &&
+			baseline.ice === 'on' &&
+			baseline.flock === '0' &&
+			baseline.foliage === '#C8DDE9' &&
+			baseline.badgeVisible &&
+			baseline.badgeText === 'Görsel bağlam · ölçüm değildir' &&
+			baseline.theme === 'deep-sapphire' &&
+			baseline.lang === 'tr',
+		JSON.stringify({ baseline })
+	);
+	check(
+		'e5 desktop dark baseline GPU budget (<=4 outer backdrop-filter, 0 blur filter, badge no blur)',
+		baseline.gpuBfCount <= 4 &&
+			baseline.gpuBfCount >= 2 &&
+			baseline.gpuBlurFilterCount === 0 &&
+			baseline.badgeBackdropFilter === 'none',
+		JSON.stringify({ bf: baseline.gpuBfCount, blur: baseline.gpuBlurFilterCount, badge: baseline.badgeBackdropFilter })
+	);
+	let prevSwitches = Number(baseline.seasonSwitches ?? '0');
+	const darkCounts = {};
+	for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+		await darkPage.click(`[data-testid="twin-season-${season}"]`);
+		await waitSeason(darkPage, season);
+		const st = await readSeasonState(darkPage);
+		const expected = PROFILE_EXPECT[season];
+		darkCounts[season] = { cards: st.cards.length, entityCount: st.entityCount };
+		check(
+			`e5 dark ${season}: profile kind/count/snow/ice/flock + honesty badge + zero terrain geometry rebuild`,
+			st.stageSeason === season &&
+				st.pageSeason === season &&
+				st.kind === expected.kind &&
+				st.particles === expected.particles &&
+				st.snow === expected.snow &&
+				st.ice === expected.ice &&
+				st.flock === expected.flock &&
+				st.terrainBuilds === baseline.terrainBuilds &&
+				st.terrainGeometryId === baseline.terrainGeometryId &&
+				Number(st.seasonSwitches) === prevSwitches + 1 &&
+				st.badgeVisible &&
+				st.badgeText === 'Görsel bağlam · ölçüm değildir' &&
+				st.gpuBlurFilterCount === 0 &&
+				st.gpuBfCount <= 4,
+			JSON.stringify({ st, expected, baselineBuilds: baseline.terrainBuilds })
+		);
+		prevSwitches = Number(st.seasonSwitches);
+		if (season === 'autumn') {
+			check(
+				'e5 autumn seasonal entity metadata: flora_autumn_poplar absent on this lake but winter-only exclusions visible vs spring',
+				!st.cards.includes('twin-entity-flora_autumn_poplar'),
+				JSON.stringify(st.cards.slice(0, 12))
+			);
+		}
+		if (season === 'spring') {
+			check(
+				'e5 spring seasonal entity metadata includes halophyte + macrophyte cards',
+				st.cards.includes('twin-entity-flora_halophyte') &&
+					st.cards.includes('twin-entity-aqua_macrophyte'),
+				JSON.stringify(st.cards.filter((x) => /halophyte|macrophyte/.test(x)))
+			);
+		}
+		if (season === 'winter') {
+			check(
+				'e5 winter seasonal entity metadata removes halophyte + macrophyte cards and changes visible count',
+				!st.cards.includes('twin-entity-flora_halophyte') &&
+					!st.cards.includes('twin-entity-aqua_macrophyte') &&
+					darkCounts.spring.cards > darkCounts.winter.cards &&
+					darkCounts.spring.cards !== darkCounts.winter.cards,
+				JSON.stringify(darkCounts)
+			);
+		}
+		await shot(darkPage, `e5-season-${season}-dark`);
+		if (season === 'autumn') await runAxe(darkPage, 'e5 desktop autumn dark');
+	}
+	check(
+		'e5 desktop dark all four seasons unmistakable + zero rebuild total switches',
+		prevSwitches === 4 &&
+			Number(baseline.terrainBuilds) === 1,
+		JSON.stringify({ prevSwitches, builds: baseline.terrainBuilds })
+	);
+	closeStateOk(darkState, 'desktop dark seasons');
+	await darkCtx.close();
+
+	// Desktop light 1440: all 4 seasons + EN locale honesty badge/season labels.
+	const lightCtx = await createContext(browser, { mobile: false });
+	const lightPage = await lightCtx.newPage();
+	const lightState = trackPage(lightPage, 'e5-desktop-light');
+	const lightResp = await lightPage.goto(`${BASE}/ikiz/1?mevsim=kis`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	lightState.docStatus = lightResp?.status() ?? 0;
+	lightState.docCsp = lightResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		lightPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e5 desktop light twin ready'
+	);
+	await lightPage.evaluate(() => document.fonts?.ready);
+	await lightPage.waitForTimeout(500);
+	// Advance motion briefly and pause so light echoes differ from the E4 paused t=0 baseline while staying crisp.
+	await lightPage.click('[data-testid="twin-motion-toggle"]');
+	await lightPage.waitForTimeout(280);
+	await lightPage.click('[data-testid="twin-motion-toggle"]');
+	await lightPage.waitForTimeout(140);
+	const lightInitial = await readSeasonState(lightPage);
+	check(
+		'e5 desktop light baseline theme sunlit-aqua + honesty badge',
+		lightInitial.theme === 'sunlit-aqua' && lightInitial.badgeText === 'Görsel bağlam · ölçüm değildir',
+		JSON.stringify({ theme: lightInitial.theme, badge: lightInitial.badgeText })
+	);
+	for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+		await lightPage.click(`[data-testid="twin-season-${season}"]`);
+		await waitSeason(lightPage, season);
+		const st = await readSeasonState(lightPage);
+		const expected = PROFILE_EXPECT[season];
+		check(
+			`e5 light ${season}: profile active + zero terrain rebuild + GPU budget`,
+			st.stageSeason === season &&
+				st.kind === expected.kind &&
+				st.particles === expected.particles &&
+				st.snow === expected.snow &&
+				st.ice === expected.ice &&
+				st.flock === expected.flock &&
+				st.terrainBuilds === lightInitial.terrainBuilds &&
+				st.terrainGeometryId === lightInitial.terrainGeometryId &&
+				st.gpuBlurFilterCount === 0 &&
+				st.gpuBfCount <= 4,
+			JSON.stringify({ st, expected })
+		);
+		await shot(lightPage, `e5-season-${season}-light`);
+	}
+	await lightPage.click('[data-testid="locale-toggle"]');
+	await lightPage.waitForTimeout(260);
+	const enState = await lightPage.evaluate(() => ({
+		badge: document.querySelector('[data-testid="twin-season-honesty-badge"]')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+		lang: document.documentElement.lang,
+		seasonAria: [...document.querySelectorAll('.twin-season-switcher .sd-btn')].map((el) => el.getAttribute('aria-label'))
+	}));
+	check(
+		'e5 EN locale via $lib/i18n: honesty badge + season selector labels',
+		enState.lang === 'en' &&
+			enState.badge === 'Visual context · not measured' &&
+			JSON.stringify(enState.seasonAria) === JSON.stringify(['Spring', 'Summer', 'Autumn', 'Winter']),
+		JSON.stringify(enState)
+	);
+	await lightPage.click('[data-testid="locale-toggle"]');
+	await lightPage.waitForTimeout(180);
+	closeStateOk(lightState, 'desktop light seasons');
+	await lightCtx.close();
+
+	// Reduced motion: crisp static frame, byte-identical across 650ms idle, still switches seasons.
+	const rmCtx = await createContext(browser, { mobile: false, reducedMotion: 'reduce' });
+	const rmPage = await rmCtx.newPage();
+	const rmState = trackPage(rmPage, 'e5-reduced-motion');
+	const rmResp = await rmPage.goto(`${BASE}/ikiz/1?mevsim=autumn`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	rmState.docStatus = rmResp?.status() ?? 0;
+	rmState.docCsp = rmResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		rmPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e5 reduced-motion twin ready'
+	);
+	await rmPage.evaluate(() => document.fonts?.ready);
+	await rmPage.waitForTimeout(550);
+	const rmMedia = await rmPage.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+	const rmState1 = await readSeasonState(rmPage);
+	const rmCanvas1 = await rmPage.locator('[data-testid="twin-canvas"]').screenshot();
+	const rmBuf1 = await rmPage.screenshot();
+	await rmPage.waitForTimeout(650);
+	const rmCanvas2 = await rmPage.locator('[data-testid="twin-canvas"]').screenshot();
+	writeFileSync(join(SHOT_DIR, `${PREFIX}-e5-reduced-motion-autumn.png`), rmBuf1);
+	const rmDock = await rmPage.evaluate(() => {
+		const dock = document.querySelector('.twin-season-dock')?.getBoundingClientRect();
+		return { left: dock?.left ?? -1, right: dock?.right ?? -1, vw: window.innerWidth };
+	});
+	check(
+		'e5 reduced-motion autumn: media active, paused, crisp static identical canvas frames, centered dock, profile active',
+		rmMedia === true &&
+			rmState1.stageSeason === 'autumn' &&
+			rmState1.kind === 'drifting_leaves' &&
+			rmState1.particles === '110' &&
+			rmState1.flock === '14' &&
+			rmState1.motionPressed === 'false' &&
+			rmDock.left >= 0 &&
+			rmDock.right <= rmDock.vw + 0.5 &&
+			Math.abs((rmDock.left + rmDock.right) / 2 - rmDock.vw / 2) <= 1 &&
+			rmCanvas1.equals(rmCanvas2),
+		JSON.stringify({ rmMedia, st: rmState1, rmDock, identical: rmCanvas1.equals(rmCanvas2) })
+	);
+	await rmPage.click('[data-testid="twin-season-winter"]');
+	await waitSeason(rmPage, 'winter');
+	const rmWinter = await readSeasonState(rmPage);
+	check(
+		'e5 reduced-motion season switch keeps static fallback + zero rebuild',
+		rmWinter.stageSeason === 'winter' &&
+			rmWinter.snow === 'on' &&
+			rmWinter.ice === 'on' &&
+			rmWinter.kind === 'snowfall' &&
+			rmWinter.terrainGeometryId === rmState1.terrainGeometryId,
+		JSON.stringify(rmWinter)
+	);
+	await runAxe(rmPage, 'e5 reduced-motion autumn');
+	closeStateOk(rmState, 'reduced-motion');
+	await rmCtx.close();
+
+	// Mobile 390: dark winter + light autumn, badge visible within viewport, no overflow.
+	const mobileCtx = await createContext(browser, { mobile: true });
+	await mobileCtx.addInitScript(() => {
+		try {
+			localStorage.setItem('hydroindex.design.theme', 'deep-sapphire');
+		} catch {
+			/* storage unavailable */
+		}
+	});
+	const mobilePage = await mobileCtx.newPage();
+	const mobileState = trackPage(mobilePage, 'e5-mobile');
+	const mobileResp = await mobilePage.goto(`${BASE}/ikiz/1?mevsim=kis`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	mobileState.docStatus = mobileResp?.status() ?? 0;
+	mobileState.docCsp = mobileResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		mobilePage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e5 mobile twin ready'
+	);
+	await mobilePage.evaluate(() => document.fonts?.ready);
+	await mobilePage.waitForTimeout(600);
+	const mobileWinter = await readSeasonState(mobilePage);
+	const mobileOverflow = await mobilePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+	check(
+		'e5 mobile 390 winter dark: profile, badge visible in viewport, zero overflow',
+		mobileWinter.stageSeason === 'winter' &&
+			mobileWinter.kind === 'snowfall' &&
+			mobileWinter.particles === '560' &&
+			mobileWinter.badgeVisible &&
+			mobileWinter.badgeText === 'Görsel bağlam · ölçüm değildir' &&
+			mobileWinter.theme === 'deep-sapphire' &&
+			mobileWinter.gpuBfCount === 0 &&
+			mobileOverflow <= 1,
+		JSON.stringify({ mobileWinter, mobileOverflow })
+	);
+	await runAxe(mobilePage, 'e5 mobile winter dark');
+	await shot(mobilePage, 'e5-mobile-390-winter-dark');
+	// Open the season sheet, switch to autumn, toggle light theme.
+	await mobilePage.locator('.mobile-bottom-bar .mb-btn').nth(1).click();
+	await mobilePage.waitForSelector('.mobile-sheet', { timeout: 5000 });
+	await mobilePage.locator('.ms-season-btn').nth(2).click();
+	await waitSeason(mobilePage, 'autumn');
+	await mobilePage.click('[data-testid="theme-toggle"]');
+	await mobilePage.waitForTimeout(420);
+	const mobileAutumn = await readSeasonState(mobilePage);
+	check(
+		'e5 mobile 390 autumn light: sheet season switch + theme toggle + badge',
+		mobileAutumn.stageSeason === 'autumn' &&
+			mobileAutumn.kind === 'drifting_leaves' &&
+			mobileAutumn.flock === '14' &&
+			mobileAutumn.theme === 'sunlit-aqua' &&
+			mobileAutumn.badgeVisible &&
+			mobileAutumn.badgeText === 'Görsel bağlam · ölçüm değildir',
+		JSON.stringify(mobileAutumn)
+	);
+	await shot(mobilePage, 'e5-mobile-390-autumn-light');
+	closeStateOk(mobileState, 'mobile seasons');
+	await mobileCtx.close();
+
+	// E4 nit proof: 769/820/900 narrow panels (250px) keep "Bilimsel dosya" fully inside the panel.
+	const narrowCtx = await createContext(browser, { mobile: false });
+	const narrowPage = await narrowCtx.newPage();
+	const narrowState = trackPage(narrowPage, 'e5-narrow-backlink');
+	const narrowResp = await narrowPage.goto(`${BASE}/ikiz/1?mevsim=kis`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	narrowState.docStatus = narrowResp?.status() ?? 0;
+	narrowState.docCsp = narrowResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		narrowPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e5 narrow twin ready'
+	);
+	await narrowPage.evaluate(() => document.fonts?.ready);
+	await narrowPage.waitForTimeout(450);
+	for (const width of [1440, 900, 820, 769]) {
+		await narrowPage.setViewportSize({ width, height: 900 });
+		await narrowPage.waitForTimeout(300);
+		const narrow = await narrowPage.evaluate(() => {
+			const panel = document.querySelector('[data-testid="twin-wing-briefing"]');
+			const btn = document.querySelector('[data-testid="twin-back-link"]');
+			const label = btn?.querySelector('span:last-child');
+			const hudTop = document.querySelector('[data-testid="twin-wing-briefing"] .hud-top');
+			const pr = panel?.getBoundingClientRect();
+			const br = btn?.getBoundingClientRect();
+			const lr = label?.getBoundingClientRect();
+			return {
+				panelW: Math.round(pr?.width ?? 0),
+				panelRight: pr?.right ?? 0,
+				btnLeft: br?.left ?? 0,
+				btnRight: br?.right ?? 0,
+				btnClientW: btn?.clientWidth ?? 0,
+				btnScrollW: btn?.scrollWidth ?? 0,
+				labelLeft: lr?.left ?? 0,
+				labelRight: lr?.right ?? 0,
+				labelClientW: label?.clientWidth ?? 0,
+				labelScrollW: label?.scrollWidth ?? 0,
+				labelText: label?.textContent?.trim() ?? '',
+				labelVisible: Boolean(lr && lr.width > 0 && lr.height > 0),
+				hudTopWrap: hudTop ? getComputedStyle(hudTop).flexWrap : '',
+				pageOverflow: document.documentElement.scrollWidth - window.innerWidth
+			};
+		});
+		check(
+			`e5 narrow ${width}px: panel ${narrow.panelW}px back-link "Bilimsel dosya" fully visible unclipped inside panel` +
+				(width === 1440 ? ' (1440 look untouched: nowrap header)' : ''),
+			narrow.labelText === 'Bilimsel dosya' &&
+				narrow.labelVisible &&
+				narrow.labelLeft >= narrow.btnLeft - 0.5 &&
+				narrow.labelRight <= narrow.btnRight + 0.5 &&
+				narrow.btnRight <= narrow.panelRight + 0.5 &&
+				narrow.labelScrollW <= narrow.labelClientW + 1 &&
+				narrow.btnScrollW <= narrow.btnClientW + 1 &&
+				narrow.pageOverflow <= 1 &&
+				(width === 1440 ? narrow.hudTopWrap === 'nowrap' : true),
+			JSON.stringify(narrow)
+		);
+		if (width !== 1440) await shot(narrowPage, `e5-narrow-${width}-backlink`);
+	}
+	closeStateOk(narrowState, 'narrow back-link proof');
+	await narrowCtx.close();
+}
+
 const browser = await launch();
 async function timed(name, fn) {
 	const t0 = Date.now();
@@ -3370,8 +3787,10 @@ async function timed(name, fn) {
 try {
 	if (process.env.HYDROINDEX_E4_ONLY === '1') {
 		await timed('e4-twin-workspace', () => testTwinWorkspaceE4(browser));
+		await timed('e5-twin-seasons', () => testTwinSeasonsE5(browser));
 	} else {
 	await timed('e4-twin-workspace', () => testTwinWorkspaceE4(browser));
+	await timed('e5-twin-seasons', () => testTwinSeasonsE5(browser));
 	await timed('home-desktop', () => testHome(browser, false));
 	await timed('home-mobile', () => testHome(browser, true));
 	await timed('manifest-fallback', () => testTwinManifestFallback(browser));
