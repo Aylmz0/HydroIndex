@@ -1702,7 +1702,8 @@
 			snapshotBundle,
 			snapshotGrids,
 			snapshotLayout,
-			snapshotPreset
+			snapshotPreset,
+			effectiveWaterDeltaM() * snapshotLayout.verticalScale
 		);
 		await yieldToMainThread();
 		return { terrain, contours, cutaway };
@@ -1813,6 +1814,24 @@
 		waterMesh.geometry = newWaterGeom;
 		oldWaterGeom.dispose();
 		waterMesh.position.y = 0;
+		if (cutawayMesh) {
+			const oldCutawayGeometry = cutawayMesh.geometry;
+			const newCutawayGeometry = buildGeometryFromBuffers(
+				buildCutawayBuffers(
+					bundle,
+					grids,
+					layout,
+					preset,
+					effectiveWaterDeltaM() * layout.verticalScale
+				),
+				true
+			);
+			cutawayMesh.geometry = newCutawayGeometry;
+			const geometryIndex = sceneGeometries.indexOf(oldCutawayGeometry);
+			if (geometryIndex >= 0) sceneGeometries[geometryIndex] = newCutawayGeometry;
+			else sceneGeometries.push(newCutawayGeometry);
+			oldCutawayGeometry.dispose();
+		}
 		const waterMaterial = waterMesh.material as ThreeTypes.MeshPhongMaterial;
 		waterMaterial.opacity = optics.opacity;
 		waterMaterial.color.set(

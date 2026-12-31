@@ -932,7 +932,8 @@ export function buildCutawayBuffers(
 	bundle: TwinBundle,
 	grids: DecodedTwinGrids,
 	layout: TwinLayout,
-	preset: TwinPalettePreset
+	preset: TwinPalettePreset,
+	waterSurfaceY = 0
 ): TwinBufferSet {
 	const { width, height } = grids;
 	const interval = bundle.contour_interval_m;
@@ -944,6 +945,9 @@ export function buildCutawayBuffers(
 	const seam = plinth.fracture_seam ? colorToRgb(plinth.fracture_seam) : [200, 125, 75] as Rgb;
 	const rim = plinth.corner_rim ? colorToRgb(plinth.corner_rim) : [94, 158, 162] as Rgb;
 	const hasBathy = hasTwinBathymetry(bundle);
+	const waterOptics = selectWaterOptics(bundle, preset).preset;
+	const waterSurfaceRgb = colorToRgb(waterOptics.surface);
+	const waterGlassRgb = colorToRgb(waterOptics.cutaway_glass);
 	const topY = (col: number, row: number): number => {
 		const idx = row * width + col;
 		if (grids.shoreMask[idx] > 0) {
@@ -1016,10 +1020,61 @@ export function buildCutawayBuffers(
 		east.push([width - 1, row]);
 		west.push([0, row]);
 	}
+	/**
+	 * Water-layer cutaway walls for bathymetric water cells: from the water
+	 * surface down to the real seabed/lakebed depth, colored with the
+	 * selected water-optics surface and cutaway_glass tokens. Geological
+	 * plinth strata remain below the bed.
+	 */
+	const buildWaterEdge = (
+		coords: Array<[number, number]>,
+		flip: boolean
+	): void => {
+		if (!hasBathy) return;
+		const columns = coords.map(([col, row]) => {
+			const idx = row * width + col;
+			const isWater = grids.shoreMask[idx] > 0;
+			const depthM = isWater ? Math.max(0, grids.depthsM[idx]) : 0;
+			const bedY = isWater ? -depthM * layout.verticalScale : 0;
+			return {
+				x: vertexX(layout, col),
+				z: vertexZ(layout, row),
+				isWater,
+				bedY,
+				topY: isWater ? Math.max(waterSurfaceY, bedY) : waterSurfaceY,
+				vertex: -1
+			};
+		});
+		for (const column of columns) {
+			if (!column.isWater) continue;
+			const base = positions.length / 3;
+			column.vertex = base;
+			positions.push(column.x, column.topY, column.z);
+			writeColor(colors, base * 4, waterSurfaceRgb);
+			positions.push(column.x, column.bedY, column.z);
+			writeColor(colors, (base + 1) * 4, waterGlassRgb);
+		}
+		for (let i = 0; i < columns.length - 1; i += 1) {
+			const a = columns[i];
+			const b = columns[i + 1];
+			if (a.vertex < 0 || b.vertex < 0) continue;
+			if (a.topY - a.bedY <= 1e-9 && b.topY - b.bedY <= 1e-9) continue;
+			const aTop = a.vertex;
+			const aBot = aTop + 1;
+			const bTop = b.vertex;
+			const bBot = bTop + 1;
+			if (flip) indices.push(aTop, bTop, aBot, bTop, bBot, aBot);
+			else indices.push(aTop, aBot, bTop, bTop, aBot, bBot);
+		}
+	};
 	buildEdge(south, faceRight, false);
+	buildWaterEdge(south, false);
 	buildEdge(east, faceLeft, true);
+	buildWaterEdge(east, true);
 	buildEdge(north, faceRight, true);
+	buildWaterEdge(north, true);
 	buildEdge(west, faceLeft, false);
+	buildWaterEdge(west, false);
 	return {
 		positions: new Float32Array(positions),
 		colors: new Float32Array(colors),
@@ -1130,7 +1185,7 @@ export function buildTwinSceneBuffers(
 	return {
 		terrain: buildTerrainBuffers(bundle, grids, layout, preset, options.weather),
 		contours: buildContourBuffers(bundle, grids, layout, preset),
-		cutaway: buildCutawayBuffers(bundle, grids, layout, preset),
+		cutaway: buildCutawayBuffers(bundle, grids, layout, preset, waterMeshY),
 		water: buildWaterBuffers(grids, layout, waterMeshY),
 		slice:
 			hasTwinBathymetry(bundle) && options.cutawayOn
