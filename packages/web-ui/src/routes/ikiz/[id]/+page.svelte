@@ -87,29 +87,24 @@
 		selectWaterOptics
 	} from '$lib/twinRenderer';
 	import {
-		clampTwinWidth,
+		clampPanelOffsetForViewport,
 		createDefaultTwinLayout,
 		loadTwinLayout,
-		moveTwinSection,
 		parseTwinWorkspaceView,
 		readTwinWorkspaceViewFromSearch,
 		buildTwinWorkspaceUrl,
 		resetTwinLayout,
-		resolveTwinColumnWidths,
 		resolveTwinSides,
 		saveTwinLayout,
-		setWingWidth,
+		setPanelOffset,
 		setBriefingHudVisible,
 		setWingCollapsed,
-		stepWingWidth,
 		swapTwinPanels,
 		toggleBriefingHudVisible,
-		toggleSectionCollapsed,
 		toggleWingCollapsed,
-		TWIN_WIDTH_MAX_PX,
-		TWIN_WIDTH_MIN_PX,
-		TWIN_WIDTH_STEP_PX,
+		TWIN_PANEL_VIEWPORT_MARGIN_PX,
 		type TwinLayoutState,
+		type TwinPanelOffset,
 		type TwinWing,
 		type TwinWorkspaceView
 	} from '$lib/twinLayoutStore';
@@ -146,6 +141,7 @@
 		loadTwinCatalog,
 		loadTwinTemporal,
 		loadWorkshopAssets,
+		hasTwinBathymetry,
 		twinArchetypeLabel,
 		twinRepresentationLabelFor,
 		twinSectionName,
@@ -195,8 +191,38 @@
 			modes: { twin: '3B İkiz', life: 'Katmanlı Yaşam', timeline: 'Yıllara Göre Değişim', sources: 'Kaynaklar' },
 			modesShort: { twin: '3B İkiz', life: 'Yaşam', timeline: 'Yıllar', sources: 'Kaynak' },
 			viewsAria: 'Çalışma alanı görünümleri',
-			briefingAria: 'Göl brifingi',
+			briefingAria: 'Bilimsel dosya',
 			atelierAria: 'Varlık atölyesi',
+			backDossier: 'Bilimsel dosya',
+			observation: 'Gözlem',
+			hide: 'Gizle',
+			show: 'Göster',
+			hidePanelAria: 'Paneli gizle',
+			showPanelAria: 'Paneli göster',
+			opacity: 'opaklık',
+			entitiesTitle: 'Varlık işaretçileri',
+			entitiesNote: 'Yalnız paketteki gerçek uygunluk/oluşum kayıtları çizilir; kanıt kapısı olmadan görünmez.',
+			entitiesGroupAria: 'Varlık varlıkları ve kanıt kapıları',
+			entityMarker: 'işaretçi',
+			openEvidence: 'kanıtı aç',
+			opticsTitle: 'Su optiği ve kesit',
+			opticsNote: 'Optik ton/berraklık paketteki gerçek pH ve tuzluluk sınırlarından türetilir; eksik Secchi/klorofil uydurulmaz.',
+			opticsBathyTail: 'Su yüzeyi yarı saydamdır, derinlik çanağı kesitle açılır.',
+			opticsNoBathyTail: 'Ölçülmüş derinlik verisi yok: kesit çanağı, kesit derinliği ve su seviyesi senaryosu gösterilmez; düz su yüzeyi çizilir.',
+			scaleTitle: 'Ölçek ve lejant',
+			scaleHorizontal: 'Yatay ölçek',
+			scaleHeight: 'Yükseklik',
+			scaleDepth: 'Derinlik',
+			heightScale: 'yükseklik ölçeği',
+			aboveWater: 'su üstü',
+			intervalWord: 'aralık',
+			depthModeled: 'modellenmiş derinlik haritası',
+			depthMarine: 'deniz tabanı derinlik haritası (raster kaynak)',
+			depthData: 'derinlik verisi',
+			noDepth: 'ölçülmüş derinlik verisi yok',
+			legendSurface: 'su yüzeyi',
+			legendCutaway: 'jeolojik kesit duvarı',
+			sceneControlsTitle: 'Sahne kontrolleri',
 			seasonAria: 'Mevsim seçici',
 			pickerAria: 'Dijital ikiz kataloğu',
 			pickerPlaceholder: 'Bir dijital ikiz seç…',
@@ -218,7 +244,7 @@
 			resetBtn: 'Yerleşimi Sıfırla',
 			collapseLeft: '« Daralt',
 			collapseRight: 'Daralt »',
-			briefingTitle: 'Göl Brifingi',
+			briefingTitle: 'Bilimsel dosya',
 			atelierTitle: 'Varlık Atölyesi',
 			lakeSub: 'Sodalı Göl · Van Gölü Havzası',
 			pickerLbl: 'Su kütlesi seç',
@@ -244,7 +270,7 @@
 			paletteLbl: 'Görünüm paleti',
 			reliefNote: 'Derinlik ölçeği görünürlük için ×4,2 vurgulanmıştır. Çelişen kaynaklar ortalanmaz.',
 			missingFauna: 'Bu gölde konumlu su içi gözlem kaydı henüz yok; kanıt olmadan tür eklenmez.',
-			openDossier: 'Bilimsel Dosyayı Aç →',
+			openDossier: 'Bilimsel dosyaya git →',
 			chainBtn: 'Kanıt Zinciri',
 			backTo3d: '← 3B İkize Dön',
 			webglPaused: '3B sahne duraklatıldı · GPU tasarrufu açık',
@@ -384,8 +410,38 @@
 			modes: { twin: '3D Twin', life: 'Layered Life', timeline: 'Timeline', sources: 'Sources' },
 			modesShort: { twin: '3D Twin', life: 'Life', timeline: 'Timeline', sources: 'Sources' },
 			viewsAria: 'Workspace views',
-			briefingAria: 'Lake briefing',
+			briefingAria: 'Scientific dossier',
 			atelierAria: 'Asset workshop',
+			backDossier: 'Scientific dossier',
+			observation: 'Observation',
+			hide: 'Hide',
+			show: 'Show',
+			hidePanelAria: 'Hide panel',
+			showPanelAria: 'Show panel',
+			opacity: 'opacity',
+			entitiesTitle: 'Entity markers',
+			entitiesNote: 'Only real suitability/occurrence records in the package are drawn; without an evidence gate they stay hidden.',
+			entitiesGroupAria: 'Entity assets and evidence gates',
+			entityMarker: 'markers',
+			openEvidence: 'open evidence',
+			opticsTitle: 'Water optics & section',
+			opticsNote: 'Optical tone/clarity is derived from the package’s real pH and salinity bounds; missing Secchi/chlorophyll is never invented.',
+			opticsBathyTail: 'The water surface is translucent; the depth bowl opens with the section.',
+			opticsNoBathyTail: 'No measured depth data: section bowl, section depth and water-level scenario are hidden; a flat water surface is drawn.',
+			scaleTitle: 'Scale & legend',
+			scaleHorizontal: 'Horizontal scale',
+			scaleHeight: 'Elevation',
+			scaleDepth: 'Depth',
+			heightScale: 'height scale',
+			aboveWater: 'above water',
+			intervalWord: 'interval',
+			depthModeled: 'modeled depth map',
+			depthMarine: 'seafloor depth map (raster source)',
+			depthData: 'depth data',
+			noDepth: 'no measured depth data',
+			legendSurface: 'water surface',
+			legendCutaway: 'geological section wall',
+			sceneControlsTitle: 'Scene controls',
 			seasonAria: 'Season selector',
 			pickerAria: 'Digital twin catalogue',
 			pickerPlaceholder: 'Choose a digital twin…',
@@ -407,7 +463,7 @@
 			resetBtn: 'Reset Layout',
 			collapseLeft: '« Collapse',
 			collapseRight: 'Collapse »',
-			briefingTitle: 'Lake Briefing',
+			briefingTitle: 'Scientific dossier',
 			atelierTitle: 'Asset Workshop',
 			lakeSub: 'Soda Lake · Lake Van region',
 			pickerLbl: 'Select lake',
@@ -433,7 +489,7 @@
 			paletteLbl: 'Visual palette',
 			reliefNote: 'Depth relief scaled ×4.2 for clarity. Conflicting sources are never averaged.',
 			missingFauna: 'No georeferenced underwater records for this lake yet; unverified species are never placed.',
-			openDossier: 'Open Scientific Dossier →',
+			openDossier: 'Go to scientific dossier →',
 			chainBtn: 'Evidence Chain',
 			backTo3d: '← Back to 3D Twin',
 			webglPaused: '3D scene paused · GPU saver active',
@@ -604,8 +660,14 @@
 	let mobileBarEl = $state<HTMLDivElement | null>(null);
 	let briefingWingEl = $state<HTMLElement | null>(null);
 	let atelierWingEl = $state<HTMLElement | null>(null);
+	let stageControls = $state<{
+		zoomBy: (delta: number) => void;
+		orbitBy: (deltaYaw: number) => void;
+		resetCamera: () => void;
+	} | null>(null);
 	let hudRaf = 0;
-	let resizeDragCleanup: (() => void) | null = null;
+	let panelDragCleanup: (() => void) | null = null;
+	let draggedPanel = $state<TwinWing | null>(null);
 	let articleLinks = $state<Record<number, ArticleLinks | null>>({});
 	const linkRequests = new Set<number>();
 
@@ -705,16 +767,57 @@
 		({ spring: 'ilkbahar', summer: 'yaz', autumn: 'sonbahar', winter: 'kis' } as const)[season]
 	);
 	const sides = $derived(resolveTwinSides(workspaceLayout));
-	const colWidths = $derived(resolveTwinColumnWidths(workspaceLayout));
 	const briefingOnLeft = $derived(sides.left === 'briefing');
-	const briefingCollapseLabel = $derived(briefingOnLeft ? ui.collapseLeft : ui.collapseRight);
-	const atelierCollapseLabel = $derived(sides.left === 'atelier' ? ui.collapseLeft : ui.collapseRight);
+	const hasBathymetry = $derived(bundle ? hasTwinBathymetry(bundle) : false);
+	const PANEL_WIDTH_BRIEFING_PX = 396;
+	const PANEL_WIDTH_ATELIER_PX = 312;
+	const leftPanelWidthPx = $derived(
+		sides.left === 'briefing' ? PANEL_WIDTH_BRIEFING_PX : PANEL_WIDTH_ATELIER_PX
+	);
+	const rightPanelWidthPx = $derived(
+		sides.right === 'briefing' ? PANEL_WIDTH_BRIEFING_PX : PANEL_WIDTH_ATELIER_PX
+	);
+	const leftPanelHidden = $derived(
+		sides.left === 'briefing' ? workspaceLayout.briefingCollapsed : workspaceLayout.atelierCollapsed
+	);
+	const rightPanelHidden = $derived(
+		sides.right === 'briefing' ? workspaceLayout.briefingCollapsed : workspaceLayout.atelierCollapsed
+	);
+	const stageInsetLeft = $derived(
+		isMobileViewport ? 8 : leftPanelHidden ? 20 : 20 + leftPanelWidthPx + 20
+	);
+	const stageInsetRight = $derived(
+		isMobileViewport ? 8 : rightPanelHidden ? 20 : 20 + rightPanelWidthPx + 20
+	);
 	const activePresetName = $derived(presetName || (palettes ? defaultPresetName(palettes) : ''));
 	const activePreset = $derived(
 		palettes ? resolvePalettePreset(palettes, activePresetName) : null
 	);
 	const activeOptics = $derived(
 		bundle && activePreset ? selectWaterOptics(bundle, activePreset) : null
+	);
+	const staticLegend = $derived(
+		activePreset
+			? activePreset.elevation_strata.slice(0, 6).map((stratum) => ({
+					label: stratum.label_tr ?? 'Yükseklik basamağı',
+					color: stratum.color.hex
+				}))
+			: []
+	);
+	const elevationScaleGradient = $derived(
+		activePreset
+			? `linear-gradient(90deg, ${activePreset.elevation_strata.map((stratum) => stratum.color.hex).join(', ')})`
+			: ''
+	);
+	const depthScaleGradient = $derived(
+		activePreset
+			? `linear-gradient(90deg, ${activePreset.bathymetry_strata.map((stratum) => stratum.color.hex).join(', ')})`
+			: ''
+	);
+	const waterMeshSummary = $derived(
+		activeOptics
+			? `${waterPresetLabel(activeOptics.presetKey)} · ${ui.opacity} ${activeOptics.opacity.toFixed(2)} · ${activeOptics.chemistryNote}${hasBathymetry ? '' : ` · ${ui.noDepth}`}`
+			: ''
 	);
 	const scenarioBounds = $derived(
 		bundle ? scenarioSliderBounds(bundle) : { min: 0, max: 0, step: 1 }
@@ -775,11 +878,6 @@
 			};
 		});
 	});
-	const visibleEntities = $derived(
-		entityGroups
-			.filter((group) => group.seasons.length === 0 || group.seasons.includes(seasonToken))
-			.slice(0, 5)
-	);
 	const layerRows = $derived(TWIN_ZONE_IDS);
 	const provenanceCounts = $derived.by(() => {
 		const categories = bundle?.provenance_categories;
@@ -1168,8 +1266,54 @@
 		scheduleHudLayout();
 	}
 
+	function panelOffsetStyle(wing: TwinWing): string {
+		const offset = workspaceLayout.panelOffsets[wing];
+		return `--panel-dx:${offset.x}px;--panel-dy:${offset.y}px;`;
+	}
+
+	function panelElement(wing: TwinWing): HTMLElement | null {
+		return wing === 'briefing' ? briefingWingEl : atelierWingEl;
+	}
+
+	function reclampPanelOffsets(): void {
+		if (typeof window === 'undefined') return;
+		let next = workspaceLayout;
+		for (const wing of ['briefing', 'atelier'] as const) {
+			const collapsed =
+				wing === 'briefing' ? workspaceLayout.briefingCollapsed : workspaceLayout.atelierCollapsed;
+			if (collapsed) continue;
+			const el = panelElement(wing);
+			if (!el) continue;
+			const current = next.panelOffsets[wing];
+			const rect = el.getBoundingClientRect();
+			if (rect.width <= 0 || rect.height <= 0) continue;
+			const base = {
+				left: rect.left - current.x,
+				top: rect.top - current.y,
+				width: rect.width,
+				height: rect.height
+			};
+			const clamped = clampPanelOffsetForViewport(
+				current,
+				base,
+				{ width: window.innerWidth, height: window.innerHeight },
+				TWIN_PANEL_VIEWPORT_MARGIN_PX
+			);
+			if (clamped.x !== current.x || clamped.y !== current.y) {
+				next = setPanelOffset(next, wing, clamped);
+			}
+		}
+		if (next !== workspaceLayout) persistLayout(next);
+		else scheduleHudLayout();
+	}
+
 	function toggleWing(wing: TwinWing): void {
-		persistLayout(toggleWingCollapsed(workspaceLayout, wing));
+		const next = toggleWingCollapsed(workspaceLayout, wing);
+		persistLayout(next);
+		const reopened = wing === 'briefing' ? !next.briefingCollapsed : !next.atelierCollapsed;
+		if (reopened && typeof requestAnimationFrame === 'function') {
+			requestAnimationFrame(() => reclampPanelOffsets());
+		}
 	}
 
 	function toggleBriefingHud(): void {
@@ -1178,6 +1322,9 @@
 
 	function toggleSwapPanels(): void {
 		persistLayout(swapTwinPanels(workspaceLayout));
+		if (typeof requestAnimationFrame === 'function') {
+			requestAnimationFrame(() => reclampPanelOffsets());
+		}
 	}
 
 	function resetWorkspaceLayout(): void {
@@ -1188,49 +1335,80 @@
 		persistLayout(setBriefingHudVisible(workspaceLayout, visible));
 	}
 
-	function toggleSection(key: string): void {
-		persistLayout(toggleSectionCollapsed(workspaceLayout, key));
+	function interactiveDragTarget(target: EventTarget | null): boolean {
+		if (!(target instanceof Element)) return false;
+		return Boolean(
+			target.closest(
+				'button, a[href], input, select, textarea, label, summary, details, [contenteditable="true"], [role="button"], [role="slider"], [role="tab"], [role="checkbox"], [role="switch"]'
+			)
+		);
 	}
 
-	function moveSection(wing: TwinWing, index: number, direction: -1 | 1): void {
-		persistLayout(moveTwinSection(workspaceLayout, wing, index, direction));
-	}
-
-	function handleResizeKey(wing: TwinWing, event: KeyboardEvent): void {
-		if (event.key === 'ArrowRight') {
-			event.preventDefault();
-			persistLayout(stepWingWidth(workspaceLayout, wing, TWIN_WIDTH_STEP_PX));
-		} else if (event.key === 'ArrowLeft') {
-			event.preventDefault();
-			persistLayout(stepWingWidth(workspaceLayout, wing, -TWIN_WIDTH_STEP_PX));
-		}
-	}
-
-	function startResizeDrag(wing: TwinWing, side: 'left' | 'right', event: PointerEvent): void {
+	function startPanelDrag(wing: TwinWing, event: PointerEvent): void {
 		if (event.pointerType === 'mouse' && event.button !== 0) return;
-		event.preventDefault();
-		resizeDragCleanup?.();
-		const startX = event.clientX;
-		const startWidth =
-			wing === 'briefing' ? workspaceLayout.briefingWidthPx : workspaceLayout.atelierWidthPx;
-		const onMove = (moveEvent: PointerEvent): void => {
-			const dx = moveEvent.clientX - startX;
-			const nextWidth = clampTwinWidth(
-				startWidth + (side === 'left' ? dx : -dx),
-				startWidth
-			);
-			persistLayout(setWingWidth(workspaceLayout, wing, nextWidth));
+		if (interactiveDragTarget(event.target)) return;
+		const panel = panelElement(wing);
+		if (!panel) return;
+		panelDragCleanup?.();
+		const startOffset = { ...workspaceLayout.panelOffsets[wing] };
+		const rect = panel.getBoundingClientRect();
+		if (rect.width <= 0 || rect.height <= 0) return;
+		const base = {
+			left: rect.left - startOffset.x,
+			top: rect.top - startOffset.y,
+			width: rect.width,
+			height: rect.height
 		};
-		const onEnd = (): void => {
+		const startX = event.clientX;
+		const startY = event.clientY;
+		let moved = false;
+		let latest = startOffset;
+
+		const cleanup = (): void => {
 			window.removeEventListener('pointermove', onMove);
 			window.removeEventListener('pointerup', onEnd);
 			window.removeEventListener('pointercancel', onEnd);
-			resizeDragCleanup = null;
+			panel.classList.remove('is-dragging');
+			docBodyDragging(false);
+			draggedPanel = null;
+			panelDragCleanup = null;
 		};
-		resizeDragCleanup = onEnd;
+
+		const onMove = (moveEvent: PointerEvent): void => {
+			const dx = moveEvent.clientX - startX;
+			const dy = moveEvent.clientY - startY;
+			if (!moved) {
+				if (Math.hypot(dx, dy) < 5) return;
+				moved = true;
+				draggedPanel = wing;
+				panel.classList.add('is-dragging');
+				docBodyDragging(true);
+			}
+			moveEvent.preventDefault();
+			latest = clampPanelOffsetForViewport(
+				{ x: startOffset.x + dx, y: startOffset.y + dy },
+				base,
+				{ width: window.innerWidth, height: window.innerHeight },
+				TWIN_PANEL_VIEWPORT_MARGIN_PX
+			);
+			workspaceLayout = setPanelOffset(workspaceLayout, wing, latest);
+			scheduleHudLayout();
+		};
+
+		const onEnd = (): void => {
+			cleanup();
+			if (moved) persistLayout(setPanelOffset(workspaceLayout, wing, latest));
+		};
+
+		panelDragCleanup = cleanup;
 		window.addEventListener('pointermove', onMove);
 		window.addEventListener('pointerup', onEnd);
 		window.addEventListener('pointercancel', onEnd);
+	}
+
+	function docBodyDragging(active: boolean): void {
+		if (typeof document === 'undefined') return;
+		document.body.classList.toggle('twin-panel-dragging', active);
 	}
 
 	function openEntityById(id: string): void {
@@ -1297,6 +1475,7 @@
 	function handleWindowResize(): void {
 		if (typeof window === 'undefined') return;
 		isMobileViewport = window.innerWidth <= 768;
+		reclampPanelOffsets();
 		scheduleHudLayout();
 	}
 
@@ -1319,16 +1498,23 @@
 		window.addEventListener('keydown', handleWindowKeydown);
 		window.addEventListener('resize', handleWindowResize);
 		if (typeof document !== 'undefined' && document.fonts) {
-			void document.fonts.ready.then(() => scheduleHudLayout());
+			void document.fonts.ready.then(() => {
+				reclampPanelOffsets();
+				scheduleHudLayout();
+			});
 		}
 		scheduleHudLayout();
+		if (typeof requestAnimationFrame === 'function') {
+			requestAnimationFrame(() => reclampPanelOffsets());
+		}
 		started = true;
 		return () => {
 			motionQuery.removeEventListener('change', onMotionPreferenceChange);
 			window.removeEventListener('keydown', handleWindowKeydown);
 			window.removeEventListener('resize', handleWindowResize);
-			resizeDragCleanup?.();
-			resizeDragCleanup = null;
+			panelDragCleanup?.();
+			panelDragCleanup = null;
+			docBodyDragging(false);
 			if (hudRaf) cancelAnimationFrame(hudRaf);
 			hudRaf = 0;
 			if (document.documentElement.dataset.route === 'ikiz') {
@@ -1362,12 +1548,11 @@
 		void workspaceLayout.swapped;
 		void workspaceLayout.briefingCollapsed;
 		void workspaceLayout.atelierCollapsed;
-		void workspaceLayout.briefingWidthPx;
-		void workspaceLayout.atelierWidthPx;
 		void workspaceLayout.briefingHudVisible;
-		void workspaceLayout.briefingSectionOrder;
-		void workspaceLayout.atelierSectionOrder;
-		void workspaceLayout.collapsedSections;
+		void workspaceLayout.panelOffsets.briefing.x;
+		void workspaceLayout.panelOffsets.briefing.y;
+		void workspaceLayout.panelOffsets.atelier.x;
+		void workspaceLayout.panelOffsets.atelier.y;
 		void season;
 		void $locale;
 		void briefingAnchors;
@@ -1438,17 +1623,49 @@
 	{/if}
 {/snippet}
 
-{#snippet briefingBody()}
-	<div class="twin-briefing-head">
-		<h1 class="lake-title" data-testid="twin-title">{lakeName}</h1>
-		<p class="lake-sub">
-			{bundle?.water_body_id === 1 ? ui.lakeSub : `${archetypeLabel} · ${shorelineLabel}`}
-		</p>
-		<p class="sr-only">
-			<span data-testid="twin-shoreline-label">{shorelineLabel}</span>
-			{#if bundle}· {archetypeLabel} · <span data-testid="twin-archetype-label">{archetypeLabel}</span> · <span data-testid="twin-representation-label">{representationLabel}</span>{/if}
-		</p>
+{#snippet briefingBody(showHide = false)}
+	<div class="hud-top">
+		<a class="lg-pill-glass hud-back" href="/sular/{bodyId}" data-testid="twin-back-link">
+			<span class="lg-sheen" aria-hidden="true"></span>
+			<ArrowLeft size={14} strokeWidth={1.85} aria-hidden="true" />
+			<span>{ui.backDossier}</span>
+		</a>
+		<div class="hud-top-right">
+			<span class="lg-badge lg-badge--obs hud-source">{ui.observation}</span>
+			{#if showHide}
+				<button
+					type="button"
+					class="lg-pill-glass inspector-toggle"
+					data-testid="twin-collapse-briefing"
+					aria-expanded="true"
+					aria-label={`${ui.hidePanelAria}: ${ui.briefingTitle}`}
+					onclick={() => toggleWing('briefing')}
+				>
+					{ui.hide}
+				</button>
+			{/if}
+		</div>
 	</div>
+	<h1 class="hud-title lg-display" data-testid="twin-title">{lakeName}</h1>
+	<p class="hud-meta lg-tabular">
+		<span data-testid="twin-shoreline-label">{shorelineLabel}</span>
+		{#if bundle}· {archetypeLabel}{/if}
+	</p>
+	{#if bundle}
+		<div class="hud-chips">
+			<span class="lg-badge lg-badge--sim twin-chip--archetype" data-testid="twin-archetype-label">
+				<ArchetypeIcon size={12} strokeWidth={1.75} aria-hidden="true" />
+				<span>{archetypeLabel}</span>
+			</span>
+			<span class="lg-badge lg-badge--obs twin-chip--representation" data-testid="twin-representation-label">{representationLabel}</span>
+			{#if sectionName && bundle.section_metadata}
+				<span class="lg-badge lg-badge--sim twin-chip--section" data-testid="twin-section-metadata">
+					{sectionName} · {fmtNumber(bundle.section_metadata.span_km)} km · {bundle.section_metadata.declaration_tr}
+				</span>
+			{/if}
+			<span class="sr-only">Kaynak {source === 'api' ? 'canlı servis' : 'statik paket'} · çözünürlük {fmtNumber(bundle.dx_m)} m</span>
+		</div>
+	{/if}
 	<nav class="twin-switcher" aria-label={ui.pickerAria} data-testid="twin-switcher">
 		{#if catalogError}
 			<p class="twin-switcher-error" role="alert" data-testid="twin-switcher-error">
@@ -1458,6 +1675,7 @@
 			<div class="twin-switcher-row">
 				<a class="hud-icon-link lg-pill-glass" href="/ikiz" data-testid="twin-catalog-back" aria-label={ui.catalogBackAria}>
 					<Boxes size={15} strokeWidth={1.75} aria-hidden="true" />
+					<span class="sr-only">{ui.catalogBackAria}</span>
 				</a>
 				{#if neighbors.prev}
 					<a
@@ -1466,17 +1684,20 @@
 						rel="prev"
 						data-testid="twin-prev-link"
 						aria-label={`${ui.prevTwinAria}: ${neighbors.prev.name}`}
-						><ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /></a
 					>
+						<ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+						<span class="sr-only">{neighbors.prev.name}</span>
+					</a>
 				{:else}
-					<span class="hud-icon-link is-disabled lg-pill-glass" aria-disabled="true" data-testid="twin-prev-disabled"
-						><ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /></span
-					>
+					<span class="hud-icon-link is-disabled lg-pill-glass" aria-disabled="true" data-testid="twin-prev-disabled">
+						<ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+						<span class="sr-only">{ui.prevNone}</span>
+					</span>
 				{/if}
 				<label class="sr-only" for="twin-lake-picker">{ui.pickerSelect}</label>
 				<select
 					id="twin-lake-picker"
-					class="twin-picker"
+					class="twin-picker lg-pill-glass"
 					aria-label={ui.pickerSelect}
 					value={neighbors.index >= 0 ? String(bodyId) : ''}
 					onchange={pickLake}
@@ -1496,12 +1717,15 @@
 						rel="next"
 						data-testid="twin-next-link"
 						aria-label={`${ui.nextTwinAria}: ${neighbors.next.name}`}
-						><ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" /></a
 					>
+						<ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
+						<span class="sr-only">{neighbors.next.name}</span>
+					</a>
 				{:else}
-					<span class="hud-icon-link is-disabled lg-pill-glass" aria-disabled="true" data-testid="twin-next-disabled"
-						><ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" /></span
-					>
+					<span class="hud-icon-link is-disabled lg-pill-glass" aria-disabled="true" data-testid="twin-next-disabled">
+						<ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
+						<span class="sr-only">{ui.nextNone}</span>
+					</span>
 				{/if}
 			</div>
 			{#if neighbors.index >= 0}
@@ -1511,7 +1735,7 @@
 			{/if}
 		{/if}
 	</nav>
-	<p class="sr-only" data-testid="twin-honesty-note">
+	<p class="hud-disclaimer" data-testid="twin-honesty-note">
 		{TWIN_HONESTY_NOTE} {bathymetryFlag}
 		<strong>keşif senaryosu</strong> gözlem veya tahmin değildir.
 	</p>
@@ -1526,281 +1750,265 @@
 			{depthDivergence}
 		</p>
 	{/if}
-
-	{#each workspaceLayout.briefingSectionOrder as sectionId, idx (sectionId)}
-		{@const isCollapsed = workspaceLayout.collapsedSections.includes(`b:${sectionId}`)}
-		<div class="twin-section-block" data-collapsed={isCollapsed} data-section={`b:${sectionId}`}>
-			<div class="sec-head">
+	<div class="twin-controls" data-testid="twin-controls">
+		<p class="controls-title">{ui.sceneControlsTitle}</p>
+		{#if hasBathymetry}
+			<div class="control-group">
+				<label class="control-label" for="twin-water-delta">
+					{ui.controls.scenario} — {waterDeltaM === 0 ? '0 m' : `${waterDeltaM} m`}
+				</label>
+				<input
+					id="twin-water-delta"
+					class="twin-slider"
+					type="range"
+					min={scenarioBounds.min}
+					max={scenarioBounds.max}
+					step={scenarioBounds.step}
+					value={waterDeltaM}
+					oninput={(event) => (waterDeltaM = Number((event.currentTarget as HTMLInputElement).value))}
+					data-testid="twin-water-slider"
+					aria-label={ui.controls.scenario}
+				/>
+				{#if scenario}
+					<p class="control-readout nv-mono" data-testid="twin-scenario-readout">
+						<strong>{ui.controls.scenarioNote.split(' (')[0]}</strong> ({ui.controls.scenarioNote.split(' (')[1] ?? ''} {formatDecimal(scenario.areaKm2, $locale, { maximumFractionDigits: 2 })} {ui.controls.area}
+						{formatDecimal(scenario.areaLossKm2, $locale, { maximumFractionDigits: 2 })} km²) · {ui.volume.toLowerCase()}
+						{formatDecimal(scenario.volumeKm3, $locale, { maximumFractionDigits: 2 })} {ui.controls.volume} %{formatDecimal(scenario.volumeFractionLost * 100, $locale, { maximumFractionDigits: 1 })})
+						{#if scenario.atMaxDrawdown}· {ui.controls.maxDrawdown}{/if}
+					</p>
+				{/if}
+			</div>
+			<div class="control-group control-group--cutaway">
+				<label class="control-check" for="twin-cutaway-toggle">
+					<input
+						id="twin-cutaway-toggle"
+						type="checkbox"
+						checked={cutawayOn}
+						onchange={(event) => (cutawayOn = (event.currentTarget as HTMLInputElement).checked)}
+						data-testid="twin-cutaway-toggle"
+					/>
+					<span>{ui.controls.cutawayOpen}</span>
+				</label>
+				<label class="control-label" for="twin-cutaway-depth">
+					{ui.controls.cutawayDepth} {cutawayDepthM} m
+				</label>
+				<input
+					id="twin-cutaway-depth"
+					class="twin-slider"
+					type="range"
+					min="0"
+					max={cutawayDepthMax}
+					step="0.5"
+					value={cutawayDepthM}
+					oninput={(event) => (cutawayDepthM = Number((event.currentTarget as HTMLInputElement).value))}
+					disabled={!cutawayOn}
+					data-testid="twin-cutaway-depth"
+					aria-label={ui.controls.cutawayDepth}
+				/>
+			</div>
+		{:else}
+			<div class="control-group control-group--no-bathy" data-testid="twin-no-bathymetry">
+				<p class="control-label">{ui.controls.noBathy}</p>
+				<p class="control-readout nv-mono">{ui.controls.noBathyNote}</p>
+			</div>
+		{/if}
+		<div class="control-group control-group--buttons">
+			<label class="control-label" for="twin-preset-select">{ui.controls.palette}</label>
+			<select
+				id="twin-preset-select"
+				class="twin-select lg-pill-glass"
+				value={activePresetName}
+				onchange={(event) => (presetName = (event.currentTarget as HTMLSelectElement).value)}
+				data-testid="twin-preset-select"
+			>
+				{#each presetOptions as option (option)}
+					<option value={option}>{paletteLabel(option)}</option>
+				{/each}
+			</select>
+			<div class="button-row" role="group" aria-label={ui.controls.cameraGroup}>
+				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.zoomBy(0.18)} data-testid="twin-zoom-in">{ui.controls.zoomIn}</button>
+				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.zoomBy(-0.18)} data-testid="twin-zoom-out">{ui.controls.zoomOut}</button>
+				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.orbitBy(-5)} data-testid="twin-orbit-left">{ui.controls.orbitLeft}</button>
+				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.orbitBy(5)} data-testid="twin-orbit-right">{ui.controls.orbitRight}</button>
+				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.resetCamera()} data-testid="twin-reset-camera">{ui.controls.resetView}</button>
 				<button
 					type="button"
-					class="sec-title-btn"
-					aria-expanded={!isCollapsed}
-					onclick={() => toggleSection(`b:${sectionId}`)}
+					class="twin-btn lg-pill-glass"
+					aria-pressed={!motionPaused}
+					onclick={toggleMotion}
+					data-testid="twin-motion-toggle"
 				>
-					{isCollapsed ? '+' : '−'}
-					{sectionId === 'telemetry' ? ui.secTelemetry : sectionId === 'controls' ? ui.secControls : ui.secSeason}
+					{motionPaused ? ui.controls.motionStart : ui.controls.motionPause}
 				</button>
-				<div class="sec-move-btns">
-					<button
-						type="button"
-						class="sec-mini-btn"
-						aria-label={ui.moveUp}
-						disabled={idx === 0}
-						onclick={() => moveSection('briefing', idx, -1)}>↑</button
-					>
-					<button
-						type="button"
-						class="sec-mini-btn"
-						aria-label={ui.moveDown}
-						disabled={idx === workspaceLayout.briefingSectionOrder.length - 1}
-						onclick={() => moveSection('briefing', idx, 1)}>↓</button
-					>
-				</div>
+				<button
+					type="button"
+					class="twin-btn lg-pill-glass"
+					aria-pressed={hotspotsVisible}
+					onclick={() => (hotspotsVisible = !hotspotsVisible)}
+					data-testid="twin-hotspot-toggle"
+				>
+					{ui.controls.hotspots}
+				</button>
 			</div>
-			{#if !isCollapsed}
-				<div class="sec-body">
-					{#if sectionId === 'telemetry'}
-						<div class="tele-grid">
-							<div class="tele-cell">
-								<span class="tele-lbl">{ui.maxDepth}</span>
-								<span class="tele-val">
-									{typeof bundle?.bathymetry.max_depth_m === 'number'
-										? `${formatDecimal(bundle.bathymetry.max_depth_m, $locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m`
-										: '—'}
-								</span>
-								<span class="twin-badge lg-badge lg-badge--sim">{ui.mod}</span>
-							</div>
-							<div class="tele-cell">
-								<span class="tele-lbl">{ui.obsDepth}</span>
-								<span class="tele-val">
-									{bathymetryStats.observedDepthM != null
-										? `${formatDecimal(bathymetryStats.observedDepthM, $locale, { maximumFractionDigits: 0 })} m`
-										: '—'}
-								</span>
-								<span class="twin-badge lg-badge lg-badge--obs">{ui.obs}</span>
-							</div>
-							<div class="tele-cell">
-								<span class="tele-lbl">{ui.area}</span>
-								<span class="tele-val">
-									{bathymetryStats.areaKm2 != null
-										? `${formatInteger(Math.round(bathymetryStats.areaKm2), $locale)} km²`
-										: '—'}
-								</span>
-								<span class="twin-badge lg-badge lg-badge--obs">{ui.obs}</span>
-							</div>
-							<div class="tele-cell">
-								<span class="tele-lbl">{ui.volume}</span>
-								<span class="tele-val">
-									{bathymetryStats.volumeKm3 != null
-										? `${formatDecimal(bathymetryStats.volumeKm3, $locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km³`
-										: '—'}
-								</span>
-								<span class="twin-badge lg-badge lg-badge--sim">{ui.mod}</span>
-							</div>
-						</div>
-					{:else if sectionId === 'controls'}
-						{#if bundle && bundle.bathymetry.status !== 'no_bathymetry'}
-							<div class="control-row">
-								<label class="control-label" for="twin-water-delta">
-									{ui.controls.scenario} ({waterDeltaM === 0 ? '0 m' : `${waterDeltaM} m`})
-								</label>
-								<input
-									id="twin-water-delta"
-									class="twin-slider"
-									type="range"
-									min={scenarioBounds.min}
-									max={scenarioBounds.max}
-									step={scenarioBounds.step}
-									value={waterDeltaM}
-									oninput={(event) => (waterDeltaM = Number((event.currentTarget as HTMLInputElement).value))}
-									data-testid="twin-water-slider"
-									aria-label={ui.controls.scenario}
-								/>
-								{#if scenario}
-									<p class="control-readout nv-mono" data-testid="twin-scenario-readout">
-										{ui.controls.scenarioNote} {formatDecimal(scenario.areaKm2, $locale, { maximumFractionDigits: 2 })} {ui.controls.area}
-										{formatDecimal(scenario.areaLossKm2, $locale, { maximumFractionDigits: 2 })} km²) · {ui.volume.toLowerCase()}
-										{formatDecimal(scenario.volumeKm3, $locale, { maximumFractionDigits: 2 })} {ui.controls.volume} %{formatDecimal(scenario.volumeFractionLost * 100, $locale, { maximumFractionDigits: 1 })})
-										{#if scenario.atMaxDrawdown}· {ui.controls.maxDrawdown}{/if}
-									</p>
-								{/if}
-							</div>
-							<div class="control-row">
-								<label class="control-check" for="twin-cutaway-toggle">
-									<input
-										id="twin-cutaway-toggle"
-										type="checkbox"
-										checked={cutawayOn}
-										onchange={(event) => (cutawayOn = (event.currentTarget as HTMLInputElement).checked)}
-										data-testid="twin-cutaway-toggle"
-									/>
-									<span>{ui.controls.cutawayOpen}</span>
-								</label>
-								<label class="control-label" for="twin-cutaway-depth">
-									{ui.controls.cutawayDepth} {cutawayDepthM} m
-								</label>
-								<input
-									id="twin-cutaway-depth"
-									class="twin-slider"
-									type="range"
-									min="0"
-									max={cutawayDepthMax}
-									step="0.5"
-									value={cutawayDepthM}
-									oninput={(event) => (cutawayDepthM = Number((event.currentTarget as HTMLInputElement).value))}
-									disabled={!cutawayOn}
-									data-testid="twin-cutaway-depth"
-									aria-label={ui.controls.cutawayDepth}
-								/>
-							</div>
-						{:else}
-							<div class="control-row" data-testid="twin-no-bathymetry">
-								<p class="control-label">{ui.controls.noBathy}</p>
-								<p class="control-readout nv-mono">{ui.controls.noBathyNote}</p>
-							</div>
-						{/if}
-						<div class="control-row">
-							<label class="control-label" for="twin-preset-select">{ui.controls.palette}</label>
-							<select
-								id="twin-preset-select"
-								class="twin-select"
-								value={activePresetName}
-								onchange={(event) => (presetName = (event.currentTarget as HTMLSelectElement).value)}
-								data-testid="twin-preset-select"
-							>
-								{#each presetOptions as option (option)}
-									<option value={option}>{paletteLabel(option)}</option>
-								{/each}
-							</select>
-							<p class="control-readout nv-mono">{ui.paletteLbl}: {activeOptics ? waterPresetLabel(activeOptics.presetKey) : paletteLabel(activePresetName)}</p>
-						</div>
-						<div class="control-row">
-							<div class="button-row" role="group" aria-label={ui.secControls}>
-								<button
-									type="button"
-									class="twin-btn lg-pill-glass"
-									aria-pressed={!motionPaused}
-									onclick={toggleMotion}
-									data-testid="twin-motion-toggle"
-								>
-									{motionPaused ? ui.controls.motionStart : ui.controls.motionPause}
-								</button>
-								<button
-									type="button"
-									class="twin-btn lg-pill-glass"
-									aria-pressed={hotspotsVisible}
-									onclick={() => (hotspotsVisible = !hotspotsVisible)}
-									data-testid="twin-hotspot-toggle"
-								>
-									{ui.controls.hotspots}
-								</button>
-							</div>
-						</div>
-					{:else}
-						<p class="season-desc">{ui.seasonDescs[season]}</p>
-						<span class="twin-badge lg-badge lg-badge--sim">{ui.visualContext}</span>
-					{/if}
-				</div>
+			{#if reducedMotion}
+				<p class="control-hint" data-testid="twin-reduced-motion">{ui.reducedMotionNotice}</p>
 			{/if}
 		</div>
-	{/each}
-	<p class="honesty-foot">{ui.reliefNote}</p>
-	{#if reducedMotion}
-		<p class="reduced-motion-note" role="status" data-testid="twin-reduced-motion">{ui.reducedMotionNotice}</p>
-	{/if}
+	</div>
 {/snippet}
 
-{#snippet atelierBody()}
-	{#each workspaceLayout.atelierSectionOrder as sectionId, idx (sectionId)}
-		{@const isCollapsed = workspaceLayout.collapsedSections.includes(`a:${sectionId}`)}
-		<div class="twin-section-block" data-collapsed={isCollapsed} data-section={`a:${sectionId}`}>
-			<div class="sec-head">
-				<button
-					type="button"
-					class="sec-title-btn"
-					aria-expanded={!isCollapsed}
-					onclick={() => toggleSection(`a:${sectionId}`)}
-				>
-					{isCollapsed ? '+' : '−'}
-					{sectionId === 'entities' ? ui.secEntities : ui.secLayers}
-				</button>
-				<div class="sec-move-btns">
-					<button
-						type="button"
-						class="sec-mini-btn"
-						aria-label={ui.moveUp}
-						disabled={idx === 0}
-						onclick={() => moveSection('atelier', idx, -1)}>↑</button
-					>
-					<button
-						type="button"
-						class="sec-mini-btn"
-						aria-label={ui.moveDown}
-						disabled={idx === workspaceLayout.atelierSectionOrder.length - 1}
-						onclick={() => moveSection('atelier', idx, 1)}>↓</button
-					>
-				</div>
+{#snippet atelierBody(showHead = true)}
+	{#if showHead}
+		<div class="wp-head">
+			<div class="wp-title-row">
+				<Layers size={14} strokeWidth={1.75} aria-hidden="true" />
+				<h2 class="wp-title">{ui.atelierTitle}</h2>
 			</div>
-			{#if !isCollapsed}
-				<div class="sec-body">
-					{#if sectionId === 'entities'}
-						{#each visibleEntities as group (group.canonicalId)}
-							<button
-								type="button"
-								class="twin-ent-card twin-entity-card"
-								class:is-selected={selectedStageId === group.canonicalId}
-								class:is-active={selectedStageId === group.canonicalId}
-								data-testid={`twin-entity-${group.canonicalId}`}
-								data-target-id={group.canonicalId}
-								data-kind="entity"
-								aria-pressed={selectedStageId === group.canonicalId}
-								aria-label={`${group.label} (${group.count})`}
-								onclick={() => {
-									selectedStageId = group.canonicalId;
-									openEntityById(group.canonicalId);
-								}}
-							>
-								<span class="ent-thumb">
-									{#if group.spritePos}
-										<span
-											class="twin-sprite"
-											style={`width:26px;height:26px;background-position:${group.spritePos};`}
-											aria-hidden="true"
-										></span>
-									{/if}
-								</span>
-								<span class="ent-txt">
-									<span class="ent-name">{group.label}</span>
-									<span class="ent-sub">{group.sub}</span>
-								</span>
-								<span class="ent-cnt">×{group.count}</span>
-							</button>
-						{/each}
+			<button
+				type="button"
+				class="lg-pill-glass inspector-toggle"
+				data-testid="twin-collapse-atelier"
+				aria-expanded="true"
+				aria-label={`${ui.hidePanelAria}: ${ui.atelierTitle}`}
+				onclick={() => toggleWing('atelier')}
+			>
+				{ui.hide}
+			</button>
+		</div>
+	{/if}
+	<div class="wp-body">
+		<section class="twin-card" aria-labelledby="twin-entities-h">
+			<h3 id="twin-entities-h" class="twin-card-title">
+				{ui.entitiesTitle} · {bundle?.entities.items.length ?? 0}
+			</h3>
+			<p class="twin-note">{ui.entitiesNote}</p>
+			<div class="entity-buttons wp-desktop-only" role="group" aria-label={ui.entitiesGroupAria}>
+				{#each entityGroups as group (group.canonicalId)}
+					<button
+						type="button"
+						class="twin-entity-btn twin-entity-card"
+						class:is-active={selectedStageId === group.canonicalId}
+						aria-pressed={selectedStageId === group.canonicalId}
+						data-testid="twin-entity-{group.canonicalId}"
+						data-target-id={group.canonicalId}
+						data-kind="entity"
+						aria-label={`${group.label} (${group.count} ${ui.entityMarker}) — ${ui.openEvidence}`}
+						onclick={() => {
+							selectedStageId = group.canonicalId;
+							openEntityById(group.canonicalId);
+						}}
+					>
+						<span class="wp-thumb-box">
+							{#if group.spritePos}
+								<span
+									class="twin-sprite twin-sprite--32"
+									style={`background-position: ${group.spritePos};`}
+									aria-hidden="true"
+								></span>
+							{/if}
+						</span>
+						<span class="wp-text">
+							<span class="wp-name">{group.label}</span>
+							<span class="wp-sub">{group.sub}</span>
+						</span>
+						<span class="wp-count nv-mono entity-count">×{group.count}</span>
+						<span class="wp-chev" aria-hidden="true">›</span>
+					</button>
+				{/each}
+			</div>
+		</section>
+		<section class="twin-card" aria-labelledby="twin-optics-h">
+			<h3 id="twin-optics-h" class="twin-card-title">{ui.opticsTitle}</h3>
+			<p class="twin-mono" data-testid="twin-optics-summary">{waterMeshSummary}</p>
+			<p class="twin-note">
+				{ui.opticsNote}
+				{hasBathymetry ? ui.opticsBathyTail : ui.opticsNoBathyTail}
+			</p>
+			<div class="evidence-actions">
+				{#each layerRows as zone (zone)}
+					{@const spec = TWIN_ZONE_SPEC[zone]}
+					<button
+						type="button"
+						class="twin-link-btn twin-layer-btn"
+						class:is-active={selectedStageId === zone}
+						data-testid={zone === 'water_surface' ? 'twin-open-water' : zone === 'terrain_contour' ? 'twin-open-terrain' : zone === 'geological_cutaway' ? 'twin-open-geology' : 'twin-open-bathymetry'}
+						data-target-id={zone}
+						data-kind="layer"
+						id={spec.layer_button_id}
+						onclick={() => openZoneById(zone)}
+					>
+						<span class="wp-layer-icon" aria-hidden="true">
+							{#if zone === 'water_surface'}
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /></svg>
+							{:else if zone === 'terrain_contour'}
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 18 6-9 4 5 3-4 5 8Z" /></svg>
+							{:else if zone === 'geological_cutaway'}
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 8 12 13 3 8 12 3" /><polyline points="3 13 12 18 21 13" /><polyline points="3 17 12 22 21 17" /></svg>
+							{:else}
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21" /><polyline points="8 7 12 3 16 7" /><polyline points="8 17 12 21 16 17" /></svg>
+							{/if}
+						</span>
+						<span class="wp-text">
+							<span class="wp-name">{ui.layerLabels[zone]}</span>
+							<span class="wp-sub">{ui.layerSubs[zone]} · {bundle ? twinZoneSourceCount(bundle, zone) : 0} {ui.sourcesWord}</span>
+						</span>
+						<span class="wp-chev" aria-hidden="true">›</span>
+					</button>
+				{/each}
+			</div>
+		</section>
+		<section class="twin-card" aria-labelledby="twin-legend-h">
+			<h3 id="twin-legend-h" class="twin-card-title">{ui.scaleTitle}</h3>
+			{#if bundle && grids && layout && activePreset && activeOptics}
+				<div class="scale-bars" data-testid="twin-metric-scales">
+					<p class="scale-line nv-mono">
+						<b>{ui.scaleHorizontal}:</b> {(layout.widthM / 1000).toFixed(1)} × {(layout.heightM / 1000).toFixed(1)} km ·
+						{ui.heightScale} ×{layout.verticalExaggeration.toFixed(1)}
+					</p>
+					<p class="scale-line nv-mono">
+						<b>{ui.scaleHeight}:</b> {Math.round(bundle.terrain.elevation_min_m)}–{Math.round(bundle.terrain.elevation_max_m)} m
+						({ui.aboveWater} +{Math.round(grids.reliefAboveWaterM)} m; {ui.intervalWord} {bundle.contour_interval_m} m)
+					</p>
+					<div class="scale-bar" style:background={elevationScaleGradient} aria-hidden="true"></div>
+					{#if hasBathymetry}
+						<p class="scale-line nv-mono">
+							<b>{ui.scaleDepth}:</b> 0–{Math.round(bundle.bathymetry.max_depth_m ?? 0)} m
+							({bundle.bathymetry.status === 'marine_bathymetry_matched'
+								? ui.depthMarine
+								: bundle.bathymetry.status === 'modeled_fallback' ||
+									  bundle.bathymetry.is_modeled ||
+									  bundle.bathymetry.status === 'globathy_matched'
+									? ui.depthModeled
+									: ui.depthData})
+						</p>
+						<div class="scale-bar" style:background={depthScaleGradient} aria-hidden="true"></div>
 					{:else}
-						{#each layerRows as zone (zone)}
-							<button
-								type="button"
-								class="twin-layer-row"
-								id={TWIN_ZONE_SPEC[zone].layer_button_id}
-								data-testid={zone === 'water_surface' ? 'twin-open-water' : zone === 'terrain_contour' ? 'twin-open-terrain' : zone === 'geological_cutaway' ? 'twin-open-geology' : 'twin-open-bathymetry'}
-								data-target-id={zone}
-								data-kind="layer"
-								onclick={() => openZoneById(zone)}
-							>
-								<span>{ui.layerLabels[zone]}</span>
-								<span class="lg-mono row-meta">{twinZoneSourceCount(bundle!, zone)} {ui.sourcesWord} ›</span>
-							</button>
-						{/each}
+						<p class="scale-line nv-mono" data-testid="twin-no-bathymetry-scale">
+							<b>{ui.scaleDepth}:</b> {ui.noDepth}
+						</p>
 					{/if}
 				</div>
+				<ul class="legend-list">
+					{#each staticLegend as item (item.label)}
+						<li><span class="legend-swatch" style:background={item.color}></span>{item.label}</li>
+					{/each}
+					<li><span class="legend-swatch" style:background={activeOptics.preset.surface.hex}></span>{ui.legendSurface}</li>
+					<li>
+						<span class="legend-swatch" style:background={activePreset.cutaway_plinth.face_left?.hex ?? '#0b1a22'}></span
+						>{ui.legendCutaway}{archetypeLabel ? ` · ${archetypeLabel}` : ''}{representationLabel ? ` (${representationLabel})` : ''}
+					</li>
+				</ul>
+				<p class="twin-note" data-testid="twin-scale-relief-note">{ui.reliefNote}</p>
 			{/if}
+		</section>
+		<a class="lg-pill-primary wp-cta" href="/sular/{bodyId}">
+			<span>{ui.openDossier}</span>
+		</a>
+		<div class="twin-details-wrap">
+			<TechnicalDetails testid="twin-technical-details" summary={ui.technical}>
+				{@render technicalDetailsBody()}
+			</TechnicalDetails>
 		</div>
-	{/each}
-	<a class="wing-cta lg-pill-primary" href="/sular/{bodyId}">{ui.openDossier}</a>
-	<div class="twin-details-wrap">
-		<TechnicalDetails testid="twin-technical-details" summary={ui.technical}>
-			{@render technicalDetailsBody()}
-		</TechnicalDetails>
 	</div>
 {/snippet}
 
@@ -1818,7 +2026,7 @@
 	data-briefing-hud={workspaceLayout.briefingHudVisible ? 'on' : 'off'}
 	data-season={season}
 	data-layout-error={workspaceLayoutError ? 'true' : 'false'}
-	style={`--twin-wing-left-w: ${colWidths.leftWidthPx}px; --twin-wing-right-w: ${colWidths.rightWidthPx}px; --twin-stage-top: ${isMobileViewport ? '176px' : '148px'}; --twin-stage-bottom: ${isMobileViewport ? '92px' : '84px'}; --twin-stage-left: ${isMobileViewport ? '8px' : briefingOnLeft && !workspaceLayout.briefingCollapsed ? `${20 + colWidths.leftWidthPx + 20}px` : !briefingOnLeft && !workspaceLayout.atelierCollapsed ? `${20 + workspaceLayout.atelierWidthPx + 20}px` : '20px'}; --twin-stage-right: ${isMobileViewport ? '8px' : !briefingOnLeft && !workspaceLayout.briefingCollapsed ? `${20 + workspaceLayout.briefingWidthPx + 20}px` : briefingOnLeft && !workspaceLayout.atelierCollapsed ? `${20 + workspaceLayout.atelierWidthPx + 20}px` : '20px'};`}
+	style={`--twin-stage-top: ${isMobileViewport ? '176px' : '148px'}; --twin-stage-bottom: ${isMobileViewport ? '92px' : '84px'}; --twin-stage-left: ${stageInsetLeft}px; --twin-stage-right: ${stageInsetRight}px;`}
 >
 	<header class="twin-mode-bar lg-surface" bind:this={modeBarEl} data-testid="twin-mode-bar">
 		<div class="twin-mode-seg" role="tablist" aria-label={ui.viewsAria}>
@@ -1826,7 +2034,7 @@
 				<button
 					type="button"
 					role="tab"
-					class="twin-mode-tab"
+					class={`twin-mode-tab ${workspaceView === viewId ? 'lg-pill-primary' : 'lg-pill-glass'}`}
 					aria-selected={workspaceView === viewId}
 					data-view={viewId}
 					data-testid={`twin-mode-tab-${viewId}`}
@@ -1911,6 +2119,7 @@
 					bind:selectedId={selectedStageId}
 					bind:hotspotsVisible
 					onBriefingAnchors={handleBriefingAnchors}
+					onRegisterControls={(api) => (stageControls = api)}
 				/>
 			{/if}
 		</div>
@@ -1988,100 +2197,56 @@
 
 			{#if !isMobileViewport}
 				{#if !workspaceLayout.briefingCollapsed}
-					<aside
-						bind:this={briefingWingEl}
-						class="twin-wing lg-surface {briefingOnLeft ? 'twin-wing--left' : 'twin-wing--right'}"
-						aria-label={ui.briefingAria}
-						data-wing="briefing"
-						data-testid="twin-wing-briefing"
-					>
-						<div class="wing-head">
-							<span class="wing-kicker">{ui.briefingTitle}</span>
-							<button
-								type="button"
-								class="wing-collapse-btn lg-pill-glass"
-								data-testid="twin-collapse-briefing"
-								onclick={() => toggleWing('briefing')}
-							>
-								{briefingCollapseLabel}
-							</button>
-						</div>
-						{@render briefingBody()}
-					</aside>
-					<!-- WAI-ARIA window splitter: role=separator is intentionally focusable and handles pointer/Arrow key resize. -->
-					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-					<div
-						class="twin-resize-handle {briefingOnLeft ? 'twin-resize-handle--left' : 'twin-resize-handle--right'}"
-						role="separator"
-						aria-orientation="vertical"
-						aria-label={ui.briefingAria}
-						aria-valuemin={TWIN_WIDTH_MIN_PX}
-						aria-valuemax={TWIN_WIDTH_MAX_PX}
-						aria-valuenow={workspaceLayout.briefingWidthPx}
-						tabindex="0"
-						data-testid="twin-resize-briefing"
-						onpointerdown={(event) => startResizeDrag('briefing', briefingOnLeft ? 'left' : 'right', event)}
-						onkeydown={(event) => handleResizeKey('briefing', event)}
-					><span class="twin-resize-grip"><span></span></span></div>
-				{:else}
-					<button
-						type="button"
-						class="twin-edge-pill lg-surface {briefingOnLeft ? 'twin-edge-pill--left' : 'twin-edge-pill--right'}"
-						data-testid="twin-edge-briefing"
-						onclick={() => toggleWing('briefing')}
-					>
-						{briefingOnLeft ? `${ui.briefingTitle} ›` : `‹ ${ui.briefingTitle}`}
-					</button>
-				{/if}
+				<aside
+					bind:this={briefingWingEl}
+					class="twin-panel twin-wing {briefingOnLeft ? 'twin-wing--left' : 'twin-wing--right'} twin-hud lg-hud-bar lg-surface"
+					class:is-dragging={draggedPanel === 'briefing'}
+					aria-label={ui.briefingAria}
+					data-wing="briefing"
+					data-testid="twin-wing-briefing"
+					style={panelOffsetStyle('briefing')}
+					onpointerdown={(event) => startPanelDrag('briefing', event)}
+				>
+					{@render briefingBody(true)}
+				</aside>
+			{:else}
+				<button
+					type="button"
+					class="twin-edge-pill lg-surface {briefingOnLeft ? 'twin-edge-pill--left' : 'twin-edge-pill--right'}"
+					data-testid="twin-edge-briefing"
+					aria-label={`${ui.showPanelAria}: ${ui.briefingTitle}`}
+					onclick={() => toggleWing('briefing')}
+				>
+					<span class="twin-edge-arrow" aria-hidden="true">{briefingOnLeft ? '›' : '‹'}</span>
+					<span>{ui.briefingTitle}</span>
+				</button>
+			{/if}
 
-				{#if !workspaceLayout.atelierCollapsed}
-					<aside
-						bind:this={atelierWingEl}
-						class="twin-wing lg-surface {sides.right === 'atelier' ? 'twin-wing--right' : 'twin-wing--left'}"
-						aria-label={ui.atelierAria}
-						data-wing="atelier"
-						data-testid="twin-wing-atelier"
-					>
-						<div class="wing-head">
-							<span class="wing-kicker">{ui.atelierTitle}</span>
-							<button
-								type="button"
-								class="wing-collapse-btn lg-pill-glass"
-								data-testid="twin-collapse-atelier"
-								onclick={() => toggleWing('atelier')}
-							>
-								{atelierCollapseLabel}
-							</button>
-						</div>
-						{@render atelierBody()}
-					</aside>
-					<!-- WAI-ARIA window splitter: role=separator is intentionally focusable and handles pointer/Arrow key resize. -->
-					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-					<div
-						class="twin-resize-handle {sides.right === 'atelier' ? 'twin-resize-handle--right' : 'twin-resize-handle--left'}"
-						role="separator"
-						aria-orientation="vertical"
-						aria-label={ui.atelierAria}
-						aria-valuemin={TWIN_WIDTH_MIN_PX}
-						aria-valuemax={TWIN_WIDTH_MAX_PX}
-						aria-valuenow={workspaceLayout.atelierWidthPx}
-						tabindex="0"
-						data-testid="twin-resize-atelier"
-						onpointerdown={(event) => startResizeDrag('atelier', sides.right === 'atelier' ? 'right' : 'left', event)}
-						onkeydown={(event) => handleResizeKey('atelier', event)}
-					><span class="twin-resize-grip"><span></span></span></div>
-				{:else}
-					<button
-						type="button"
-						class="twin-edge-pill lg-surface {sides.right === 'atelier' ? 'twin-edge-pill--right' : 'twin-edge-pill--left'}"
-						data-testid="twin-edge-atelier"
-						onclick={() => toggleWing('atelier')}
-					>
-						{sides.right === 'atelier' ? `‹ ${ui.atelierTitle}` : `${ui.atelierTitle} ›`}
-					</button>
-				{/if}
+			{#if !workspaceLayout.atelierCollapsed}
+				<aside
+					bind:this={atelierWingEl}
+					class="twin-panel twin-wing {sides.right === 'atelier' ? 'twin-wing--right' : 'twin-wing--left'} twin-side lg-workshop-panel lg-surface"
+					class:is-dragging={draggedPanel === 'atelier'}
+					aria-label={ui.atelierAria}
+					data-wing="atelier"
+					data-testid="twin-wing-atelier"
+					style={panelOffsetStyle('atelier')}
+					onpointerdown={(event) => startPanelDrag('atelier', event)}
+				>
+					{@render atelierBody(true)}
+				</aside>
+			{:else}
+				<button
+					type="button"
+					class="twin-edge-pill lg-surface {sides.right === 'atelier' ? 'twin-edge-pill--right' : 'twin-edge-pill--left'}"
+					data-testid="twin-edge-atelier"
+					aria-label={`${ui.showPanelAria}: ${ui.atelierTitle}`}
+					onclick={() => toggleWing('atelier')}
+				>
+					<span class="twin-edge-arrow" aria-hidden="true">{sides.right === 'atelier' ? '‹' : '›'}</span>
+					<span>{ui.atelierTitle}</span>
+				</button>
+			{/if}
 
 				<footer class="twin-season-dock lg-surface lg-season-dock" bind:this={seasonDockEl} role="group" aria-label={ui.seasonAria}>
 					<div class="twin-season-switcher" role="group" aria-label={ui.seasonAria} data-testid="twin-season-switcher">
@@ -2135,9 +2300,9 @@
 							<button type="button" class="ms-close lg-pill-glass" aria-label={ui.close} onclick={() => (activeSheet = 'none')}>×</button>
 						</div>
 						{#if activeSheet === 'briefing'}
-							<div class="ms-body">{@render briefingBody()}</div>
+							<div class="ms-body">{@render briefingBody(false)}</div>
 						{:else if activeSheet === 'atelier'}
-							<div class="ms-body">{@render atelierBody()}</div>
+							<div class="ms-body">{@render atelierBody(false)}</div>
 						{:else}
 							<div class="ms-season-grid">
 								{#each TWIN_SEASONS as option (option)}

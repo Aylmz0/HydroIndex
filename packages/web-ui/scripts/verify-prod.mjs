@@ -1949,7 +1949,7 @@ async function testTwinWorkspaceE4(browser) {
 			const floating = ['.twin-callout', '.twin-edge-pill', '.twin-hover-tooltip', '.mobile-bottom-bar', '.mobile-sheet']
 				.flatMap((sel) => [...document.querySelectorAll(sel)])
 				.map((el) => ({ cls: String(el.className), bf: window.getComputedStyle(el).backdropFilter }));
-			const innerRows = ['.twin-section-block', '.twin-ent-card', '.twin-layer-row', '.tele-cell', '.twin-btn', '.twin-detail-toggle']
+			const innerRows = ['.twin-card', '.twin-entity-card', '.twin-layer-btn', '.twin-btn', '.twin-select', '.twin-picker', '.twin-detail-toggle']
 				.flatMap((sel) => [...document.querySelectorAll(sel)])
 				.map((el) => ({ cls: String(el.className), bf: window.getComputedStyle(el).backdropFilter }));
 			const navEl = document.querySelector('.global-nav .lg-nav');
@@ -2011,6 +2011,119 @@ async function testTwinWorkspaceE4(browser) {
 		JSON.stringify(tabLabelsTr) ===
 			JSON.stringify(['3B İkiz', 'Katmanlı Yaşam', 'Yıllara Göre Değişim', 'Kaynaklar']),
 		tabLabelsTr.join(' | ')
+	);
+	const panelAudit = await page.evaluate(() => {
+		const left = document.querySelector('[data-testid="twin-wing-briefing"]');
+		const right = document.querySelector('[data-testid="twin-wing-atelier"]');
+		const floaters = [...document.querySelectorAll('.twin-wing')].map((el) => ({
+			testid: el.getAttribute('data-testid'),
+			cls: String(el.className),
+			w: el.getBoundingClientRect().width,
+			h: el.getBoundingClientRect().height,
+			left: el.getBoundingClientRect().left,
+			top: el.getBoundingClientRect().top
+		}));
+		const hide = [...document.querySelectorAll('[data-testid="twin-collapse-briefing"],[data-testid="twin-collapse-atelier"]')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return { text: el.innerText.trim(), aria: el.getAttribute('aria-label'), w: r.width, h: r.height };
+		});
+		const leftControls = left?.querySelector('.twin-controls');
+		const oldLeft = {
+			hasBack: /Bilimsel dosya/.test(left?.innerText ?? ''),
+			hasSwitcher: Boolean(left?.querySelector('[data-testid="twin-switcher"]')),
+			hasTitle: left?.querySelector('.hud-title[data-testid="twin-title"]')?.textContent?.trim(),
+			hasControls: Boolean(leftControls),
+			controlsPosition: leftControls ? getComputedStyle(leftControls).position : null,
+			outerControls: [...document.querySelectorAll('.twin-controls')].filter((el) => !el.closest('.twin-wing')).length,
+			controlsTitle: leftControls?.querySelector('.controls-title')?.textContent?.trim(),
+			hasOldClasses: /twin-hud/.test(left?.className ?? '') && /lg-hud-bar/.test(left?.className ?? '') && /lg-surface/.test(left?.className ?? ''),
+			bg: left ? getComputedStyle(left).backgroundImage : '',
+			radius: left ? getComputedStyle(left).borderRadius : ''
+		};
+		const oldRight = {
+			title: right?.querySelector('.wp-title')?.textContent?.trim(),
+			hasHide: Boolean(right?.querySelector('[data-testid="twin-collapse-atelier"]')),
+			cards: [...(right?.querySelectorAll('.twin-card-title') ?? [])].map((el) => el.textContent?.replace(/\s+/g, ' ').trim()),
+			entities: right?.querySelectorAll('.twin-entity-card').length ?? 0,
+			layers: right?.querySelectorAll('.twin-layer-btn').length ?? 0,
+			cta: right?.querySelector('.wp-cta')?.textContent?.replace(/\s+/g, ' ').trim(),
+			hasOldClasses: /twin-side/.test(right?.className ?? '') && /lg-workshop-panel/.test(right?.className ?? '') && /lg-surface/.test(right?.className ?? ''),
+			bg: right ? getComputedStyle(right).backgroundImage : '',
+			radius: right ? getComputedStyle(right).borderRadius : ''
+		};
+		const tabs = [...document.querySelectorAll('.twin-mode-tab')].map((el) => {
+			const cs = getComputedStyle(el);
+			const r = el.getBoundingClientRect();
+			return { cls: String(el.className), active: el.getAttribute('aria-selected') === 'true', bg: cs.backgroundImage, bgColor: cs.backgroundColor, radius: cs.borderRadius, h: r.height };
+		});
+		const mode = document.querySelector('.twin-mode-bar');
+		const modeStyle = mode ? getComputedStyle(mode) : null;
+		return {
+			floaters,
+			hide,
+			oldLeft,
+			oldRight,
+			tabs,
+			mode: { cls: String(mode?.className ?? ''), radius: modeStyle?.borderRadius, bg: modeStyle?.backgroundImage },
+			draggables: document.querySelectorAll('[draggable="true"]').length,
+			reorderAffordances: document.querySelectorAll('.sec-mini-btn, .sec-title-btn, .sec-move-btns').length
+		};
+	});
+	check(
+		'e4 left single merged panel restores live old briefing + scene controls inside one old-style glass panel',
+		panelAudit.floaters.length === 2 &&
+			panelAudit.floaters.find((p) => p.testid === 'twin-wing-briefing')?.w === 396 &&
+			panelAudit.floaters.find((p) => p.testid === 'twin-wing-atelier')?.w === 312 &&
+			panelAudit.oldLeft.hasBack &&
+			panelAudit.oldLeft.hasSwitcher &&
+			panelAudit.oldLeft.hasTitle === 'Van Gölü' &&
+			panelAudit.oldLeft.hasControls &&
+			panelAudit.oldLeft.controlsPosition === 'static' &&
+			panelAudit.oldLeft.outerControls === 0 &&
+			/Sahne kontrolleri/i.test(panelAudit.oldLeft.controlsTitle ?? '') &&
+			panelAudit.oldLeft.hasOldClasses &&
+			/linear-gradient/.test(panelAudit.oldLeft.bg) &&
+			panelAudit.oldLeft.radius === '24px',
+		JSON.stringify(panelAudit.oldLeft)
+	);
+	check(
+		'e4 right Varlık Atölyesi restores live old header/content/rows/CTA/glass',
+		panelAudit.oldRight.title === 'Varlık Atölyesi' &&
+			panelAudit.oldRight.hasHide &&
+			panelAudit.oldRight.cards.some((c) => /Varlık işaretçileri · \d+/.test(c ?? '')) &&
+			panelAudit.oldRight.cards.some((c) => /Su optiği ve kesit/.test(c ?? '')) &&
+			panelAudit.oldRight.cards.some((c) => /Ölçek ve lejant/.test(c ?? '')) &&
+			panelAudit.oldRight.entities >= 4 &&
+			panelAudit.oldRight.layers === 4 &&
+			/Bilimsel dosyaya git/.test(panelAudit.oldRight.cta ?? '') &&
+			panelAudit.oldRight.hasOldClasses &&
+			/linear-gradient/.test(panelAudit.oldRight.bg) &&
+			panelAudit.oldRight.radius === '24px',
+		JSON.stringify(panelAudit.oldRight)
+	);
+	check(
+		'e4 every floating panel has live-styled Gizle button (>=44px, labeled)',
+		panelAudit.hide.length === 2 &&
+			panelAudit.hide.every((h) => h.text === 'Gizle' && /gizle/i.test(h.aria ?? '') && h.w >= 44 && h.h >= 44),
+		JSON.stringify(panelAudit.hide)
+	);
+	check(
+		'e4 workspace tab bar uses existing .lg-pill-primary active / .lg-pill-glass inactive button aesthetic',
+		panelAudit.mode.cls.includes('lg-surface') &&
+			panelAudit.mode.radius === '9999px' &&
+			/linear-gradient/.test(panelAudit.mode.bg ?? '') &&
+			panelAudit.tabs.length === 4 &&
+			panelAudit.tabs.every((t) => t.h >= 44 && t.radius === '9999px') &&
+			panelAudit.tabs.filter((t) => t.active).length === 1 &&
+			panelAudit.tabs.every((t) => (t.active ? /lg-pill-primary/.test(t.cls) : /lg-pill-glass/.test(t.cls))) &&
+			panelAudit.tabs.filter((t) => t.active).every((t) => /rgb\(255, 255, 255\)/.test(t.bg)) &&
+			panelAudit.tabs.filter((t) => !t.active).every((t) => /linear-gradient/.test(t.bg)),
+		JSON.stringify(panelAudit.tabs)
+	);
+	check(
+		'e4 panels have no content drag/reorder affordances (whole-panel drag only)',
+		panelAudit.draggables === 0 && panelAudit.reorderAffordances === 0,
+		`draggables=${panelAudit.draggables} reorder=${panelAudit.reorderAffordances}`
 	);
 	const hudAudit = await page.evaluate(() => {
 		const callouts = [...document.querySelectorAll('.twin-callout')].map((el) => {
@@ -2107,9 +2220,9 @@ async function testTwinWorkspaceE4(browser) {
 			mode: style('.twin-mode-bar'),
 			dock: style('.twin-season-dock'),
 			callout: style('.twin-callout'),
-			lakeTitle: style('.lake-title'),
+			lakeTitle: style('.hud-title'),
 			coVal: style('.co-val'),
-			section: style('.twin-section-block'),
+			section: style('.twin-card'),
 			wingBefore: pseudo('.twin-wing', '::before', 'backgroundImage'),
 			wingAfter: pseudo('.twin-wing', '::after', 'backgroundImage'),
 			calloutBefore: pseudo('.twin-callout', '::before', 'backgroundImage'),
@@ -2149,6 +2262,17 @@ async function testTwinWorkspaceE4(browser) {
 			/prefers-reduced-transparency: reduce[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource) &&
 			/data-gpu-tier='eco'[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource) &&
 			/@media \(max-width: 768px\)[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource),
+		''
+	);
+	check(
+		'e4 restored live panels markup/CSS: old twin-hud/twin-side classes, no section reorder drag affordances',
+		/twin-hud/.test(twinPageSource) &&
+			/twin-side/.test(twinPageSource) &&
+			/twin-hud/.test(workspaceCssSource) &&
+			/twin-side/.test(workspaceCssSource) &&
+			!/moveTwinSection|sec-mini-btn|sec-move-btns/.test(twinPageSource) &&
+			!/moveTwinSection|sec-mini-btn|sec-move-btns/.test(workspaceCssSource) &&
+			!/draggable=/.test(twinPageSource),
 		''
 	);
 	check(
@@ -2357,22 +2481,33 @@ async function testTwinWorkspaceE4(browser) {
 	await page.click('[data-testid="locale-toggle"]');
 	await page.waitForTimeout(200);
 
-	// Panel layout store: collapse -> 44px pills, resize handle keyboard + drag, swap, section order/collapse, reset.
+	// Panel visibility (Gizle -> edge arrow tabs), whole-panel drag, swap, reset.
 	await page.click('[data-testid="twin-collapse-briefing"]');
 	await page.click('[data-testid="twin-collapse-atelier"]');
 	await page.waitForTimeout(300);
 	const collapsed = await page.evaluate(() => ({
-		pills: [...document.querySelectorAll('.twin-edge-pill')].map((el) => ({
-			h: el.getBoundingClientRect().height,
-			text: el.innerText.trim()
-		})),
+		pills: [...document.querySelectorAll('.twin-edge-pill')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				testid: el.getAttribute('data-testid'),
+				h: r.height,
+				w: r.width,
+				text: el.innerText.replace(/\s+/g, ' ').trim(),
+				aria: el.getAttribute('aria-label'),
+				arrow: el.querySelector('.twin-edge-arrow')?.textContent?.trim()
+			};
+		}),
 		wings: document.querySelectorAll('.twin-wing').length,
 		storage: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')
 	}));
+	const briefingPill = collapsed.pills.find((p) => p.testid === 'twin-edge-briefing');
+	const atelierPill = collapsed.pills.find((p) => p.testid === 'twin-edge-atelier');
 	check(
-		'e4 collapse both wings -> two 44px edge pills + persisted',
+		'e4 Gizle on both panels -> two edge tabs with arrows (>=44px, labeled) + persisted',
 		collapsed.pills.length === 2 &&
-			collapsed.pills.every((p) => p.h >= 44) &&
+			collapsed.pills.every((p) => p.h >= 44 && p.w >= 44 && p.arrow && /Paneli göster/.test(p.aria ?? '')) &&
+			briefingPill?.arrow === '›' &&
+			atelierPill?.arrow === '‹' &&
 			collapsed.wings === 0 &&
 			collapsed.storage?.briefingCollapsed === true &&
 			collapsed.storage?.atelierCollapsed === true,
@@ -2394,66 +2529,147 @@ async function testTwinWorkspaceE4(browser) {
 		JSON.stringify(gpuCollapsed)
 	);
 	await shot(page, 'e4-twin-desktop-collapsed-winter');
-	await page.locator('.twin-edge-pill').first().click();
-	await page.waitForTimeout(200);
-	await page.locator('.twin-edge-pill').first().click();
-	await page.waitForTimeout(300);
-	check('e4 edge pills reopen both wings', (await page.locator('.twin-wing').count()) === 2, '');
+	await page.click('[data-testid="twin-edge-briefing"]');
+	await page.waitForTimeout(250);
+	const reopenedOne = await page.evaluate(() => ({
+		wings: document.querySelectorAll('.twin-wing').length,
+		briefing: Boolean(document.querySelector('[data-testid="twin-wing-briefing"]')),
+		atelier: Boolean(document.querySelector('[data-testid="twin-wing-atelier"]')),
+		pills: document.querySelectorAll('.twin-edge-pill').length
+	}));
+	check(
+		'e4 edge arrow reopens left merged panel (right remains collapsed)',
+		reopenedOne.wings === 1 && reopenedOne.briefing && !reopenedOne.atelier && reopenedOne.pills === 1,
+		JSON.stringify(reopenedOne)
+	);
+	await page.click('[data-testid="twin-edge-atelier"]');
+	await page.waitForTimeout(250);
+	check(
+		'e4 edge arrow reopens right panel -> both panels visible, zero edge tabs',
+		(await page.locator('.twin-wing').count()) === 2 && (await page.locator('.twin-edge-pill').count()) === 0,
+		''
+	);
 
-	const handle = await page.evaluate(() => {
-		const el = document.querySelector('[data-testid="twin-resize-briefing"]');
-		const r = el?.getBoundingClientRect();
-		return el
-			? {
-					role: el.getAttribute('role'),
-					orientation: el.getAttribute('aria-orientation'),
-					tabindex: el.getAttribute('tabindex'),
-					min: el.getAttribute('aria-valuemin'),
-					max: el.getAttribute('aria-valuemax'),
-					now: Number(el.getAttribute('aria-valuenow')),
-					w: r?.width,
-					h: r?.height
-			  }
-			: null;
+	// Whole-panel drag: header/body press-and-drag moves the entire panel and persists.
+	const dragBefore = await page.locator('[data-testid="twin-wing-briefing"]').boundingBox();
+	const dragGrip = await page.locator('[data-testid="twin-wing-briefing"] .hud-meta').boundingBox();
+	if (dragBefore && dragGrip) {
+		const sx = dragGrip.x + 24;
+		const sy = dragGrip.y + dragGrip.height / 2;
+		await page.mouse.move(sx, sy);
+		await page.mouse.down();
+		await page.mouse.move(sx + 70, sy - 30, { steps: 8 });
+		await page.mouse.up();
+		await page.waitForTimeout(250);
+	}
+	const dragged = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return {
+			left: r?.left,
+			top: r?.top,
+			width: r?.width,
+			height: r?.height,
+			offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing
+		};
 	});
 	check(
-		'e4 resize handle visible separator role/aria/tabindex/44px',
-		handle?.role === 'separator' &&
-			handle.orientation === 'vertical' &&
-			handle.tabindex === '0' &&
-			handle.min === '260' &&
-			handle.max === '420' &&
-			(handle.w ?? 0) >= 44 &&
-			(handle.h ?? 0) >= 44,
-		JSON.stringify(handle)
+		'e4 whole-panel drag moves entire left panel + persists offset',
+		Boolean(dragBefore) &&
+			Math.abs((dragged.left ?? 0) - ((dragBefore?.x ?? 0) + 70)) <= 1 &&
+			Math.abs((dragged.top ?? 0) - ((dragBefore?.y ?? 0) - 30)) <= 1 &&
+			Math.abs((dragged.width ?? 0) - (dragBefore?.width ?? 0)) <= 1 &&
+			dragged.offsets?.x === 70 &&
+			dragged.offsets?.y === -30,
+		JSON.stringify({ dragBefore, dragged })
 	);
-	await page.focus('[data-testid="twin-resize-briefing"]');
-	await page.keyboard.press('ArrowRight');
-	await page.waitForTimeout(120);
-	const afterRight = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.briefingWidthPx);
-	await page.keyboard.press('ArrowLeft');
-	await page.waitForTimeout(120);
-	const afterLeft = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.briefingWidthPx);
+
+	// Persisted offset survives reload.
+	await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 drag persistence reload'
+	);
+	await page.evaluate(() => document.fonts?.ready);
+	await page.waitForTimeout(300);
+	const reloadedOffset = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return { left: r?.left, top: r?.top, offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing };
+	});
 	check(
-		'e4 resize handle ArrowLeft/ArrowRight steps 16px',
-		afterRight === (handle?.now ?? 0) + 16 && afterLeft === handle?.now,
-		`${handle?.now}->${afterRight}->${afterLeft}`
+		'e4 whole-panel drag offset persists across reload',
+		Math.abs((reloadedOffset.left ?? 0) - 94) <= 1 &&
+			Math.abs((reloadedOffset.top ?? 0) - 118) <= 1 &&
+			reloadedOffset.offsets?.x === 70 &&
+			reloadedOffset.offsets?.y === -30,
+		JSON.stringify(reloadedOffset)
 	);
-	const hb = await page.locator('[data-testid="twin-resize-briefing"]').boundingBox();
-	let dragChanged = false;
-	if (hb) {
-		await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
+
+	// Restore default before interactive exclusion / clamp tests.
+	await page.click('[data-testid="twin-reset-layout"]');
+	await page.waitForTimeout(250);
+	const beforeExclusion = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return { left: r?.left, top: r?.top, offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing };
+	});
+	const pickerBox = await page.locator('[data-testid="twin-wing-briefing"] [data-testid="twin-lake-picker"]').boundingBox();
+	if (pickerBox) {
+		await page.mouse.move(pickerBox.x + pickerBox.width / 2, pickerBox.y + pickerBox.height / 2);
 		await page.mouse.down();
-		await page.mouse.move(hb.x + hb.width / 2 - 24, hb.y + hb.height / 2, { steps: 4 });
+		await page.mouse.move(pickerBox.x + pickerBox.width / 2 + 70, pickerBox.y + pickerBox.height / 2 - 30, { steps: 6 });
 		await page.mouse.up();
-		await page.waitForTimeout(150);
-		const w = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.briefingWidthPx);
-		dragChanged = typeof w === 'number' && w < (handle?.now ?? 0);
+		await page.waitForTimeout(180);
 	}
-	check('e4 resize handle pointer drag updates width', dragChanged, '');
+	const afterExclusion = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return { left: r?.left, top: r?.top, offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing };
+	});
+	check(
+		'e4 drag starting on interactive control (select) is excluded; panel does not move',
+		afterExclusion.offsets?.x === 0 &&
+			afterExclusion.offsets?.y === 0 &&
+			Math.abs((afterExclusion.left ?? 0) - (beforeExclusion.left ?? 0)) <= 0.5 &&
+			Math.abs((afterExclusion.top ?? 0) - (beforeExclusion.top ?? 0)) <= 0.5,
+		JSON.stringify({ beforeExclusion, afterExclusion })
+	);
+
+	// Clamp dragged panel inside viewport margin.
+	const clampGrip = await page.locator('[data-testid="twin-wing-briefing"] .hud-meta').boundingBox();
+	if (clampGrip) {
+		const sx = clampGrip.x + 24;
+		const sy = clampGrip.y + clampGrip.height / 2;
+		await page.mouse.move(sx, sy);
+		await page.mouse.down();
+		await page.mouse.move(sx - 2000, sy - 2000, { steps: 6 });
+		await page.mouse.up();
+		await page.waitForTimeout(250);
+	}
+	const clampedDrag = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return {
+			left: r?.left,
+			top: r?.top,
+			right: r?.right,
+			bottom: r?.bottom,
+			vw: window.innerWidth,
+			vh: window.innerHeight,
+			offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing
+		};
+	});
+	check(
+		'e4 whole-panel drag is clamped inside viewport margin',
+		(clampedDrag.left ?? 0) >= 7.5 &&
+			(clampedDrag.top ?? 0) >= 7.5 &&
+			(clampedDrag.right ?? 9999) <= clampedDrag.vw - 7.5 &&
+			(clampedDrag.bottom ?? 9999) <= clampedDrag.vh - 7.5 &&
+			clampedDrag.offsets?.x === -16 &&
+			clampedDrag.offsets?.y === -140,
+		JSON.stringify(clampedDrag)
+	);
 
 	await page.click('[data-testid="twin-swap-btn"]');
-	await page.waitForTimeout(200);
+	await page.waitForTimeout(350);
 	const swapped = await page.evaluate(() => ({
 		briefing: document.querySelector('[data-testid="twin-wing-briefing"]')?.className,
 		atelier: document.querySelector('[data-testid="twin-wing-atelier"]')?.className,
@@ -2466,34 +2682,19 @@ async function testTwinWorkspaceE4(browser) {
 			swapped.storage === true,
 		JSON.stringify(swapped)
 	);
-	await page.locator('[data-testid="twin-collapse-briefing"]').click();
-	await page.waitForTimeout(150);
-	await page.locator('[data-testid="twin-edge-briefing"]').click();
-	await page.waitForTimeout(200);
-	await page.locator('[data-testid="twin-wing-briefing"] .sec-title-btn').nth(1).click();
-	await page.waitForTimeout(120);
-	await page.locator('[data-testid="twin-wing-briefing"] .sec-mini-btn').nth(2).click();
-	await page.waitForTimeout(160);
-	const custom = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null'));
-	check(
-		'e4 section collapse/reorder persisted',
-		custom?.collapsedSections?.includes('b:controls') && custom?.briefingSectionOrder?.[0] === 'controls',
-		JSON.stringify(custom)
-	);
 	await page.click('[data-testid="twin-reset-layout"]');
-	await page.waitForTimeout(250);
+	await page.waitForTimeout(300);
 	const reset = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null'));
 	check(
-		'e4 reset layout restores defaults and refreshes storage',
-		reset?.briefingWidthPx === 316 &&
-			reset?.atelierWidthPx === 304 &&
-			reset?.swapped === false &&
-			reset?.briefingCollapsed === false &&
+		'e4 reset layout restores defaults (panels visible, offsets 0, no swap, HUD on) and refreshes storage',
+		reset?.briefingCollapsed === false &&
 			reset?.atelierCollapsed === false &&
+			reset?.swapped === false &&
 			reset?.briefingHudVisible === true &&
-			reset?.collapsedSections?.length === 0 &&
-			reset?.briefingSectionOrder?.join(',') === 'telemetry,controls,season' &&
-			reset?.atelierSectionOrder?.join(',') === 'entities,layers',
+			reset?.panelOffsets?.briefing?.x === 0 &&
+			reset?.panelOffsets?.briefing?.y === 0 &&
+			reset?.panelOffsets?.atelier?.x === 0 &&
+			reset?.panelOffsets?.atelier?.y === 0,
 		JSON.stringify(reset)
 	);
 

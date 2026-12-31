@@ -1,12 +1,14 @@
 /**
- * Pure persistence and workspace-layout state for the Twins v5 workspace
- * (issue #6, E4).
+ * Pure persistence and workspace-layout state for the Twins workspace
+ * (issue #6, E4 rework 2).
  *
  * The store owns one strict, versioned schema (`hydroindex.twin.layout.v5`):
  *  - every persisted JSON payload is parsed and validated at the storage
  *    boundary (fail-closed to defaults with an explicit recovery result),
- *  - widths are clamped in one pure function to [260, 420] px,
- *  - section orders are bounded permutations and collapsed keys are closed,
+ *  - panel visibility (Gizle / edge-arrow reopen), HUD visibility and swap
+ *    state are bounded booleans,
+ *  - whole-panel drag offsets are persisted per panel and bounded both in the
+ *    store and against the live viewport,
  *  - all mutators are pure and return a fresh state for Svelte 5 `$state`.
  *
  * No DOM or Svelte imports: Node's native TypeScript test runner can lock the
@@ -15,32 +17,28 @@
 
 export const TWIN_LAYOUT_STORAGE_KEY = 'hydroindex.twin.layout.v5';
 export const TWIN_LAYOUT_VERSION = 5;
-export const TWIN_WIDTH_MIN_PX = 260;
-export const TWIN_WIDTH_MAX_PX = 420;
-export const TWIN_WIDTH_STEP_PX = 16;
-
-export const TWIN_BRIEFING_SECTIONS = ['telemetry', 'controls', 'season'] as const;
-export type TwinBriefingSection = (typeof TWIN_BRIEFING_SECTIONS)[number];
-
-export const TWIN_ATELIER_SECTIONS = ['entities', 'layers'] as const;
-export type TwinAtelierSection = (typeof TWIN_ATELIER_SECTIONS)[number];
+export const TWIN_PANEL_OFFSET_LIMIT_PX = 4096;
+export const TWIN_PANEL_VIEWPORT_MARGIN_PX = 8;
 
 export const TWIN_WORKSPACE_VIEWS = ['twin', 'life', 'timeline', 'sources'] as const;
 export type TwinWorkspaceView = (typeof TWIN_WORKSPACE_VIEWS)[number];
 
 export type TwinWing = 'briefing' | 'atelier';
 
+export interface TwinPanelOffset {
+	x: number;
+	y: number;
+}
+
+export type TwinPanelOffsets = Record<TwinWing, TwinPanelOffset>;
+
 export interface TwinLayoutState {
 	version: 5;
 	briefingCollapsed: boolean;
 	atelierCollapsed: boolean;
 	swapped: boolean;
-	briefingWidthPx: number;
-	atelierWidthPx: number;
 	briefingHudVisible: boolean;
-	briefingSectionOrder: TwinBriefingSection[];
-	atelierSectionOrder: TwinAtelierSection[];
-	collapsedSections: string[];
+	panelOffsets: TwinPanelOffsets;
 }
 
 export const TWIN_LAYOUT_DEFAULTS: Readonly<TwinLayoutState> = Object.freeze({
@@ -48,12 +46,11 @@ export const TWIN_LAYOUT_DEFAULTS: Readonly<TwinLayoutState> = Object.freeze({
 	briefingCollapsed: false,
 	atelierCollapsed: false,
 	swapped: false,
-	briefingWidthPx: 316,
-	atelierWidthPx: 304,
 	briefingHudVisible: true,
-	briefingSectionOrder: Object.freeze([...TWIN_BRIEFING_SECTIONS]) as unknown as TwinBriefingSection[],
-	atelierSectionOrder: Object.freeze([...TWIN_ATELIER_SECTIONS]) as unknown as TwinAtelierSection[],
-	collapsedSections: Object.freeze([]) as unknown as string[]
+	panelOffsets: Object.freeze({
+		briefing: Object.freeze({ x: 0, y: 0 }),
+		atelier: Object.freeze({ x: 0, y: 0 })
+	}) as unknown as TwinPanelOffsets
 });
 
 export class TwinLayoutParseError extends Error {
@@ -88,30 +85,70 @@ export interface TwinLayoutLoadResult {
 	error?: string;
 }
 
-/** Fresh mutable defaults (never share frozen arrays with `$state`). */
+/** Fresh mutable defaults (never share frozen objects with `$state`). */
 export function createDefaultTwinLayout(): TwinLayoutState {
 	return {
 		version: TWIN_LAYOUT_VERSION,
 		briefingCollapsed: false,
 		atelierCollapsed: false,
 		swapped: false,
-		briefingWidthPx: 316,
-		atelierWidthPx: 304,
 		briefingHudVisible: true,
-		briefingSectionOrder: [...TWIN_BRIEFING_SECTIONS],
-		atelierSectionOrder: [...TWIN_ATELIER_SECTIONS],
-		collapsedSections: []
+		panelOffsets: {
+			briefing: { x: 0, y: 0 },
+			atelier: { x: 0, y: 0 }
+		}
 	};
 }
 
-/** Clamp any width value into [260, 420] px with integer rounding. */
-export function clampTwinWidth(value: unknown, fallback: number = 304): number {
-	const numeric = typeof value === 'number' ? value : Number(value);
-	if (!Number.isFinite(numeric)) {
-		const safeFallback = Number.isFinite(fallback) ? fallback : 304;
-		return Math.max(TWIN_WIDTH_MIN_PX, Math.min(TWIN_WIDTH_MAX_PX, Math.round(safeFallback)));
-	}
-	return Math.max(TWIN_WIDTH_MIN_PX, Math.min(TWIN_WIDTH_MAX_PX, Math.round(numeric)));
+function clampNumber(value: number, min: number, max: number): number {
+	if (max < min) return min;
+	return Math.max(min, Math.min(max, value));
+}
+
+/** Clamp one panel offset to the safe persisted bound and integer pixels. */
+export function clampPanelOffsetValue(offset: TwinPanelOffset): TwinPanelOffset {
+	const x = Number.isFinite(offset.x) ? Math.round(offset.x) : 0;
+	const y = Number.isFinite(offset.y) ? Math.round(offset.y) : 0;
+	return {
+		x: clampNumber(x, -TWIN_PANEL_OFFSET_LIMIT_PX, TWIN_PANEL_OFFSET_LIMIT_PX),
+		y: clampNumber(y, -TWIN_PANEL_OFFSET_LIMIT_PX, TWIN_PANEL_OFFSET_LIMIT_PX)
+	};
+}
+
+export interface PanelBaseRect {
+	left: number;
+	top: number;
+	width: number;
+	height: number;
+}
+
+export interface ViewportSize {
+	width: number;
+	height: number;
+}
+
+/**
+ * Clamp a whole-panel drag offset so the translated panel stays inside the
+ * viewport (with a small margin). `base` is the panel rect before translation.
+ */
+export function clampPanelOffsetForViewport(
+	offset: TwinPanelOffset,
+	base: PanelBaseRect,
+	viewport: ViewportSize,
+	margin: number = TWIN_PANEL_VIEWPORT_MARGIN_PX
+): TwinPanelOffset {
+	const safeMargin = Number.isFinite(margin) ? Math.max(0, margin) : TWIN_PANEL_VIEWPORT_MARGIN_PX;
+	const width = Math.max(0, base.width);
+	const height = Math.max(0, base.height);
+	const viewportWidth = Math.max(0, viewport.width);
+	const viewportHeight = Math.max(0, viewport.height);
+	const minX = safeMargin - base.left;
+	const maxX = viewportWidth - safeMargin - base.left - width;
+	const minY = safeMargin - base.top;
+	const maxY = viewportHeight - safeMargin - base.top - height;
+	const x = maxX < minX ? minX : clampNumber(offset.x, minX, maxX);
+	const y = maxY < minY ? minY : clampNumber(offset.y, minY, maxY);
+	return clampPanelOffsetValue({ x, y });
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -125,66 +162,23 @@ function requireBoolean(value: unknown, field: string): boolean {
 	return value;
 }
 
-function requireWidth(value: unknown, field: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
-		throw new TwinLayoutParseError(`${field} must be a finite number`);
+function requireOffset(value: unknown, field: string): TwinPanelOffset {
+	if (!isRecord(value)) throw new TwinLayoutParseError(`${field} must be an object`);
+	if (typeof value.x !== 'number' || !Number.isFinite(value.x)) {
+		throw new TwinLayoutParseError(`${field}.x must be a finite number`);
 	}
-	return clampTwinWidth(value);
+	if (typeof value.y !== 'number' || !Number.isFinite(value.y)) {
+		throw new TwinLayoutParseError(`${field}.y must be a finite number`);
+	}
+	return clampPanelOffsetValue({ x: value.x, y: value.y });
 }
 
-function parsePermutation<T extends string>(
-	value: unknown,
-	allowed: readonly T[],
-	field: string
-): T[] {
-	if (!Array.isArray(value)) throw new TwinLayoutParseError(`${field} must be an array`);
-	if (value.length !== allowed.length) {
-		throw new TwinLayoutParseError(`${field} must contain exactly ${allowed.length} entries`);
-	}
-	const seen = new Set<string>();
-	const parsed: T[] = [];
-	for (const entry of value) {
-		if (typeof entry !== 'string' || !(allowed as readonly string[]).includes(entry)) {
-			throw new TwinLayoutParseError(`${field} contains unknown section`);
-		}
-		if (seen.has(entry)) throw new TwinLayoutParseError(`${field} contains duplicate section`);
-		seen.add(entry);
-		parsed.push(entry as T);
-	}
-	return parsed;
-}
-
-function isValidCollapsedKey(value: string): boolean {
-	if (value.startsWith('b:')) {
-		return (TWIN_BRIEFING_SECTIONS as readonly string[]).includes(value.slice(2));
-	}
-	if (value.startsWith('a:')) {
-		return (TWIN_ATELIER_SECTIONS as readonly string[]).includes(value.slice(2));
-	}
-	return false;
-}
-
-function parseCollapsedSections(value: unknown): string[] {
-	if (!Array.isArray(value)) {
-		throw new TwinLayoutParseError('collapsedSections must be an array');
-	}
-	const out: string[] = [];
-	const seen = new Set<string>();
-	for (const entry of value) {
-		if (typeof entry !== 'string' || !isValidCollapsedKey(entry)) {
-			throw new TwinLayoutParseError('collapsedSections contains unknown section key');
-		}
-		if (seen.has(entry)) {
-			throw new TwinLayoutParseError('collapsedSections contains duplicate key');
-		}
-		seen.add(entry);
-		out.push(entry);
-	}
-	const maxKeys = TWIN_BRIEFING_SECTIONS.length + TWIN_ATELIER_SECTIONS.length;
-	if (out.length > maxKeys) {
-		throw new TwinLayoutParseError('collapsedSections exceeds section bound');
-	}
-	return out;
+function parsePanelOffsets(value: unknown): TwinPanelOffsets {
+	if (!isRecord(value)) throw new TwinLayoutParseError('panelOffsets must be an object');
+	return {
+		briefing: requireOffset(value.briefing, 'panelOffsets.briefing'),
+		atelier: requireOffset(value.atelier, 'panelOffsets.atelier')
+	};
 }
 
 /** Strictly parse a persisted layout value into a fresh `TwinLayoutState`. */
@@ -198,20 +192,8 @@ export function parseTwinLayoutValue(value: unknown): TwinLayoutState {
 		briefingCollapsed: requireBoolean(value.briefingCollapsed, 'briefingCollapsed'),
 		atelierCollapsed: requireBoolean(value.atelierCollapsed, 'atelierCollapsed'),
 		swapped: requireBoolean(value.swapped, 'swapped'),
-		briefingWidthPx: requireWidth(value.briefingWidthPx, 'briefingWidthPx'),
-		atelierWidthPx: requireWidth(value.atelierWidthPx, 'atelierWidthPx'),
 		briefingHudVisible: requireBoolean(value.briefingHudVisible, 'briefingHudVisible'),
-		briefingSectionOrder: parsePermutation(
-			value.briefingSectionOrder,
-			TWIN_BRIEFING_SECTIONS,
-			'briefingSectionOrder'
-		),
-		atelierSectionOrder: parsePermutation(
-			value.atelierSectionOrder,
-			TWIN_ATELIER_SECTIONS,
-			'atelierSectionOrder'
-		),
-		collapsedSections: parseCollapsedSections(value.collapsedSections)
+		panelOffsets: parsePanelOffsets(value.panelOffsets)
 	};
 }
 
@@ -235,20 +217,11 @@ export function serializeTwinLayout(state: TwinLayoutState): string {
 		briefingCollapsed: Boolean(state.briefingCollapsed),
 		atelierCollapsed: Boolean(state.atelierCollapsed),
 		swapped: Boolean(state.swapped),
-		briefingWidthPx: clampTwinWidth(state.briefingWidthPx, 316),
-		atelierWidthPx: clampTwinWidth(state.atelierWidthPx, 304),
 		briefingHudVisible: Boolean(state.briefingHudVisible),
-		briefingSectionOrder: parsePermutation(
-			state.briefingSectionOrder,
-			TWIN_BRIEFING_SECTIONS,
-			'briefingSectionOrder'
-		),
-		atelierSectionOrder: parsePermutation(
-			state.atelierSectionOrder,
-			TWIN_ATELIER_SECTIONS,
-			'atelierSectionOrder'
-		),
-		collapsedSections: parseCollapsedSections(state.collapsedSections)
+		panelOffsets: {
+			briefing: clampPanelOffsetValue(state.panelOffsets.briefing),
+			atelier: clampPanelOffsetValue(state.panelOffsets.atelier)
+		}
 	};
 	return JSON.stringify(clean);
 }
@@ -314,30 +287,19 @@ export function toggleWingCollapsed(state: TwinLayoutState, wing: TwinWing): Twi
 		: { ...state, atelierCollapsed: !state.atelierCollapsed };
 }
 
-export function setWingWidth(
+export function setPanelOffset(
 	state: TwinLayoutState,
 	wing: TwinWing,
-	widthPx: number
+	offset: TwinPanelOffset
 ): TwinLayoutState {
-	return wing === 'briefing'
-		? {
-				...state,
-				briefingWidthPx: clampTwinWidth(widthPx, state.briefingWidthPx)
-			}
-		: {
-				...state,
-				atelierWidthPx: clampTwinWidth(widthPx, state.atelierWidthPx)
-			};
-}
-
-export function stepWingWidth(
-	state: TwinLayoutState,
-	wing: TwinWing,
-	deltaPx: number
-): TwinLayoutState {
-	if (!Number.isFinite(deltaPx)) return state;
-	const current = wing === 'briefing' ? state.briefingWidthPx : state.atelierWidthPx;
-	return setWingWidth(state, wing, current + deltaPx);
+	const next = clampPanelOffsetValue(offset);
+	return {
+		...state,
+		panelOffsets: {
+			...state.panelOffsets,
+			[wing]: next
+		}
+	};
 }
 
 export function swapTwinPanels(state: TwinLayoutState): TwinLayoutState {
@@ -356,50 +318,11 @@ export function setBriefingHudVisible(state: TwinLayoutState, visible: boolean):
 	return { ...state, briefingHudVisible: visible };
 }
 
-export function toggleSectionCollapsed(state: TwinLayoutState, key: string): TwinLayoutState {
-	if (!isValidCollapsedKey(key)) return state;
-	const collapsed = state.collapsedSections.includes(key)
-		? state.collapsedSections.filter((entry) => entry !== key)
-		: [...state.collapsedSections, key];
-	return { ...state, collapsedSections: collapsed };
-}
-
-export function moveTwinSection(
-	state: TwinLayoutState,
-	wing: TwinWing,
-	index: number,
-	direction: -1 | 1
-): TwinLayoutState {
-	if (!Number.isInteger(index)) return state;
-	if (wing === 'briefing') {
-		const next = [...state.briefingSectionOrder];
-		const target = index + direction;
-		if (index < 0 || index >= next.length || target < 0 || target >= next.length) return state;
-		[next[index], next[target]] = [next[target], next[index]];
-		return { ...state, briefingSectionOrder: next };
-	}
-	const next = [...state.atelierSectionOrder];
-	const target = index + direction;
-	if (index < 0 || index >= next.length || target < 0 || target >= next.length) return state;
-	[next[index], next[target]] = [next[target], next[index]];
-	return { ...state, atelierSectionOrder: next };
-}
-
 /** Resolve which wing kind is rendered on the left/right edge. */
 export function resolveTwinSides(state: TwinLayoutState): { left: TwinWing; right: TwinWing } {
 	return state.swapped
 		? { left: 'atelier', right: 'briefing' }
 		: { left: 'briefing', right: 'atelier' };
-}
-
-export function resolveTwinColumnWidths(state: TwinLayoutState): {
-	leftWidthPx: number;
-	rightWidthPx: number;
-} {
-	const sides = resolveTwinSides(state);
-	const widthFor = (wing: TwinWing): number =>
-		wing === 'briefing' ? state.briefingWidthPx : state.atelierWidthPx;
-	return { leftWidthPx: widthFor(sides.left), rightWidthPx: widthFor(sides.right) };
 }
 
 /** Fail-closed parse of `?gorunum=` (unknown values resolve to `twin`). */

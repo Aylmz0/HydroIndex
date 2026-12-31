@@ -104,7 +104,8 @@
 		motionPaused = $bindable(true),
 		selectedId = $bindable<string | null>(null),
 		hotspotsVisible = $bindable(true),
-		onBriefingAnchors = null
+		onBriefingAnchors = null,
+		onRegisterControls = null
 	}: {
 		bundle: TwinBundle;
 		grids: DecodedTwinGrids;
@@ -123,6 +124,11 @@
 		selectedId?: string | null;
 		hotspotsVisible?: boolean;
 		onBriefingAnchors?: ((anchors: TwinSceneAnchor[]) => void) | null;
+		onRegisterControls?: ((api: {
+			zoomBy: (delta: number) => void;
+			orbitBy: (deltaYaw: number) => void;
+			resetCamera: () => void;
+		}) => void) | null;
 	} = $props();
 
 	type RenderMode = 'loading' | 'webgl' | 'fallback' | 'error';
@@ -2432,6 +2438,7 @@
 	});
 
 	onMount(() => {
+		onRegisterControls?.({ zoomBy, orbitBy, resetCamera });
 		isMobileViewport = window.innerWidth <= 768;
 		mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 		reducedMotion = mediaQuery.matches;
