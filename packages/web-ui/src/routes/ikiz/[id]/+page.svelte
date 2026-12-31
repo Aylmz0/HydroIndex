@@ -2007,8 +2007,10 @@
 						</div>
 						{@render briefingBody()}
 					</aside>
-					<button
-						type="button"
+					<!-- WAI-ARIA window splitter: role=separator is intentionally focusable and handles pointer/Arrow key resize. -->
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+					<div
 						class="twin-resize-handle {briefingOnLeft ? 'twin-resize-handle--left' : 'twin-resize-handle--right'}"
 						role="separator"
 						aria-orientation="vertical"
@@ -2020,7 +2022,7 @@
 						data-testid="twin-resize-briefing"
 						onpointerdown={(event) => startResizeDrag('briefing', briefingOnLeft ? 'left' : 'right', event)}
 						onkeydown={(event) => handleResizeKey('briefing', event)}
-					><span class="twin-resize-grip"><span></span></span></button>
+					><span class="twin-resize-grip"><span></span></span></div>
 				{:else}
 					<button
 						type="button"
@@ -2053,8 +2055,10 @@
 						</div>
 						{@render atelierBody()}
 					</aside>
-					<button
-						type="button"
+					<!-- WAI-ARIA window splitter: role=separator is intentionally focusable and handles pointer/Arrow key resize. -->
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+					<div
 						class="twin-resize-handle {sides.right === 'atelier' ? 'twin-resize-handle--right' : 'twin-resize-handle--left'}"
 						role="separator"
 						aria-orientation="vertical"
@@ -2066,7 +2070,7 @@
 						data-testid="twin-resize-atelier"
 						onpointerdown={(event) => startResizeDrag('atelier', sides.right === 'atelier' ? 'right' : 'left', event)}
 						onkeydown={(event) => handleResizeKey('atelier', event)}
-					><span class="twin-resize-grip"><span></span></span></button>
+					><span class="twin-resize-grip"><span></span></span></div>
 				{:else}
 					<button
 						type="button"
