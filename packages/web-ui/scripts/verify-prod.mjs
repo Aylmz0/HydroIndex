@@ -1905,6 +1905,552 @@ async function testRetryAnd404(browser) {
 	await ctx404.close();
 }
 
+async function testTwinWorkspaceE4(browser) {
+	const measureGpu = async (page, label) => {
+		return page.evaluate((label) => {
+			const all = [...document.querySelectorAll('*')];
+			const bfEls = all
+				.filter((el) => {
+					const s = window.getComputedStyle(el);
+					return s.backdropFilter && s.backdropFilter !== 'none';
+				})
+				.map((el) => ({
+					tag: el.tagName,
+					cls: String(el.className || ''),
+					bf: window.getComputedStyle(el).backdropFilter,
+					ancestorBf: (() => {
+						let p = el.parentElement;
+						while (p) {
+							const s = window.getComputedStyle(p);
+							if (s.backdropFilter && s.backdropFilter !== 'none') return true;
+							p = p.parentElement;
+						}
+						return false;
+					})()
+				}));
+			const blurFilters = all
+				.filter((el) => {
+					const s = window.getComputedStyle(el);
+					return s.filter && s.filter !== 'none' && /blur\(/i.test(s.filter);
+				})
+				.map((el) => ({ tag: el.tagName, cls: String(el.className || ''), filter: window.getComputedStyle(el).filter }));
+			const maxBlur = bfEls.reduce((max, item) => {
+				const m = item.bf.match(/blur\(([\d.]+)px\)/);
+				return m ? Math.max(max, Number(m[1])) : max;
+			}, 0);
+			const plumeBokeh = [...document.querySelectorAll('.lg-plume, .lg-bokeh')].map((el) => ({
+				cls: String(el.className),
+				display: window.getComputedStyle(el).display
+			}));
+			const floating = ['.twin-mode-bar', '.twin-callout', '.twin-season-dock', '.twin-edge-pill', '.twin-hover-tooltip', '.twin-data-card', '.mobile-bottom-bar', '.mobile-sheet']
+				.flatMap((sel) => [...document.querySelectorAll(sel)])
+				.map((el) => ({ cls: String(el.className), bf: window.getComputedStyle(el).backdropFilter }));
+			return {
+				label,
+				bfCount: bfEls.length,
+				bfEls,
+				nestedBfCount: bfEls.filter((x) => x.ancestorBf).length,
+				maxBlur,
+				blurFilterCount: blurFilters.length,
+				blurFilters,
+				plumeBokehHidden: plumeBokeh.every((x) => x.display === 'none'),
+				plumeBokehCount: plumeBokeh.length,
+				floatingNonZero: floating.filter((x) => x.bf && x.bf !== 'none')
+			};
+		}, label);
+	};
+
+	const { ctx, page, state } = await openRoute(browser, {
+		path: '/ikiz/1?mevsim=kis',
+		mobile: false,
+		label: 'e4-desktop'
+	});
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 desktop twin ready'
+	);
+	await page.evaluate(() => document.fonts?.ready);
+	await page.waitForTimeout(700);
+
+	check(
+		'e4 desktop twin default IA + 4 mode tabs',
+		(await page.getAttribute('[data-testid="twin-page"]', 'data-workspace-view')) === 'twin' &&
+			(await page.locator('[data-testid="twin-mode-bar"] [role="tab"]').count()) === 4 &&
+			(await page.locator('[data-testid="twin-mode-tab-twin"]').getAttribute('aria-selected')) === 'true',
+		''
+	);
+	const tabLabelsTr = await page.locator('[data-testid="twin-mode-bar"] [role="tab"]').evaluateAll((els) =>
+		els.map((el) => el.innerText.replace(/\s+/g, ' ').trim())
+	);
+	check(
+		'e4 desktop TR mode labels exact',
+		JSON.stringify(tabLabelsTr) ===
+			JSON.stringify(['3B İkiz', 'Katmanlı Yaşam', 'Yıllara Göre Değişim', 'Kaynaklar']),
+		tabLabelsTr.join(' | ')
+	);
+	const hudAudit = await page.evaluate(() => {
+		const callouts = [...document.querySelectorAll('.twin-callout')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return { id: el.getAttribute('data-callout-id'), kind: el.getAttribute('data-kind'), left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, text: el.innerText.replace(/\s+/g, ' ') };
+		});
+		const wings = [...document.querySelectorAll('.twin-wing')].map((el) => el.getBoundingClientRect());
+		const lines = [...document.querySelectorAll('.twin-hud-svg polyline')].map((el) => ({
+			stroke: el.getAttribute('stroke'),
+			width: el.getAttribute('stroke-width'),
+			dash: el.getAttribute('stroke-dasharray')
+		}));
+		const overlap = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+		let wingOverlap = 0;
+		let calloutOverlap = 0;
+		for (const c of callouts) {
+			for (const w of wings) if (overlap(c, { left: w.left, top: w.top, right: w.right, bottom: w.bottom })) wingOverlap += 1;
+		}
+		for (let i = 0; i < callouts.length; i += 1) {
+			for (let j = i + 1; j < callouts.length; j += 1) {
+				if (callouts[i].left < callouts[j].right && callouts[i].right > callouts[j].left && callouts[i].top < callouts[j].bottom + 7.9 && callouts[i].bottom > callouts[j].top - 7.9) calloutOverlap += 1;
+			}
+		}
+		return { callouts, lines, wingOverlap, calloutOverlap, hud: document.documentElement.dataset.briefingHud };
+	});
+	check(
+		'e4 desktop HUD <=5 callouts with measured/modeled + labels',
+		hudAudit.callouts.length > 0 &&
+			hudAudit.callouts.length <= 5 &&
+			hudAudit.callouts.some((c) => c.kind === 'obs' && /ölçüm/i.test(c.text)) &&
+			hudAudit.callouts.some((c) => c.kind === 'mod' && /model/i.test(c.text)),
+		JSON.stringify(hudAudit.callouts.map((c) => [c.id, c.kind]))
+	);
+	check(
+		'e4 desktop HUD leader lines solid vs dashed 5 3 @1.2px',
+		hudAudit.lines.length > 0 &&
+			hudAudit.lines.every((l) => l.width === '1.2') &&
+			hudAudit.lines.some((l) => l.dash === null) &&
+			hudAudit.lines.some((l) => l.dash === '5 3'),
+		JSON.stringify(hudAudit.lines.slice(0, 4))
+	);
+	check(
+		'e4 desktop HUD respects open wings and avoids overlap (>=8px)',
+		hudAudit.wingOverlap === 0 && hudAudit.calloutOverlap === 0,
+		`wingOverlap=${hudAudit.wingOverlap} calloutOverlap=${hudAudit.calloutOverlap}`
+	);
+
+	const gpuDesktop = await measureGpu(page, 'desktop-twin');
+	check(
+		'e4 desktop GPU budget: exactly 3 outer BF surfaces (nav + 2 wings) <=8px, 0 nested, 0 blur filter, plumes/bokeh hidden',
+		gpuDesktop.bfCount === 3 &&
+			gpuDesktop.bfEls.every((x) => /lg-nav|twin-wing--left|twin-wing--right/.test(x.cls)) &&
+			gpuDesktop.maxBlur <= 8 &&
+			gpuDesktop.nestedBfCount === 0 &&
+			gpuDesktop.blurFilterCount === 0 &&
+			gpuDesktop.plumeBokehHidden &&
+			gpuDesktop.floatingNonZero.length === 0,
+		JSON.stringify(gpuDesktop)
+	);
+	await runAxe(page, 'e4 desktop twin');
+	await finishCommon(page, state, '/ikiz/1', { mobile: false });
+	await shot(page, 'e4-twin-desktop-default-winter');
+
+	// HUD toggle button + H shortcut; raycast/canvas remains interactive.
+	await page.click('[data-testid="twin-hud-toggle"]');
+	await page.waitForTimeout(180);
+	const hudOff = await page.evaluate(() => ({
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-briefing-hud'),
+		callouts: document.querySelectorAll('.twin-callout').length,
+		svg: document.querySelectorAll('.twin-hud-svg').length,
+		canvas: Boolean(document.querySelector('[data-testid="twin-canvas"]')),
+		render: document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode')
+	}));
+	check(
+		'e4 HUD off via button removes callouts, keeps WebGL canvas/raycast',
+		hudOff.attr === 'off' && hudOff.callouts === 0 && hudOff.svg === 0 && hudOff.canvas && hudOff.render === 'webgl',
+		JSON.stringify(hudOff)
+	);
+	await page.keyboard.press('h');
+	await page.waitForTimeout(300);
+	check(
+		'e4 HUD on via H shortcut restores callouts',
+		(await page.getAttribute('[data-testid="twin-page"]', 'data-briefing-hud')) === 'on' &&
+			(await page.locator('.twin-callout').count()) > 0,
+		''
+	);
+	await page.keyboard.press('h');
+	await page.waitForTimeout(100);
+	await page.keyboard.press('h');
+	await page.waitForTimeout(250);
+
+	// Data views pause WebGL, hide fixed panels, keep header strip, sync ?gorunum preserving ?mevsim.
+	for (const [key, id] of [['2', 'life'], ['3', 'timeline'], ['4', 'sources']]) {
+		await page.keyboard.press(key);
+		await page.waitForTimeout(260);
+		const st = await page.evaluate(() => ({
+			view: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-workspace-view'),
+			search: window.location.search,
+			active: document.querySelector('[data-testid="twin-mode-bar"] [aria-selected="true"]')?.getAttribute('data-view'),
+			stageHidden: document.querySelector('#view-twin')?.hasAttribute('hidden'),
+			wings: document.querySelectorAll('.twin-wing').length,
+			hud: document.querySelectorAll('.twin-hud-svg').length,
+			dock: document.querySelectorAll('.twin-season-dock').length,
+			paused: document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-workspace-paused'),
+			header: document.querySelector('[data-header-strip]')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+			overflow: document.documentElement.scrollWidth - window.innerWidth
+		}));
+		check(
+			`e4 view ${id} via ${key}: synced URL, paused WebGL, hidden wings/HUD/dock, header strip`,
+			st.view === id &&
+				st.search.includes(`gorunum=${id}`) &&
+				st.search.includes('mevsim=kis') &&
+				st.active === id &&
+				st.stageHidden &&
+				st.wings === 0 &&
+				st.hud === 0 &&
+				st.dock === 0 &&
+				st.paused === 'true' &&
+				st.header.includes('Van Gölü') &&
+				st.header.includes('3B sahne duraklatıldı') &&
+				st.overflow <= 1,
+			JSON.stringify(st)
+		);
+		await runAxe(page, `e4 desktop ${id}`);
+		if (id === 'life') await shot(page, 'e4-twin-desktop-mode-life');
+		if (id === 'timeline') await shot(page, 'e4-twin-desktop-mode-timeline');
+		if (id === 'sources') await shot(page, 'e4-twin-desktop-mode-sources');
+	}
+	await page.keyboard.press('1');
+	await page.waitForTimeout(300);
+	check(
+		'e4 key 1 returns to twin active',
+		(await page.getAttribute('[data-testid="twin-page"]', 'data-workspace-view')) === 'twin' &&
+			(await page.getAttribute('[data-testid="twin-diorama"]', 'data-workspace-paused')) === 'false',
+		''
+	);
+
+	// Approved copy fixes visible TR; switch EN via shared GlobalNav locale toggle.
+	const trText = await page.evaluate(() => document.body.innerText);
+	check(
+		'e4 TR relief copy exact',
+		trText.includes('Derinlik ölçeği görünürlük için ×4,2 vurgulanmıştır. Çelişen kaynaklar ortalanmaz.'),
+		''
+	);
+	await page.keyboard.press('2');
+	await page.waitForTimeout(220);
+	const trLife = await page.locator('.twin-data-shell').innerText();
+	check(
+		'e4 TR missing underwater fauna copy exact',
+		trLife.includes('Bu gölde konumlu su içi gözlem kaydı henüz yok; kanıt olmadan tür eklenmez.'),
+		''
+	);
+	await page.click('[data-testid="locale-toggle"]');
+	await page.waitForTimeout(250);
+	const enLife = await page.locator('.twin-data-shell').innerText();
+	const enLabels = await page.locator('[data-testid="twin-mode-bar"] [role="tab"]').evaluateAll((els) =>
+		els.map((el) => el.innerText.replace(/\s+/g, ' ').trim())
+	);
+	await page.keyboard.press('1');
+	await page.waitForTimeout(250);
+	const enTwin = await page.evaluate(() => document.body.innerText);
+	check(
+		'e4 EN mode labels exact + EN relief + EN missing fauna copy',
+		JSON.stringify(enLabels) === JSON.stringify(['3D Twin', 'Layered Life', 'Timeline', 'Sources']) &&
+			enTwin.includes('Depth relief scaled ×4.2 for clarity. Conflicting sources are never averaged.') &&
+			enLife.includes('No georeferenced underwater records for this lake yet; unverified species are never placed.'),
+		enLabels.join(' | ')
+	);
+	await page.click('[data-testid="locale-toggle"]');
+	await page.waitForTimeout(200);
+
+	// Panel layout store: collapse -> 44px pills, resize handle keyboard + drag, swap, section order/collapse, reset.
+	await page.click('[data-testid="twin-collapse-briefing"]');
+	await page.click('[data-testid="twin-collapse-atelier"]');
+	await page.waitForTimeout(300);
+	const collapsed = await page.evaluate(() => ({
+		pills: [...document.querySelectorAll('.twin-edge-pill')].map((el) => ({
+			h: el.getBoundingClientRect().height,
+			text: el.innerText.trim()
+		})),
+		wings: document.querySelectorAll('.twin-wing').length,
+		storage: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')
+	}));
+	check(
+		'e4 collapse both wings -> two 44px edge pills + persisted',
+		collapsed.pills.length === 2 &&
+			collapsed.pills.every((p) => p.h >= 44) &&
+			collapsed.wings === 0 &&
+			collapsed.storage?.briefingCollapsed === true &&
+			collapsed.storage?.atelierCollapsed === true,
+		JSON.stringify(collapsed)
+	);
+	const gpuCollapsed = await measureGpu(page, 'desktop-collapsed');
+	check(
+		'e4 collapsed GPU budget: only nav BF surface, 0 nested, 0 blur filter',
+		gpuCollapsed.bfCount === 1 &&
+			gpuCollapsed.bfEls[0]?.cls.includes('lg-nav') &&
+			gpuCollapsed.nestedBfCount === 0 &&
+			gpuCollapsed.blurFilterCount === 0,
+		JSON.stringify(gpuCollapsed)
+	);
+	await shot(page, 'e4-twin-desktop-collapsed-winter');
+	await page.locator('.twin-edge-pill').first().click();
+	await page.waitForTimeout(200);
+	await page.locator('.twin-edge-pill').first().click();
+	await page.waitForTimeout(300);
+	check('e4 edge pills reopen both wings', (await page.locator('.twin-wing').count()) === 2, '');
+
+	const handle = await page.evaluate(() => {
+		const el = document.querySelector('[data-testid="twin-resize-briefing"]');
+		const r = el?.getBoundingClientRect();
+		return el
+			? {
+					role: el.getAttribute('role'),
+					orientation: el.getAttribute('aria-orientation'),
+					tabindex: el.getAttribute('tabindex'),
+					min: el.getAttribute('aria-valuemin'),
+					max: el.getAttribute('aria-valuemax'),
+					now: Number(el.getAttribute('aria-valuenow')),
+					w: r?.width,
+					h: r?.height
+			  }
+			: null;
+	});
+	check(
+		'e4 resize handle visible separator role/aria/tabindex/44px',
+		handle?.role === 'separator' &&
+			handle.orientation === 'vertical' &&
+			handle.tabindex === '0' &&
+			handle.min === '260' &&
+			handle.max === '420' &&
+			(handle.w ?? 0) >= 44 &&
+			(handle.h ?? 0) >= 44,
+		JSON.stringify(handle)
+	);
+	await page.focus('[data-testid="twin-resize-briefing"]');
+	await page.keyboard.press('ArrowRight');
+	await page.waitForTimeout(120);
+	const afterRight = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.briefingWidthPx);
+	await page.keyboard.press('ArrowLeft');
+	await page.waitForTimeout(120);
+	const afterLeft = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.briefingWidthPx);
+	check(
+		'e4 resize handle ArrowLeft/ArrowRight steps 16px',
+		afterRight === (handle?.now ?? 0) + 16 && afterLeft === handle?.now,
+		`${handle?.now}->${afterRight}->${afterLeft}`
+	);
+	const hb = await page.locator('[data-testid="twin-resize-briefing"]').boundingBox();
+	let dragChanged = false;
+	if (hb) {
+		await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(hb.x + hb.width / 2 - 24, hb.y + hb.height / 2, { steps: 4 });
+		await page.mouse.up();
+		await page.waitForTimeout(150);
+		const w = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.briefingWidthPx);
+		dragChanged = typeof w === 'number' && w < (handle?.now ?? 0);
+	}
+	check('e4 resize handle pointer drag updates width', dragChanged, '');
+
+	await page.click('[data-testid="twin-swap-btn"]');
+	await page.waitForTimeout(200);
+	const swapped = await page.evaluate(() => ({
+		briefing: document.querySelector('[data-testid="twin-wing-briefing"]')?.className,
+		atelier: document.querySelector('[data-testid="twin-wing-atelier"]')?.className,
+		storage: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.swapped
+	}));
+	check(
+		'e4 swap panels swaps left/right + persists',
+		swapped.briefing?.includes('twin-wing--right') &&
+			swapped.atelier?.includes('twin-wing--left') &&
+			swapped.storage === true,
+		JSON.stringify(swapped)
+	);
+	await page.locator('[data-testid="twin-collapse-briefing"]').click();
+	await page.waitForTimeout(150);
+	await page.locator('[data-testid="twin-edge-briefing"]').click();
+	await page.waitForTimeout(200);
+	await page.locator('[data-testid="twin-wing-briefing"] .sec-title-btn').nth(1).click();
+	await page.waitForTimeout(120);
+	await page.locator('[data-testid="twin-wing-briefing"] .sec-mini-btn').nth(2).click();
+	await page.waitForTimeout(160);
+	const custom = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null'));
+	check(
+		'e4 section collapse/reorder persisted',
+		custom?.collapsedSections?.includes('b:controls') && custom?.briefingSectionOrder?.[0] === 'controls',
+		JSON.stringify(custom)
+	);
+	await page.click('[data-testid="twin-reset-layout"]');
+	await page.waitForTimeout(250);
+	const reset = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null'));
+	check(
+		'e4 reset layout restores defaults and refreshes storage',
+		reset?.briefingWidthPx === 316 &&
+			reset?.atelierWidthPx === 304 &&
+			reset?.swapped === false &&
+			reset?.briefingCollapsed === false &&
+			reset?.atelierCollapsed === false &&
+			reset?.briefingHudVisible === true &&
+			reset?.collapsedSections?.length === 0 &&
+			reset?.briefingSectionOrder?.join(',') === 'telemetry,controls,season' &&
+			reset?.atelierSectionOrder?.join(',') === 'entities,layers',
+		JSON.stringify(reset)
+	);
+
+	// Malformed persistence recovers explicitly.
+	await page.evaluate(() => localStorage.setItem('hydroindex.twin.layout.v5', '{broken'));
+	await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 malformed storage reload'
+	);
+	check(
+		'e4 malformed persisted layout recovers to defaults with explicit error flag',
+		(await page.getAttribute('[data-testid="twin-page"]', 'data-layout-error')) === 'true' &&
+			(await page.locator('.twin-wing').count()) === 2,
+		''
+	);
+	check(
+		'e4 desktop zero console/page/HTTP errors',
+		state.problems.length === 0,
+		state.problems.slice(0, 5).join(' | ')
+	);
+	await ctx.close();
+
+	// Mobile 390px workspace checks.
+	const mobileCtx = await createContext(browser, { mobile: true });
+	const mobilePage = await mobileCtx.newPage();
+	const mobileState = trackPage(mobilePage, 'e4-mobile');
+	const mobileResp = await mobilePage.goto(`${BASE}/ikiz/1?mevsim=kis`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	mobileState.docStatus = mobileResp?.status() ?? 0;
+	mobileState.docCsp = mobileResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		mobilePage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 mobile twin ready'
+	);
+	await mobilePage.evaluate(() => document.fonts?.ready);
+	await mobilePage.waitForTimeout(600);
+	const mobileAudit = await mobilePage.evaluate(() => {
+		const bar = document.querySelector('[data-testid="twin-mode-bar"]');
+		const barRect = bar?.getBoundingClientRect();
+		const tabs = [...document.querySelectorAll('.twin-mode-tab')].map((el) => {
+			const short = el.querySelector('.mode-label-short');
+			const full = el.querySelector('.mode-label-full');
+			const r = el.getBoundingClientRect();
+			return {
+				short: short?.textContent?.trim(),
+				shortDisplay: short ? getComputedStyle(short).display : null,
+				fullDisplay: full ? getComputedStyle(full).display : null,
+				left: r.left,
+				right: r.right
+			};
+		});
+		const bottom = document.querySelector('.mobile-bottom-bar')?.getBoundingClientRect();
+		const bottomButtons = [...document.querySelectorAll('.mobile-bottom-bar .mb-btn')].map((el) => el.getBoundingClientRect().height);
+		return {
+			tabs,
+			barLeft: barRect?.left,
+			barRight: barRect?.right,
+			barScrollW: bar?.scrollWidth,
+			barClientW: bar?.clientWidth,
+			callouts: document.querySelectorAll('.twin-callout').length,
+			wings: document.querySelectorAll('.twin-wing').length,
+			dock: document.querySelectorAll('.twin-season-dock').length,
+			bottomHeight: bottom?.height,
+			bottomButtons,
+			overflow: document.documentElement.scrollWidth - window.innerWidth
+		};
+	});
+	check(
+		'e4 mobile 390 compact mode labels, no clipping/overflow, Kaynak visible',
+		mobileAudit.tabs.length === 4 &&
+			JSON.stringify(mobileAudit.tabs.map((t) => t.short)) ===
+				JSON.stringify(['3B İkiz', 'Yaşam', 'Yıllar', 'Kaynak']) &&
+			mobileAudit.tabs.every(
+				(t) =>
+					t.shortDisplay !== 'none' &&
+					t.fullDisplay === 'none' &&
+					(t.left ?? 0) >= 0 &&
+					(t.right ?? 0) <= 390
+			) &&
+			(mobileAudit.barLeft ?? 0) >= 0 &&
+			(mobileAudit.barRight ?? 999) <= 390 &&
+			(mobileAudit.barScrollW ?? 9999) <= (mobileAudit.barClientW ?? 0) + 1 &&
+			mobileAudit.overflow <= 1,
+		JSON.stringify(mobileAudit)
+	);
+	check(
+		'e4 mobile <=3 HUD callouts, bottom bar 3x>=48, desktop wings/dock hidden',
+		mobileAudit.callouts > 0 &&
+			mobileAudit.callouts <= 3 &&
+			mobileAudit.wings === 0 &&
+			mobileAudit.dock === 0 &&
+			(mobileAudit.bottomHeight ?? 0) >= 48 &&
+			mobileAudit.bottomButtons.length === 3 &&
+			mobileAudit.bottomButtons.every((h) => h >= 48),
+		JSON.stringify(mobileAudit)
+	);
+	const gpuMobile = await measureGpu(mobilePage, 'mobile-twin');
+	check(
+		'e4 mobile GPU budget: 0 backdrop-filter, 0 blur filter, plumes/bokeh hidden',
+		gpuMobile.bfCount === 0 &&
+			gpuMobile.nestedBfCount === 0 &&
+			gpuMobile.blurFilterCount === 0 &&
+			gpuMobile.plumeBokehHidden,
+		JSON.stringify(gpuMobile)
+	);
+	await runAxe(mobilePage, 'e4 mobile twin');
+	await finishCommon(mobilePage, mobileState, '/ikiz/1', { mobile: true });
+	await shot(mobilePage, 'e4-twin-mobile-default-winter');
+
+	await mobilePage.locator('.mobile-bottom-bar .mb-btn').nth(0).click();
+	await mobilePage.waitForTimeout(250);
+	const sheet = await mobilePage.evaluate(() => {
+		const el = document.querySelector('.mobile-sheet');
+		const r = el?.getBoundingClientRect();
+		const close = el?.querySelector('.ms-close')?.getBoundingClientRect();
+		return {
+			open: Boolean(el),
+			display: el ? getComputedStyle(el).display : null,
+			height: r?.height,
+			maxHeight: el ? getComputedStyle(el).maxHeight : null,
+			limit: window.innerHeight * 0.58,
+			closeW: close?.width,
+			closeH: close?.height
+		};
+	});
+	check(
+		'e4 mobile sheet max-height 58dvh + 44px handle/close',
+		sheet.open &&
+			sheet.display === 'flex' &&
+			(sheet.height ?? 9999) <= sheet.limit + 2 &&
+			sheet.maxHeight !== 'none' &&
+			(sheet.closeW ?? 0) >= 44 &&
+			(sheet.closeH ?? 0) >= 44,
+		JSON.stringify(sheet)
+	);
+	await runAxe(mobilePage, 'e4 mobile briefing sheet');
+	await shot(mobilePage, 'e4-twin-mobile-sheet');
+	await mobilePage.locator('.ms-close').click();
+	await mobilePage.waitForTimeout(180);
+	await mobilePage.keyboard.press('2');
+	await mobilePage.waitForTimeout(220);
+	check(
+		'e4 mobile data view header + no overflow',
+		(await mobilePage.getAttribute('[data-testid="twin-page"]', 'data-workspace-view')) === 'life' &&
+			(await mobilePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1,
+		''
+	);
+	await runAxe(mobilePage, 'e4 mobile life');
+	check(
+		'e4 mobile zero console/page/HTTP errors',
+		mobileState.problems.length === 0,
+		mobileState.problems.slice(0, 5).join(' | ')
+	);
+	await mobileCtx.close();
+}
+
 const browser = await launch();
 async function timed(name, fn) {
 	const t0 = Date.now();
@@ -1913,6 +2459,10 @@ async function timed(name, fn) {
 	return out;
 }
 try {
+	if (process.env.HYDROINDEX_E4_ONLY === '1') {
+		await timed('e4-twin-workspace', () => testTwinWorkspaceE4(browser));
+	} else {
+	await timed('e4-twin-workspace', () => testTwinWorkspaceE4(browser));
 	await timed('home-desktop', () => testHome(browser, false));
 	await timed('home-mobile', () => testHome(browser, true));
 	await timed('manifest-fallback', () => testTwinManifestFallback(browser));
@@ -2067,6 +2617,7 @@ try {
 	}
 	await timed('reduced-motion', () => testReducedMotion(browser));
 	await timed('retry-404', () => testRetryAnd404(browser));
+	}
 } finally {
 	await browser.close();
 }

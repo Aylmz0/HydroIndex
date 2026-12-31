@@ -41,8 +41,6 @@
 		computeTwinLayout,
 		defaultPresetName,
 		resolvePalettePreset,
-		scenarioMetrics,
-		scenarioSliderBounds,
 		selectWaterOptics,
 		twinFogRange,
 		yieldToMainThread,
@@ -56,9 +54,9 @@
 		buildTerrainRequest,
 		buildWaterRequest
 	} from '$lib/twinEvidence';
-	import { guildLabel, paletteLabel, waterPresetLabel } from '$lib/copy';
+	import { guildLabel } from '$lib/copy';
+	import type { TwinSceneAnchor } from '$lib/twinBriefingHud';
 	import {
-		TWIN_GESTURE_COPY,
 		TWIN_HALO_SPEC,
 		TWIN_ZONE_IDS,
 		TWIN_ZONE_SPEC,
@@ -97,7 +95,16 @@
 		assembly = null,
 		archetypeLabel = '',
 		representationLabel = '',
-		onEvidence
+		onEvidence,
+		pausedByView = false,
+		waterDeltaM = $bindable(0),
+		cutawayOn = $bindable(false),
+		cutawayDepthM = $bindable(0),
+		presetName = $bindable(''),
+		motionPaused = $bindable(true),
+		selectedId = $bindable<string | null>(null),
+		hotspotsVisible = $bindable(true),
+		onBriefingAnchors = null
 	}: {
 		bundle: TwinBundle;
 		grids: DecodedTwinGrids;
@@ -107,6 +114,15 @@
 		archetypeLabel?: string;
 		representationLabel?: string;
 		onEvidence: (request: DrawerRequest) => void;
+		pausedByView?: boolean;
+		waterDeltaM?: number;
+		cutawayOn?: boolean;
+		cutawayDepthM?: number;
+		presetName?: string;
+		motionPaused?: boolean;
+		selectedId?: string | null;
+		hotspotsVisible?: boolean;
+		onBriefingAnchors?: ((anchors: TwinSceneAnchor[]) => void) | null;
 	} = $props();
 
 	type RenderMode = 'loading' | 'webgl' | 'fallback' | 'error';
@@ -116,19 +132,11 @@
 	let frameEl = $state<HTMLDivElement | null>(null);
 	let renderMode = $state<RenderMode>('loading');
 	let errorMessage = $state('');
-	let presetName = $state('');
-	let waterDeltaM = $state(0);
-	let cutawayOn = $state(false);
-	let cutawayDepthM = $state(0);
 	let reducedMotion = $state(false);
-	let motionPaused = $state(true);
 	let interactionHint = $state('');
 	let offscreenPaused = $state(false);
 	let contextLost = $state(false);
-	let inspectorOpen = $state(true);
 	let hoveredId = $state<string | null>(null);
-	let selectedId = $state<string | null>(null);
-	let hotspotsVisible = $state(true);
 	type TwinTooltipTarget = {
 		kind: 'entity' | 'zone';
 		id: string;
@@ -167,12 +175,6 @@
 	const activePresetName = $derived(presetName || defaultPresetName(palettes));
 	const preset = $derived(resolvePalettePreset(palettes, activePresetName));
 	const optics = $derived(selectWaterOptics(bundle, preset));
-	const scenarioBounds = $derived(scenarioSliderBounds(bundle));
-	const scenario = $derived(scenarioMetrics(bundle, waterDeltaM));
-	const cutawayDepthMax = $derived(Math.round((bundle.bathymetry.max_depth_m ?? 0) * 10) / 10);
-	const presetOptions = $derived(
-		palettes.available_presets.filter((name) => palettes.presets[name])
-	);
 	const entityGroups = $derived.by(() => {
 		const map = new Map<
 			string,
@@ -200,11 +202,6 @@
 		}
 		return [...counts.entries()];
 	});
-	const waterMeshSummary = $derived(
-		`${waterPresetLabel(optics.presetKey)} · opaklık ${optics.opacity.toFixed(2)} · ${optics.chemistryNote}${
-			hasBathymetry ? '' : ' · derinlik verisi yok'
-		}`
-	);
 	const workshopById = $derived(
 		new Map<string, (typeof workshop.entities)[number]>(
 			workshop.entities.map((entry) => [entry.id as string, entry])
@@ -223,31 +220,6 @@
 				sourceCount: twinEntitySourceCount(bundle, group.canonicalId)
 			};
 		})
-	);
-	const layerButtons = $derived(
-		TWIN_ZONE_IDS.map((zone) => ({
-			zone,
-			spec: TWIN_ZONE_SPEC[zone],
-			testid:
-				zone === 'water_surface'
-					? 'twin-open-water'
-					: zone === 'terrain_contour'
-						? 'twin-open-terrain'
-						: zone === 'geological_cutaway'
-							? 'twin-open-geology'
-							: 'twin-open-bathymetry',
-			sub:
-				zone === 'water_surface'
-					? 'Yüzey alanı ve kimya'
-					: zone === 'terrain_contour'
-						? 'Kıyı çizgisi ve yükseklik'
-						: zone === 'geological_cutaway'
-							? 'Tabaka yapısı ve bazalt'
-							: hasBathymetry
-								? `${Math.round(bundle.bathymetry.max_depth_m ?? 0)} m derinlik`
-								: 'Ölçülmüş derinlik yok',
-			sourceCount: twinZoneSourceCount(bundle, zone)
-		}))
 	);
 	const tooltipData = $derived.by(() => {
 		const target = tooltipTarget;
@@ -516,6 +488,7 @@
 			targetZ: cameraState.targetZ
 		};
 		updateHotspotPins();
+		emitBriefingAnchors();
 		scheduleRender();
 	}
 
@@ -830,10 +803,6 @@
 		} else {
 			onEvidence(zoneEvidenceRequest(target.id as TwinZoneId));
 		}
-	}
-
-	function toggleHotspots(): void {
-		hotspotsVisible = !hotspotsVisible;
 	}
 
 	function handleHoverPick(clientX: number, clientY: number): void {
@@ -1668,6 +1637,105 @@
 		scheduleRender();
 	}
 
+	function observedMaxDepthM(): number | null {
+		const observations = bundle.bathymetry.depth_observations ?? [];
+		let maxObserved: number | null = null;
+		for (const observation of observations) {
+			const value = Number(observation.value_m);
+			if (Number.isFinite(value) && value > 0) {
+				maxObserved = maxObserved == null ? value : Math.max(maxObserved, value);
+			}
+		}
+		const cited = bundle.bathymetry.depth_divergence?.cited_max_depth_m;
+		if (maxObserved == null && typeof cited === 'number' && Number.isFinite(cited) && cited > 0) {
+			return cited;
+		}
+		return maxObserved;
+	}
+
+	function emitBriefingAnchors(): void {
+		if (!onBriefingAnchors) return;
+		if (!camera || !canvasEl || !THREE.mod) {
+			onBriefingAnchors([]);
+			return;
+		}
+		const mod = THREE.mod;
+		const activeCamera = camera;
+		const rect = canvasEl.getBoundingClientRect();
+		if (rect.width <= 0 || rect.height <= 0) {
+			onBriefingAnchors([]);
+			return;
+		}
+		const project = (x: number, y: number, z: number): { x: number; y: number } | null => {
+			const v = new mod.Vector3(x, y, z).project(activeCamera);
+			if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(v.z)) return null;
+			if (v.z < -1 || v.z > 1) return null;
+			return {
+				x: rect.left + (v.x * 0.5 + 0.5) * rect.width,
+				y: rect.top + (-v.y * 0.5 + 0.5) * rect.height
+			};
+		};
+		const anchors: TwinSceneAnchor[] = [];
+		const push = (
+			id: string,
+			kind: 'obs' | 'mod',
+			x: number,
+			y: number,
+			z: number
+		): void => {
+			const point = project(x, y, z);
+			if (point) anchors.push({ id, kind, x: point.x, y: point.y });
+		};
+		push('elev', 'obs', 0, 0, 0);
+		if (hasBathymetry) {
+			push('max_depth_model', 'mod', 0, -layout.maxDepthM * layout.verticalScale, 0);
+			const obsDepth = observedMaxDepthM();
+			if (obsDepth != null) {
+				push('max_depth_obs', 'obs', 0, -obsDepth * layout.verticalScale, 0);
+			}
+		}
+		const evidenceIdsByEntity = new Map<string, number>();
+		const sourceCountByEntity = new Map<string, number>();
+		for (const item of bundle.entities.items) {
+			if (item.evidence_gate && item.evidence_gate.passed !== true) continue;
+			const evidenceIds = item.evidence_gate?.evidence_ids?.length ?? 0;
+			const sourceIds = new Set([
+				...(item.evidence_gate?.evidence_ids ?? []),
+				...(item.provenance_ids ?? [])
+			]);
+			evidenceIdsByEntity.set(
+				item.canonical_id,
+				Math.max(evidenceIdsByEntity.get(item.canonical_id) ?? 0, evidenceIds)
+			);
+			sourceCountByEntity.set(
+				item.canonical_id,
+				Math.max(sourceCountByEntity.get(item.canonical_id) ?? 0, sourceIds.size)
+			);
+		}
+		const anchorScore = (id: string): number => {
+			const ws = workshopById.get(id);
+			const gated = ws?.evidence_policy === 'evidence_gated' || ws?.evidence_required ? 500 : 0;
+			return gated + (evidenceIdsByEntity.get(id) ?? 0) * 100 + (sourceCountByEntity.get(id) ?? 0) * 10;
+		};
+		const entityCandidates = [...entityFirstPositions.entries()]
+			.filter(([id]) => {
+				const ws = workshopById.get(id);
+				if (!ws) return false;
+				const gated = ws.evidence_policy === 'evidence_gated' || ws.evidence_required;
+				return gated || (evidenceIdsByEntity.get(id) ?? 0) > 0;
+			})
+			.sort((a, b) => {
+				const scoreDiff = anchorScore(b[0]) - anchorScore(a[0]);
+				if (scoreDiff !== 0) return scoreDiff;
+				return a[0].localeCompare(b[0]);
+			})
+			.slice(0, 2);
+		for (const [id, position] of entityCandidates) {
+			push(`entity:${id}`, 'obs', position[0], position[1] + haloBaseScale * 0.35, position[2]);
+		}
+		onBriefingAnchors(anchors);
+	}
+
 	function updateEntityDynamic(): void {
 		if (!entityGroup || !THREE.mod) return;
 		const buffers = buildEntityBuffers(bundle, grids, layout, workshop, {
@@ -1698,6 +1766,7 @@
 		}
 		updateEntityHalo();
 		updateHotspotPins();
+		emitBriefingAnchors();
 		scheduleRender();
 	}
 
@@ -1769,7 +1838,7 @@
 		updateCameraAspect();
 		updateEntityDynamic();
 		scheduleRender();
-		if (!reducedMotion && !motionPaused && !offscreenPaused) startMotionLoop();
+		if (!reducedMotion && !motionPaused && !offscreenPaused && !pausedByView) startMotionLoop();
 	}
 
 	function disposeWebGL(): void {
@@ -1889,8 +1958,8 @@
 				type: 'hidden',
 				value: document.visibilityState !== 'visible'
 			});
-			applySchedulerAction({ type: 'data-view', value: false });
-			applySchedulerAction({ type: 'animating', value: !motionPaused && !reducedMotion });
+			applySchedulerAction({ type: 'data-view', value: pausedByView });
+			applySchedulerAction({ type: 'animating', value: !motionPaused && !reducedMotion && !pausedByView });
 			canvas.addEventListener('webglcontextlost', onContextLost, false);
 			canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 			setCanvasCursor('grab');
@@ -1972,7 +2041,7 @@
 		};
 		sceneBuiltId = bundle.water_body_id;
 		scheduleRender();
-		if (!reducedMotion && !motionPaused && !offscreenPaused) startMotionLoop();
+		if (!reducedMotion && !motionPaused && !offscreenPaused && !pausedByView) startMotionLoop();
 	}
 
 	function startMotionLoop(): void {
@@ -1980,6 +2049,7 @@
 		if (
 			reducedMotion ||
 			motionPaused ||
+			pausedByView ||
 			offscreenPaused ||
 			renderMode !== 'webgl' ||
 			webglLifecycle !== 'live'
@@ -2261,40 +2331,7 @@
 		} else if (key === 'r' || key === 'R') {
 			event.preventDefault();
 			resetCamera();
-		} else if (key === '[') {
-			event.preventDefault();
-			orbitBy(-5);
-		} else if (key === ']') {
-			event.preventDefault();
-			orbitBy(5);
 		}
-	}
-
-	function toggleMotion(): void {
-		motionPaused = !motionPaused;
-		applySchedulerAction({ type: 'paused', value: motionPaused });
-		if (motionPaused) {
-			stopMotionLoop();
-			scheduleRender();
-		} else {
-			startMotionLoop();
-		}
-		interactionHint = motionPaused ? 'Hareket duraklatıldı' : 'Hareket açık';
-	}
-
-	function selectPreset(event: Event): void {
-		const target = event.currentTarget as HTMLSelectElement;
-		presetName = target.value;
-	}
-
-	function updateCutawayDepth(event: Event): void {
-		const target = event.currentTarget as HTMLInputElement;
-		cutawayDepthM = Number(target.value);
-	}
-
-	function updateWaterDelta(event: Event): void {
-		const target = event.currentTarget as HTMLInputElement;
-		waterDeltaM = Number(target.value);
 	}
 
 	$effect(() => {
@@ -2364,6 +2401,36 @@
 		}
 	});
 
+	$effect(() => {
+		const paused = pausedByView;
+		if (!ready) return;
+		applySchedulerAction({ type: 'data-view', value: paused });
+		if (paused) {
+			stopMotionLoop();
+		} else if (!reducedMotion && !motionPaused && !offscreenPaused) {
+			startMotionLoop();
+		}
+		scheduleRender();
+	});
+
+	$effect(() => {
+		const paused = motionPaused;
+		if (!ready) return;
+		applySchedulerAction({ type: 'paused', value: paused });
+		if (paused) {
+			stopMotionLoop();
+			scheduleRender();
+		} else if (!reducedMotion && !offscreenPaused && !pausedByView) {
+			startMotionLoop();
+		}
+	});
+
+	$effect(() => {
+		void selectedId;
+		if (!ready) return;
+		applyAffordanceHighlight();
+	});
+
 	onMount(() => {
 		isMobileViewport = window.innerWidth <= 768;
 		mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -2430,23 +2497,10 @@
 		disposeWebGL();
 	});
 
-	const staticLegend = $derived(
-		preset.elevation_strata.slice(0, 6).map((stratum) => ({
-			label: stratum.label_tr ?? 'Yükseklik basamağı',
-			color: stratum.color.hex
-		}))
-	);
-	const elevationScaleGradient = $derived(
-		`linear-gradient(90deg, ${preset.elevation_strata.map((stratum) => stratum.color.hex).join(', ')})`
-	);
-	const depthScaleGradient = $derived(
-		`linear-gradient(90deg, ${preset.bathymetry_strata.map((stratum) => stratum.color.hex).join(', ')})`
-	);
 </script>
 
 <section
 	class="twin-root nv-root twin-stage"
-	class:inspector-collapsed={!inspectorOpen}
 	data-testid="twin-diorama"
 	data-water-body-id={bundle.water_body_id}
 	data-scene-body-id={sceneBuiltId}
@@ -2460,6 +2514,7 @@
 	data-active-zone={activeZoneState ?? ''}
 	data-halo-visible={haloVisibleState ? 'true' : 'false'}
 	data-halo-groups={haloSceneCount}
+	data-workspace-paused={pausedByView ? 'true' : 'false'}
 >
 	<div class="twin-stage-wrap">
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -2468,7 +2523,7 @@
 			class="twin-canvas-frame"
 			bind:this={frameEl}
 			role="application"
-			aria-label="{bundle.name} ortografik-oblik teraslı kesit dioraması; ok tuşları kaydırır, artı/eksi yakınlaştırır, köşeli parantez sınırlı yörünge döndürür"
+			aria-label="{bundle.name} eğik görünümlü teraslı kesit dioraması; ok tuşları kaydırır, artı/eksi yakınlaştırır, köşeli parantez sınırlı yörünge döndürür"
 			tabindex="0"
 			data-testid="twin-stage-frame"
 			data-camera-zoom={cameraTelemetry.zoom.toFixed(2)}
@@ -2649,323 +2704,7 @@
 			{/if}
 		</div>
 
-		<div class="twin-controls lg-surface" data-testid="twin-controls">
-			<p class="controls-title">Sahne kontrolleri</p>
-			{#if hasBathymetry}
-			<div class="control-group">
-				<label class="control-label" for="twin-water-delta">
-					Keşif senaryosu — su seviyesi {waterDeltaM === 0 ? '0 m' : `${waterDeltaM} m`}
-				</label>
-				<input
-					id="twin-water-delta"
-					class="twin-slider"
-					type="range"
-					min={scenarioBounds.min}
-					max={scenarioBounds.max}
-					step={scenarioBounds.step}
-					value={waterDeltaM}
-					oninput={updateWaterDelta}
-					data-testid="twin-water-slider"
-					aria-label="Keşif senaryosu su seviyesi değişimi (metre)"
-				/>
-				<p class="control-readout nv-mono" data-testid="twin-scenario-readout">
-					<strong>keşif senaryosu</strong> (gözlem/tahmin değildir): alan
-					{scenario.areaKm2.toFixed(2)} km² (kayıp {scenario.areaLossKm2.toFixed(2)} km²) · hacim
-					{scenario.volumeKm3.toFixed(2)} km³ (kayıp %{(scenario.volumeFractionLost * 100).toFixed(1)})
-					{#if scenario.atMaxDrawdown}· seviye–alan–hacim eğrisinin sonuna ulaşıldı{/if}
-				</p>
-			</div>
-
-			<div class="control-group control-group--cutaway">
-				<label class="control-check" for="twin-cutaway-toggle">
-					<input
-						id="twin-cutaway-toggle"
-						type="checkbox"
-						checked={cutawayOn}
-						onchange={(event) => (cutawayOn = (event.currentTarget as HTMLInputElement).checked)}
-						data-testid="twin-cutaway-toggle"
-					/>
-					<span>Kesit derinlik düzlemini aç</span>
-				</label>
-				<label class="control-label" for="twin-cutaway-depth">
-					Kesit derinliği {cutawayDepthM} m
-				</label>
-				<input
-					id="twin-cutaway-depth"
-					class="twin-slider"
-					type="range"
-					min="0"
-					max={cutawayDepthMax}
-					step="0.5"
-					value={cutawayDepthM}
-					oninput={updateCutawayDepth}
-					disabled={!cutawayOn}
-					data-testid="twin-cutaway-depth"
-					aria-label="Kesit derinlik düzlemi (metre)"
-				/>
-			</div>
-			{:else}
-			<div class="control-group control-group--no-bathy" data-testid="twin-no-bathymetry">
-				<p class="control-label">Derinlik verisi</p>
-				<p class="control-readout nv-mono">
-					<strong>Ölçülmüş derinlik verisi yok</strong>: düz su yüzeyi gösterilir; kesit çanağı,
-					kesit derinlik düzlemi ve su seviyesi senaryosu devre dışıdır.
-				</p>
-			</div>
-			{/if}
-
-			<div class="control-group control-group--buttons">
-				<label class="control-label" for="twin-preset-select">Palet</label>
-				<select
-					id="twin-preset-select"
-					class="twin-select lg-pill-glass"
-					value={activePresetName}
-					onchange={selectPreset}
-					data-testid="twin-preset-select"
-				>
-					{#each presetOptions as option (option)}
-						<option value={option}>
-							{paletteLabel(option)}
-						</option>
-					{/each}
-				</select>
-				<div class="button-row" role="group" aria-label="Kamera denetimleri">
-					<button type="button" class="twin-btn lg-pill-glass" onclick={() => zoomBy(0.18)} data-testid="twin-zoom-in">Yakınlaştır +</button>
-					<button type="button" class="twin-btn lg-pill-glass" onclick={() => zoomBy(-0.18)} data-testid="twin-zoom-out">Uzaklaştır −</button>
-					<button type="button" class="twin-btn lg-pill-glass" onclick={() => orbitBy(-5)} data-testid="twin-orbit-left">Döndür ↺</button>
-					<button type="button" class="twin-btn lg-pill-glass" onclick={() => orbitBy(5)} data-testid="twin-orbit-right">Döndür ↻</button>
-					<button type="button" class="twin-btn lg-pill-glass" onclick={resetCamera} data-testid="twin-reset-camera">Görünümü sıfırla</button>
-					<button type="button" class="twin-btn lg-pill-glass" onclick={toggleMotion} data-testid="twin-motion-toggle" aria-pressed={!motionPaused}>
-						{motionPaused ? 'Hareketi başlat' : 'Hareketi duraklat'}
-					</button>
-				</div>
-				{#if interactionHint}
-					<p class="control-hint" role="status">{interactionHint}</p>
-				{/if}
-				{#if reducedMotion}
-					<p class="control-hint" data-testid="twin-reduced-motion">
-						Azaltılmış hareket tercihi açık: sahne varsayılan olarak statik.
-					</p>
-				{/if}
-			</div>
-		</div>
 	</div>
-
-	<div class="twin-gesture-wrap">
-		<div class="twin-gesture-bar lg-surface" role="region" aria-label="Sahne etkileşim ipucu">
-			<span class="gesture-copy gesture-copy--desktop">{TWIN_GESTURE_COPY.desktop}</span>
-			<span class="gesture-copy gesture-copy--touch">{TWIN_GESTURE_COPY.touch}</span>
-			<button
-				type="button"
-				class="gesture-toggle"
-				data-testid="twin-hotspot-toggle"
-				aria-pressed={hotspotsVisible}
-				aria-controls="twin-hotspot-layer"
-				onclick={toggleHotspots}
-			>
-				<span class="gesture-dot" aria-hidden="true"></span>
-				<span>{TWIN_GESTURE_COPY.toggle_label}</span>
-			</button>
-		</div>
-	</div>
-
-	<aside class="twin-side lg-workshop-panel lg-surface" aria-label="İkiz veri ve kanıt panelleri">
-		<div class="wp-head">
-			<div class="wp-title-row">
-				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-				<h2 class="wp-title">Varlık Atölyesi</h2>
-			</div>
-			<button
-				type="button"
-				class="lg-pill-glass inspector-toggle"
-				aria-expanded={inspectorOpen}
-				data-testid="twin-inspector-toggle"
-				onclick={() => (inspectorOpen = !inspectorOpen)}
-			>
-				{inspectorOpen ? 'Gizle' : 'Göster'}
-			</button>
-		</div>
-		<div class="wp-body" hidden={!inspectorOpen}>
-			<section class="twin-card" aria-labelledby="twin-entities-h">
-				<h3 id="twin-entities-h" class="twin-card-title">
-					Varlık işaretçileri · {bundle.entities.items.length}
-				</h3>
-				<p class="twin-note">
-					Yalnız paketteki gerçek kayıtlar çizilir; kanıtı olmayan varlıklar gösterilmez.
-				</p>
-				<div class="entity-buttons wp-desktop-only" role="group" aria-label="Varlık varlıkları ve kanıt kapıları">
-					{#each entityGroupsDetailed as group (group.canonicalId)}
-						<button
-							type="button"
-							class="twin-entity-btn twin-entity-card"
-							class:is-hovered={hoveredId === group.canonicalId}
-							class:is-active={selectedId === group.canonicalId}
-							aria-pressed={selectedId === group.canonicalId}
-							onclick={() => {
-								selectedId = group.canonicalId;
-								setHoveredId(group.canonicalId);
-								openEntityAt(group.firstIndex);
-							}}
-							onpointerenter={() => setHoveredId(group.canonicalId)}
-							onpointerleave={() => clearHovered(group.canonicalId)}
-							onfocus={() => setHoveredId(group.canonicalId)}
-							onblur={() => clearHovered(group.canonicalId)}
-							data-testid="twin-entity-{group.canonicalId}"
-							data-target-id={group.canonicalId}
-							data-kind="entity"
-							aria-label="{group.label} ({group.count} işaretçi) — kanıtı aç"
-						>
-							<span class="wp-thumb-box">
-								{#if group.spritePos}
-									<span
-										class="twin-sprite twin-sprite--32"
-										style={`background-position: ${group.spritePos};`}
-										aria-hidden="true"
-									></span>
-								{/if}
-							</span>
-							<span class="wp-text">
-								<span class="wp-name">{group.label}</span>
-								<span class="wp-sub">{group.sub}</span>
-							</span>
-							<span class="wp-count nv-mono entity-count">×{group.count}</span>
-							<span class="wp-chev" aria-hidden="true">›</span>
-						</button>
-					{/each}
-				</div>
-			</section>
-
-			<section class="twin-card" aria-labelledby="twin-optics-h">
-				<h3 id="twin-optics-h" class="twin-card-title">Su optiği ve kesit</h3>
-				<p class="twin-mono" data-testid="twin-optics-summary">{waterMeshSummary}</p>
-				<p class="twin-note">
-					Optik ton/berraklık paketteki gerçek pH ve tuzluluk sınırlarından türetilir; eksik Secchi/klorofil uydurulmaz.
-					{hasBathymetry
-						? 'Su yüzeyi yarı saydamdır, derinlik çanağı kesitle açılır.'
-						: 'Ölçülmüş derinlik verisi yok: kesit çanağı, kesit derinliği ve su seviyesi senaryosu gösterilmez; düz su yüzeyi çizilir.'}
-				</p>
-				<div class="evidence-actions">
-					{#each layerButtons as layer (layer.zone)}
-						<button
-							type="button"
-							class="twin-link-btn twin-layer-btn"
-							class:is-hovered={hoveredId === layer.zone}
-							class:is-active={selectedId === layer.zone}
-							data-testid={layer.testid}
-							data-target-id={layer.zone}
-							data-kind="layer"
-							id={layer.spec.layer_button_id}
-							onclick={() => {
-								selectedId = layer.zone;
-								setHoveredId(layer.zone);
-								onEvidence(layerButtonRequest(layer.zone));
-							}}
-							onpointerenter={() => setHoveredId(layer.zone)}
-							onpointerleave={() => clearHoveredZone(layer.zone)}
-							onfocus={() => setHoveredId(layer.zone)}
-							onblur={() => clearHoveredZone(layer.zone)}
-						>
-							<span class="wp-layer-icon" aria-hidden="true">
-								{#if layer.zone === 'water_surface'}
-									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /></svg>
-								{:else if layer.zone === 'terrain_contour'}
-									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 18 6-9 4 5 3-4 5 8Z" /></svg>
-								{:else if layer.zone === 'geological_cutaway'}
-									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 8 12 13 3 8 12 3" /><polyline points="3 13 12 18 21 13" /><polyline points="3 17 12 22 21 17" /></svg>
-								{:else}
-									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21" /><polyline points="8 7 12 3 16 7" /><polyline points="8 17 12 21 16 17" /></svg>
-								{/if}
-							</span>
-							<span class="wp-text">
-								<span class="wp-name">{layer.spec.label_tr}</span>
-								<span class="wp-sub">{layer.sub} · {layer.sourceCount} kaynak</span>
-							</span>
-							<span class="wp-chev" aria-hidden="true">›</span>
-						</button>
-					{/each}
-				</div>
-			</section>
-
-			<section class="twin-card" aria-labelledby="twin-legend-h">
-				<h3 id="twin-legend-h" class="twin-card-title">Ölçek ve lejant</h3>
-				<div class="scale-bars" data-testid="twin-metric-scales">
-					<p class="scale-line nv-mono">
-						<b>Yatay ölçek:</b> {(layout.widthM / 1000).toFixed(1)} × {(layout.heightM / 1000).toFixed(1)} km ·
-						yükseklik ölçeği ×{layout.verticalExaggeration.toFixed(1)}
-					</p>
-					<p class="scale-line nv-mono">
-						<b>Yükseklik:</b> {Math.round(bundle.terrain.elevation_min_m)}–{Math.round(bundle.terrain.elevation_max_m)} m
-						(su üstü +{Math.round(grids.reliefAboveWaterM)} m; aralık {bundle.contour_interval_m} m)
-					</p>
-					<div class="scale-bar" style:background={elevationScaleGradient} aria-hidden="true"></div>
-					{#if hasBathymetry}
-						<p class="scale-line nv-mono">
-							<b>Derinlik:</b> 0–{Math.round(bundle.bathymetry.max_depth_m ?? 0)} m
-							({bundle.bathymetry.status === 'marine_bathymetry_matched'
-								? 'deniz tabanı derinlik haritası (raster kaynak)'
-								: bundle.bathymetry.status === 'modeled_fallback' ||
-									  bundle.bathymetry.is_modeled ||
-									  bundle.bathymetry.status === 'globathy_matched'
-									? 'modellenmiş derinlik haritası'
-									: 'derinlik verisi'})
-						</p>
-						<div class="scale-bar" style:background={depthScaleGradient} aria-hidden="true"></div>
-					{:else}
-						<p class="scale-line nv-mono" data-testid="twin-no-bathymetry-scale">
-							<b>Derinlik:</b> ölçülmüş derinlik verisi yok
-						</p>
-					{/if}
-				</div>
-				<ul class="legend-list">
-					{#each staticLegend as item (item.label)}
-						<li><span class="legend-swatch" style:background={item.color}></span>{item.label}</li>
-					{/each}
-					<li><span class="legend-swatch" style:background={optics.preset.surface.hex}></span>su yüzeyi</li>
-					<li>
-						<span class="legend-swatch" style:background={preset.cutaway_plinth.face_left?.hex ?? '#0b1a22'}></span
-						>jeolojik kesit duvarı{archetypeLabel ? ` · ${archetypeLabel}` : ''}{representationLabel ? ` (${representationLabel})` : ''}
-					</li>
-				</ul>
-			</section>
-
-			<a class="lg-pill-primary wp-cta" href="/sular/{bundle.water_body_id}">
-				<span>Bilimsel dosyaya git →</span>
-			</a>
-		</div>
-		<div class="wp-mobile-strip" data-testid="wp-mobile-strip" aria-label="Hızlı varlık seçici">
-			{#each entityGroupsDetailed as group (group.canonicalId)}
-				<button
-					type="button"
-					class="twin-entity-card mob-chip"
-					class:is-active={selectedId === group.canonicalId}
-					data-testid="twin-mobile-entity-{group.canonicalId}"
-					data-target-id={group.canonicalId}
-					data-kind="entity"
-					aria-label="{group.label} ({group.sourceCount} kaynak) — kanıtı aç"
-					onclick={() => {
-						selectedId = group.canonicalId;
-						setHoveredId(group.canonicalId);
-						openEntityAt(group.firstIndex);
-					}}
-				>
-					<span class="wp-thumb-box">
-						{#if group.spritePos}
-							<span
-								class="twin-sprite twin-sprite--28"
-								style={`background-position: ${group.spritePos};`}
-								aria-hidden="true"
-							></span>
-						{/if}
-					</span>
-					<span class="wp-text">
-						<span class="wp-name">{group.label}</span>
-						<span class="wp-sub">{group.sourceCount} kaynak</span>
-					</span>
-					<span class="wp-chev" aria-hidden="true">›</span>
-				</button>
-			{/each}
-		</div>
-	</aside>
 </section>
 
 <style>
@@ -3057,363 +2796,5 @@
 		font-size: 12.5px;
 		text-align: center;
 		z-index: 5;
-	}
-	.twin-controls {
-		position: fixed;
-		left: 24px;
-		bottom: 24px;
-		width: 336px;
-		max-height: min(236px, calc(100dvh - var(--lg-nav-clearance) - 48px));
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scroll-padding-block: 8px;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(255, 255, 255, 0.34) transparent;
-		z-index: 20;
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-		padding: 14px 16px;
-		border-radius: var(--lg-radius-card);
-		background: var(--lg-glass-nav-fill);
-		color: var(--lg-text-1);
-	}
-	.controls-title {
-		margin: 0;
-		font-family: var(--lg-font-mono);
-		font-size: 10.5px;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--lg-text-muted);
-	}
-	.control-group {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		min-width: 0;
-	}
-	.control-label {
-		display: block;
-		color: var(--lg-text-2);
-		font-family: var(--lg-font-body);
-		font-size: 11px;
-		line-height: 1.35;
-	}
-	.twin-slider {
-		width: 100%;
-		min-height: 44px;
-		height: 44px;
-		accent-color: var(--lg-chart-line);
-	}
-	.control-readout,
-	.control-hint {
-		margin: 0;
-		color: var(--lg-text-muted);
-		font-family: var(--lg-font-body);
-		font-size: 10.5px;
-		line-height: 1.4;
-	}
-	.control-readout strong {
-		color: var(--lg-text-1);
-	}
-	.control-check {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		min-height: 44px;
-		color: var(--lg-text-1);
-		font-size: 12px;
-	}
-	.control-check input {
-		width: 20px;
-		height: 20px;
-		accent-color: var(--lg-chart-line);
-	}
-	.button-row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		margin-top: 4px;
-	}
-	.twin-btn,
-	.twin-link-btn,
-	.twin-select {
-		min-height: 44px;
-		border-radius: var(--lg-radius-pill);
-		color: var(--lg-text-1);
-		font-family: var(--lg-font-body);
-		font-size: 11.5px;
-		padding: 8px 11px;
-		cursor: pointer;
-		text-align: left;
-	}
-	.twin-entity-btn {
-		min-height: 48px;
-		border: 1px solid var(--twin-card-border);
-		border-radius: 14px;
-		background: var(--twin-card-bg);
-		color: var(--lg-text-1);
-		font-family: var(--lg-font-body);
-		font-size: 12px;
-		padding: 7px 10px;
-		cursor: pointer;
-		text-align: left;
-		box-shadow: none;
-		transition: transform var(--lg-dur-fast) var(--lg-ease-spring),
-			background-color var(--lg-dur-fast) var(--lg-ease-spring),
-			border-color var(--lg-dur-fast) var(--lg-ease-spring),
-			box-shadow var(--lg-dur-fast) var(--lg-ease-spring);
-	}
-	.twin-entity-btn:hover,
-	.twin-entity-btn.is-hovered {
-		background: var(--twin-card-bg-hover);
-		border-color: var(--twin-halo-inner);
-		transform: translate3d(0, -1px, 0);
-		box-shadow: 0 0 0 1px var(--twin-halo-glow);
-	}
-	.twin-entity-btn.is-active {
-		background: var(--twin-card-bg-active);
-		border-color: var(--twin-card-border-active);
-		box-shadow: 0 0 0 2px var(--twin-halo-glow);
-	}
-	.twin-select {
-		width: 100%;
-	}
-	.twin-select option {
-		color: #052c3e;
-	}
-	.twin-side {
-		position: fixed;
-		top: var(--lg-nav-clearance);
-		right: 24px;
-		width: 312px;
-		max-height: calc(100dvh - var(--lg-nav-clearance) - 120px);
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(255, 255, 255, 0.34) transparent;
-		z-index: 20;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		padding: 18px;
-		border-radius: var(--lg-radius-card);
-		background: var(--lg-glass-nav-fill);
-		color: var(--lg-text-1);
-	}
-	.wp-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 8px;
-	}
-	.wp-title-row {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-	.wp-title {
-		margin: 0;
-		font-size: 15px;
-		font-weight: 600;
-		color: var(--lg-text-1);
-	}
-	.inspector-toggle {
-		min-height: 44px;
-		padding: 0 12px;
-		font-size: 12px;
-	}
-	.wp-body {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-	.wp-body[hidden] {
-		display: none;
-	}
-	.twin-card {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		padding: 12px;
-		border-radius: var(--lg-radius-md);
-		background: var(--lg-glass-row-bg);
-		border: 1px solid var(--lg-glass-row-border);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-	}
-	.twin-card-title {
-		margin: 0;
-		font-family: var(--lg-font-body);
-		font-size: 12px;
-		font-weight: 600;
-		color: var(--lg-text-1);
-	}
-	.twin-mono,
-	.twin-note,
-	.scale-line {
-		margin: 0;
-		font-size: 11px;
-		line-height: 1.45;
-		color: var(--lg-text-2);
-		overflow-wrap: anywhere;
-	}
-	.twin-note {
-		color: var(--lg-text-muted);
-	}
-	.evidence-actions {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-	.twin-link-btn {
-		width: 100%;
-	}
-	.twin-link-btn.twin-layer-btn {
-		min-height: 44px;
-		padding: 6px 10px;
-		border-radius: 14px;
-		border: 1px solid var(--twin-card-border);
-		background: var(--twin-card-bg);
-		color: var(--lg-text-1);
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		font-size: 12px;
-		box-shadow: none;
-	}
-	.twin-link-btn.twin-layer-btn:hover,
-	.twin-link-btn.twin-layer-btn.is-hovered {
-		background: var(--twin-card-bg-hover);
-		border-color: var(--twin-halo-inner);
-		transform: translate3d(0, -1px, 0);
-		box-shadow: 0 0 0 1px var(--twin-halo-glow);
-	}
-	.twin-link-btn.twin-layer-btn.is-active {
-		background: var(--twin-card-bg-active);
-		border-color: var(--twin-card-border-active);
-		box-shadow: 0 0 0 2px var(--twin-halo-glow);
-	}
-	.legend-list {
-		list-style: none;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 5px 8px;
-		padding: 0;
-		margin: 0;
-		font-size: 10.5px;
-		color: var(--lg-text-2);
-	}
-	.legend-list li {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		min-width: 0;
-	}
-	.legend-swatch {
-		width: 12px;
-		height: 12px;
-		flex: none;
-		border-radius: 3px;
-	}
-	.scale-bars {
-		padding: 8px;
-		border-radius: var(--lg-radius-sm);
-		background: var(--lg-glass-row-bg);
-		border: 1px solid var(--lg-glass-row-border);
-	}
-	.scale-bar {
-		height: 7px;
-		margin: 0 0 6px;
-		border-radius: 9999px;
-	}
-	.entity-buttons {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		overflow: visible;
-	}
-	.twin-entity-btn {
-		display: flex;
-		align-items: center;
-		justify-content: flex-start;
-		gap: 10px;
-		width: 100%;
-		padding: 7px 10px;
-		font-size: 12px;
-		font-weight: 600;
-	}
-	.entity-count {
-		flex: none;
-		color: var(--lg-text-muted);
-	}
-	.wp-cta {
-		width: 100%;
-		font-size: 13px;
-		text-decoration: none;
-	}
-	@media (max-width: 1024px) {
-		.twin-root {
-			height: auto;
-		}
-		.twin-stage-wrap {
-			position: relative;
-			inset: auto;
-			flex-direction: column;
-		}
-		.twin-canvas-frame {
-			position: relative;
-			inset: auto;
-			width: 100%;
-			height: 46dvh;
-			min-height: 300px;
-			border-radius: var(--lg-radius-card);
-		}
-		.twin-side {
-			position: relative;
-			top: auto;
-			right: auto;
-			width: auto;
-			max-height: none;
-			margin: 12px var(--lg-gutter-mobile);
-			overflow: visible;
-		}
-		.twin-controls {
-			position: relative;
-			left: auto;
-			bottom: auto;
-			width: auto;
-			max-height: none;
-			margin: 12px var(--lg-gutter-mobile) 96px;
-			overflow: visible;
-		}
-	}
-	@media (max-width: 640px) {
-		.legend-list {
-			grid-template-columns: 1fr;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.twin-btn,
-		.twin-link-btn,
-		.twin-entity-btn {
-			transition: none;
-		}
-	}
-	@media (prefers-reduced-transparency: reduce) {
-		.twin-side,
-		.twin-controls {
-			background: var(--lg-glass-solid-fallback);
-			backdrop-filter: none;
-			-webkit-backdrop-filter: none;
-		}
-	}
-	@media (forced-colors: active) {
-		.twin-side,
-		.twin-controls,
-		.twin-card {
-			background: Canvas;
-			color: CanvasText;
-			border: 2px solid ButtonText;
-		}
 	}
 </style>
