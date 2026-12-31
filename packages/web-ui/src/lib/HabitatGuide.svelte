@@ -6,7 +6,7 @@
 		habitatFilterLabel,
 		type HabitatLayerFilter
 	} from '$lib/ux';
-	import { entityKindLabel, entityZoneLabel, hasBannedJargon } from '$lib/copy';
+	import { entityKindLabel, entityZoneLabel, habitatBadgeLabel, hasBannedJargon } from '$lib/copy';
 	import { dictionaryFor, formatMessage, locale } from '$lib/i18n';
 
 	/**
@@ -132,8 +132,8 @@
 						<span class="card-name">{habitatEntityName(entity, $locale)}</span>
 						{#if entity.scientific_name && !hasBannedJargon(entity.scientific_name)}
 							<span class="card-latin">{entity.scientific_name}</span>
-						{:else if entity.badge_label && !hasBannedJargon(entity.badge_label)}
-							<span class="card-latin">{entity.badge_label}</span>
+						{:else if entity.badge_label && !hasBannedJargon(habitatBadgeLabel(entity.badge_label, entity.kind, $locale))}
+							<span class="card-latin">{habitatBadgeLabel(entity.badge_label, entity.kind, $locale)}</span>
 						{/if}
 						<span class="card-meta lg-mono">
 							{#if entity.evidence_count != null}

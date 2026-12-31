@@ -1085,15 +1085,46 @@ export function twinArchetypePluralLabel(archetype: TwinArchetype, locale: Local
 	return tIn(locale, `twinArchetypePlurals.${archetype}` as DictionaryKey);
 }
 
-/** Declared Turkish section/reach name from section_metadata (or null). */
-export function twinSectionName(section: TwinSectionMetadata | null | undefined): string | null {
+const SECTION_NAME_KEYS: Record<string, DictionaryKey> = {
+	'Sakarya Nehri — Adapazarı alüvyal taşkın ovası kesiti': 'twinSections.21',
+	'Gediz Nehri — Manisa ovası alüvyal kesiti': 'twinSections.23',
+	'Karadeniz — Sinop/Samsun kıyı şelfi kesiti': 'twinSections.31',
+	'Akdeniz — Antalya/Finike falez-deniz şelfi kesiti': 'twinSections.32',
+	'Ege Denizi — İzmir/Karaburun-Foça kayalık yarımada ve şelf kesiti': 'twinSections.33',
+	'Marmara Denizi — Çınarcık/İzmit şelfi-oluk kesiti': 'twinSections.34',
+	'Atatürk Barajı — tam havza': 'twinSections.35',
+	'Keban Barajı — tam havza': 'twinSections.36',
+	'Göksu Deltası — Akgöl lagün ve sazlık mozaiği': 'twinSections.41',
+	'Kızılırmak Deltası — Bafra lagün ve sulak alan mozaiği': 'twinSections.42',
+	'Gediz Deltası — Ragıppaşa lagün ve tuzlu bataklık mozaiği': 'twinSections.43',
+	'Fırat — Keban girişi vadi koridoru kesiti': 'twinSections.67',
+	'Gölbaşı Gölü — tam havza': 'twinSections.2950',
+	'Sücüllü Baraj Gölü — tam havza': 'twinSections.3434',
+	'Demirköprü Baraj Gölü — tam havza': 'twinSections.3479',
+	'Eymir Gölü — tam havza': 'twinSections.3689',
+	'Almus Baraj Gölü — tam havza': 'twinSections.4090',
+	'Bolluk Gölü — sulak alan mozaiği': 'twinSections.4244',
+	'Çakıl Göleti — tam havza': 'twinSections.4820',
+	'Taşoluk Baraj Gölü — tam havza': 'twinSections.4822',
+	'Derince Baraj Gölü — tam havza': 'twinSections.4872',
+	'Tahtalı Baraj Gölü — tam havza': 'twinSections.4998'
+};
+
+/** Declared section/reach name from section_metadata, localized (or null). */
+export function twinSectionName(
+	section: TwinSectionMetadata | null | undefined,
+	locale: Locale = 'tr'
+): string | null {
 	if (!section) return null;
 	const name =
 		section.name_tr?.trim() ||
 		section.reach_name_tr?.trim() ||
 		section.section_name_tr?.trim() ||
 		'';
-	return name || null;
+	if (!name) return null;
+	if (locale === 'tr') return name;
+	const key = SECTION_NAME_KEYS[name];
+	return tIn(locale, key ?? 'twin.sectionFallback');
 }
 
 function validateSectionMetadata(

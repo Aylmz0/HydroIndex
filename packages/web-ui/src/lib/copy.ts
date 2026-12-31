@@ -165,6 +165,29 @@ export function entityKindLabel(
 	return tIn(locale, key ?? 'entityKinds.feature');
 }
 
+
+/** Localized labels for habitat badge_label strings returned by the read-only API. */
+const HABITAT_BADGE_KEYS: Record<string, DictionaryKey> = {
+	'Ölçüm şamandırası': 'habitatBadge.measurementBuoy',
+	'Literatür': 'habitatBadge.literature',
+	'Gözlem kaydı': 'habitatBadge.observation',
+	'Gözlem kaydı + Literatür': 'habitatBadge.observationLiterature',
+	'Habitat öğesi': 'habitatBadge.habitatElement',
+	'Karakteristik olgu': 'habitatBadge.characteristicPhenomenon'
+};
+
+export function habitatBadgeLabel(
+	label: string | null | undefined,
+	kind: string | null | undefined,
+	locale: Locale = 'tr'
+): string {
+	const raw = label?.trim() ?? '';
+	if (!raw) return '';
+	const key = HABITAT_BADGE_KEYS[raw];
+	if (key) return tIn(locale, key);
+	return locale === 'en' ? entityKindLabel(kind, locale) : raw;
+}
+
 /** Human labels for habitat depth zones returned by the read-only API. */
 const ENTITY_ZONE_KEYS: Record<string, DictionaryKey> = {
 	shore_air: 'habitatZones.shore_air',

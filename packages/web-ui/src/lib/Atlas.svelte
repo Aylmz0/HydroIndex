@@ -299,7 +299,7 @@
 					el.setAttribute('aria-hidden', 'true');
 					el.innerHTML = `<span class="flagship-dot"></span><span class="flagship-label"></span>`;
 					const label = el.querySelector('.flagship-label');
-					if (label) label.textContent = body.name_tr;
+					if (label) label.textContent = waterBodyName(body, $locale);
 					markerEls.push(el);
 					markers.push(new maplibregl.Marker({ element: el }).setLngLat([body.lon, body.lat]).addTo(activeMap));
 				}

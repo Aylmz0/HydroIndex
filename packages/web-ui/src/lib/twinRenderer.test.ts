@@ -31,6 +31,7 @@ import {
 	defaultPresetName,
 	entityApplicableToArchetype,
 	entityOrientation,
+	elevationStratumLabel,
 	marchingSquaresSegments,
 	parseHexColor,
 	resolvePalettePreset,
@@ -847,6 +848,58 @@ test('entity gate notes and provenance rows are visitor-safe across all 52 bundl
 		}
 		for (const gap of entityGapRows(bundle)) {
 			assert.equal(hasBannedJargon(`${gap.reason} ${gap.status} ${gap.rule}`), false, `${lake.file} gap leaked`);
+		}
+	}
+});
+
+
+test('EN and TR elevation legend labels are localized from typed stratum keys', async () => {
+	const preset = resolvePalettePreset(palettes, 'daylight_imhof');
+	const en = preset.elevation_strata.slice(0, 6).map((stratum) => elevationStratumLabel(stratum, 'en'));
+	const tr = preset.elevation_strata.slice(0, 6).map((stratum) => elevationStratumLabel(stratum, 'tr'));
+	assert.deepEqual(en, [
+		'Shoreline Belt',
+		'Shore / Wetland',
+		'Anatolian Steppe',
+		'Montane Conifer Forest',
+		'Karstic Limestone Belt',
+		'Volcanic Basalt & Tuff'
+	]);
+	assert.deepEqual(tr, [
+		'Kıyı Şeridi',
+		'Kıyı / Sulak Alan',
+		'Anadolu Bozkırı',
+		'İğne Yapraklı Orman',
+		'Karstik Kireçtaşı',
+		'Volkanik Bazalt & Tüf'
+	]);
+	const bundle = bundles.get(1)!;
+	const grids = await decodeTwinGrids(bundle);
+	const layout = computeTwinLayout(bundle, grids);
+	const diagramEn = buildFallbackDiagram(bundle, grids, layout, preset, workshop, { waterDeltaM: 0, locale: 'en' });
+	const diagramTr = buildFallbackDiagram(bundle, grids, layout, preset, workshop, { waterDeltaM: 0, locale: 'tr' });
+	assert.deepEqual(diagramEn.legend.slice(0, 6).map((entry) => entry.label), en);
+	assert.deepEqual(diagramTr.legend.slice(0, 6).map((entry) => entry.label), tr);
+});
+
+test('EN geology drawer localizes section metadata, declaration and representation for coastal, delta and river twins', () => {
+	for (const [id, sectionName, representation] of [
+		[32, 'Mediterranean — Antalya/Finike cliff-sea shelf section', 'Representative Coastal Shelf Section'],
+		[42, 'Kızılırmak Delta — Bafra lagoon and wetland mosaic', 'Delta Mosaic'],
+		[67, 'Euphrates — Keban inlet river-corridor section', 'Representative River Reach'],
+		[35, 'Atatürk Reservoir — full lake area', 'Full Lake Area']
+	] as const) {
+		const bundle = parseTwinBundle(readJson(`twin/lake-${id}.json`));
+		const request = buildGeologyRequest(bundle, 'en');
+		assert.equal(request.kind, 'rows');
+		if (request.kind === 'rows') {
+			const note = request.note ?? '';
+			assert.ok(note.includes('Section representation:'), `lake ${id} label`);
+			assert.ok(note.includes(representation), `lake ${id} representation`);
+			assert.ok(note.includes(`Section: ${sectionName}`), `lake ${id} section name`);
+			assert.ok(!note.includes('Temsili'), `lake ${id} no Turkish declaration`);
+			assert.ok(!note.includes('Delta mozaiği'), `lake ${id} no Turkish delta label`);
+			assert.ok(!note.includes('Tam çanak'), `lake ${id} no Turkish full-basin label`);
 		}
 	}
 });

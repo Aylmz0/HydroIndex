@@ -11,7 +11,7 @@
 
 import { hasTwinBathymetry } from './twinSchema.ts';
 import { formatInteger } from './i18n/format.ts';
-import { formatMessage, tIn, type Locale } from './i18n/dictionary.ts';
+import { formatMessage, tIn, type DictionaryKey, type Locale } from './i18n/dictionary.ts';
 import type {
 	DecodedTwinGrids,
 	TwinBundle,
@@ -70,6 +70,27 @@ export const TWIN_CONTOUR_LAND_ALPHA = 0.78;
 export const TWIN_CONTOUR_WATER_ALPHA = 0.88;
 export const TWIN_MAX_CONTOUR_LEVELS = 64;
 export const TWIN_MAX_CONTOUR_SEGMENTS = 60000;
+const TERRAIN_STRATUM_KEYS: Record<string, DictionaryKey> = {
+	littoral_shore: 'terrainStrata.littoral_shore',
+	riparian_wetland: 'terrainStrata.riparian_wetland',
+	anatolian_steppe: 'terrainStrata.anatolian_steppe',
+	conifer_montane: 'terrainStrata.conifer_montane',
+	karst_limestone_belt: 'terrainStrata.karst_limestone_belt',
+	volcanic_basalt_tuff: 'terrainStrata.volcanic_basalt_tuff',
+	alpine_ridge: 'terrainStrata.alpine_ridge',
+	summit_snow: 'terrainStrata.summit_snow'
+};
+
+/** Locale-aware elevation/legend label for a terrain stratum id. */
+export function elevationStratumLabel(
+	stratum: { id: string; label_tr?: string | null },
+	locale: Locale = 'tr'
+): string {
+	const key = TERRAIN_STRATUM_KEYS[stratum.id];
+	if (key) return tIn(locale, key);
+	return locale === 'tr' ? (stratum.label_tr ?? stratum.id) : stratum.id;
+}
+
 export const TWIN_HONESTY_NOTE = tIn('tr', 'honesty.sceneNote');
 
 export function twinHonestyNote(locale: Locale = 'tr'): string {
@@ -1491,7 +1512,7 @@ export function buildFallbackDiagram(
 		}
 	}
 	const legend = [
-		...preset.elevation_strata.slice(0, 6).map((s) => ({ label: s.label_tr ?? s.id, color: s.color.hex })),
+		...preset.elevation_strata.slice(0, 6).map((s) => ({ label: elevationStratumLabel(s, locale), color: s.color.hex })),
 		{ label: tIn(locale, 'twinOptics.legendWater'), color: rgbToHex(waterRgb) }
 	];
 	return { cells, entities, legend, width, height };

@@ -227,11 +227,11 @@
 		>();
 		bundle.entities.items.forEach((item, index) => {
 			const existing = map.get(item.canonical_id);
-			let label = workshop.entities.find((entry) => entry.id === item.canonical_id)?.name_tr ?? item.canonical_id;
+			let label = $locale === 'en' ? tIn($locale, 'copy.entityFallback') : (workshop.entities.find((entry) => entry.id === item.canonical_id)?.name_tr ?? item.canonical_id);
 			try {
 				label = entityName(item.canonical_id as CanonicalEntityId, $locale);
 			} catch {
-				label = workshop.entities.find((entry) => entry.id === item.canonical_id)?.name_tr ?? item.canonical_id;
+				label = $locale === 'en' ? tIn($locale, 'copy.entityFallback') : (workshop.entities.find((entry) => entry.id === item.canonical_id)?.name_tr ?? item.canonical_id);
 			}
 			if (existing) existing.count += 1;
 			else
@@ -282,7 +282,7 @@
 		if (target.kind === 'entity') {
 			const ws = workshopById.get(target.id);
 			let name =
-				ws?.name_tr ??
+				($locale === 'en' ? tIn($locale, 'copy.entityFallback') : ws?.name_tr) ??
 				bundle.entities.items.find((item) => item.canonical_id === target.id)?.canonical_id ??
 				target.id;
 			try {

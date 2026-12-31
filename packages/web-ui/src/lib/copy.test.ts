@@ -29,6 +29,7 @@ import {
 	gateEvidenceTypeLabel,
 	gateRuleSummaryLabel,
 	gateStatusLabel,
+	habitatBadgeLabel,
 	hasBannedJargon,
 	layerLabel,
 	matchMethodLabel,
@@ -173,4 +174,15 @@ test('new evidence label helpers stay visitor-safe', () => {
 	}
 	assert.equal(gateRuleSummaryLabel(''), null);
 	assert.equal(gateRuleSummaryLabel(null), null);
+});
+
+
+test('habitat badge labels localize API Turkish badges and fall back to the entity kind', () => {
+	assert.equal(habitatBadgeLabel('Ölçüm şamandırası', 'environment', 'en'), 'Measurement buoy');
+	assert.equal(habitatBadgeLabel('Habitat öğesi', 'feature', 'en'), 'Habitat element');
+	assert.equal(habitatBadgeLabel('Gözlem kaydı + Literatür', 'taxon', 'en'), 'Observation record + Literature');
+	assert.equal(habitatBadgeLabel('Karakteristik olgu', 'trait', 'en'), 'Characteristic phenomenon');
+	assert.equal(habitatBadgeLabel('Habitat öğesi', 'feature', 'tr'), 'Habitat öğesi');
+	assert.equal(habitatBadgeLabel('Bilinmeyen etiket', 'feature', 'en'), 'Habitat Element');
+	assert.equal(habitatBadgeLabel('', 'feature', 'en'), '');
 });

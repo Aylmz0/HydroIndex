@@ -367,7 +367,7 @@ export function buildContradictionRequest(bundle: TwinBundle, locale: Locale = '
 	);
 	return {
 		kind: 'rows',
-		title: formatMessage('evidence.conflictTitle', locale, { name: bundle.name }),
+		title: formatMessage('evidence.conflictTitle', locale, { name: twinBundleName(bundle, locale) }),
 		rows,
 		conflict: true,
 		note: formatMessage('evidence.conflictNote', locale, {
@@ -391,7 +391,7 @@ export function buildWaterRequest(bundle: TwinBundle, locale: Locale = 'tr'): Dr
 	if (chem?.salinity_quote_ppt_max != null) bits.push(formatMessage('evidence.waterSalinity', locale, { value: chem.salinity_quote_ppt_max }));
 	return {
 		kind: 'rows',
-		title: formatMessage('evidence.waterTitle', locale, { name: bundle.name }),
+		title: formatMessage('evidence.waterTitle', locale, { name: twinBundleName(bundle, locale) }),
 		rows,
 		note: formatMessage('evidence.waterNote', locale, {
 			bits: bits.join(' · ') || tIn(locale, 'evidence.waterBitsMissing')
@@ -406,7 +406,7 @@ export function buildTerrainRequest(bundle: TwinBundle, locale: Locale = 'tr'): 
 	];
 	return {
 		kind: 'rows',
-		title: formatMessage('twinEvidence.terrainTitle', locale, { name: bundle.name }),
+		title: formatMessage('twinEvidence.terrainTitle', locale, { name: twinBundleName(bundle, locale) }),
 		rows,
 		note: formatMessage('twinEvidence.terrainNote', locale, {
 			interval: fmtNumber(bundle.contour_interval_m, 2, locale)
@@ -470,21 +470,21 @@ export function buildGeologyRequest(bundle: TwinBundle, locale: Locale = 'tr'): 
 		, locale)
 	];
 	const section = bundle.section_metadata;
-	const sectionName = twinSectionName(section);
+	const sectionName = twinSectionName(section, locale);
 	const sectionNote =
 		section && sectionName
 			? formatMessage('twinEvidence.sectionNote', locale, {
 					section: sectionName,
 					span: fmtNumber(section.span_km, 2, locale),
-					declaration: section.declaration_tr
+					declaration: twinRepresentationLabelFor(bundle.representation_mode, locale)
 				})
 			: '';
 	const mode = bundle.representation_mode ?? 'full_basin';
-	const declared = bundle.representation_label_tr ?? twinRepresentationLabelFor(mode, locale);
+	const declared = twinRepresentationLabelFor(mode, locale);
 	return {
 		kind: 'rows',
 		title: formatMessage('twinEvidence.geologyTitle', locale, {
-			name: bundle.name,
+			name: twinBundleName(bundle, locale),
 			archetype: twinArchetypeLabel(bundle.archetype, locale)
 		}),
 		rows,
@@ -541,7 +541,7 @@ export function buildBathymetryRequest(bundle: TwinBundle, locale: Locale = 'tr'
 	if (!hasBathy) {
 		return {
 			kind: 'rows',
-			title: formatMessage('twinEvidence.noBathyTitle', locale, { name: bundle.name }),
+			title: formatMessage('twinEvidence.noBathyTitle', locale, { name: twinBundleName(bundle, locale) }),
 			rows,
 			note: tIn(locale, 'twinEvidence.noBathyNote')
 		};
@@ -564,7 +564,7 @@ export function buildBathymetryRequest(bundle: TwinBundle, locale: Locale = 'tr'
 			: '';
 	return {
 		kind: 'rows',
-		title: formatMessage('twinEvidence.bathyTitle', locale, { name: bundle.name }),
+		title: formatMessage('twinEvidence.bathyTitle', locale, { name: twinBundleName(bundle, locale) }),
 		rows,
 		note: formatMessage('twinEvidence.bathyFinalNote', locale, {
 			model: modelNote,
@@ -576,6 +576,11 @@ export function buildBathymetryRequest(bundle: TwinBundle, locale: Locale = 'tr'
 	};
 }
 
+function twinBundleName(bundle: TwinBundle, locale: Locale): string {
+	if (locale === 'en' && bundle.name_en && bundle.name_en.trim()) return bundle.name_en;
+	return bundle.name;
+}
+
 function localizedEntityName(item: TwinEntityItem, workshop: TwinWorkshopEntity | undefined, locale: Locale): string {
 	try {
 		const name = entityName(item.canonical_id as CanonicalEntityId, locale);
@@ -583,7 +588,7 @@ function localizedEntityName(item: TwinEntityItem, workshop: TwinWorkshopEntity 
 	} catch {
 		/* legacy id not in the v4 atlas: fall back to manifest/name */
 	}
-	return workshop?.name_tr ?? guildLabel(item.guild, locale);
+	return locale === 'en' ? tIn(locale, 'copy.entityFallback') : (workshop?.name_tr ?? guildLabel(item.guild, locale));
 }
 
 function localizedEntityDescription(item: TwinEntityItem, workshop: TwinWorkshopEntity | undefined, locale: Locale): string | null {
@@ -592,8 +597,9 @@ function localizedEntityDescription(item: TwinEntityItem, workshop: TwinWorkshop
 			const description = entityShortDescription(item.canonical_id as CanonicalEntityId, locale);
 			if (description) return description;
 		} catch {
-			/* fall through to manifest */
+			/* no English manifest description for legacy ids */
 		}
+		return null;
 	}
 	return workshop?.short_desc_tr ?? null;
 }

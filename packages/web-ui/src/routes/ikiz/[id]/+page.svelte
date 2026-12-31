@@ -58,7 +58,8 @@
 	} from '$lib/evidence';
 	import {
 		computeTwinLayout,
-		defaultPresetName
+		defaultPresetName,
+		elevationStratumLabel
 	} from '$lib/twinRenderer';
 	import {
 		TWIN_SEASONS,
@@ -292,7 +293,7 @@
 	const seasonProfile = $derived(resolveSeasonProfile(season));
 	const seasonCue = $derived($locale === 'en' ? seasonProfile.cue_en : seasonProfile.cue_tr);
 	const representationLabel = $derived(twinRepresentationLabelFor(bundle?.representation_mode, $locale));
-	const sectionName = $derived(twinSectionName(bundle?.section_metadata));
+	const sectionName = $derived(twinSectionName(bundle?.section_metadata, $locale));
 	const shorelineLabel = $derived(
 		bundle ? shorelineText(bundle.shoreline.source, $locale) : shorelineText(null, $locale)
 	);
@@ -395,7 +396,7 @@
 	const staticLegend = $derived(
 		activePreset
 			? activePreset.elevation_strata.slice(0, 6).map((stratum) => ({
-					label: stratum.label_tr ?? messages['twin.elevationStep'],
+					label: elevationStratumLabel(stratum, $locale),
 					color: stratum.color.hex
 				}))
 			: []
@@ -456,7 +457,7 @@
 				try {
 					label = entityName(group.canonicalId as CanonicalEntityId, $locale);
 				} catch (error) {
-					label = group.ws?.name_tr ?? group.canonicalId;
+					label = $locale === 'en' ? tIn($locale, 'copy.entityFallback') : (group.ws?.name_tr ?? group.canonicalId);
 					void error;
 				}
 				const guild = group.ws
