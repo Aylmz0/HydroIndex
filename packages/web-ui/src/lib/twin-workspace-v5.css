@@ -1093,7 +1093,8 @@ body.twin-panel-dragging {
   .twin-page {
     --twin-panel-width: clamp(250px, calc((100vw - 350px) / 2), 340px);
   }
-  .twin-util-group {
+  .twin-util-group,
+  .twin-mode-bar > .sd-sep {
     display: none;
   }
 }
@@ -1118,7 +1119,8 @@ body.twin-panel-dragging {
   .twin-season-dock.twin-bottom-dock > .twin-controls-dock,
   .twin-season-dock.twin-bottom-dock > .twin-season-switcher,
   .twin-season-dock.twin-bottom-dock > .slice-readout,
-  .twin-season-dock.twin-bottom-dock > .sd-evidence-btn { display: none; }
+  .twin-season-dock.twin-bottom-dock > .sd-evidence-btn,
+  .twin-mode-bar > .sd-sep { display: none; }
   .twin-util-group { display: none; }
   .twin-mode-seg { width: auto; justify-content: center; gap: 4px; }
   .twin-mode-tab {
