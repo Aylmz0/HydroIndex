@@ -18,7 +18,7 @@ html[data-route='ikiz'] {
 }
 
 .twin-page {
-  --twin-panel-width: 396px;
+  --twin-panel-width: 340px;
   --twin-panel-height: min(640px, calc(100dvh - 148px - 100px));
   position: relative;
   min-height: 100dvh;
@@ -43,23 +43,15 @@ html[data-route='ikiz'] {
   inset: var(--twin-stage-top, 148px) var(--twin-stage-right, 20px) var(--twin-stage-bottom, 84px) var(--twin-stage-left, 20px);
 }
 
-/* ---- Compact workspace control dock: sits once between the two panels, matching bottom season dock ---- */
+/* ---- Mode controls live inside the persistent bottom dock ---- */
 .twin-mode-bar {
-  position: fixed;
-  top: 148px;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
-  z-index: 45;
-  min-height: 52px;
-  max-width: calc(100% - 24px);
-  padding: 6px 8px;
-  border-radius: var(--lg-radius-pill);
-  background: var(--lg-glass-nav-fill);
-  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
 }
 
 .twin-mode-seg {
@@ -113,12 +105,6 @@ html[data-route='ikiz'] {
   inset: 0;
   pointer-events: none;
   z-index: 24;
-}
-
-[data-briefing-hud='off'] .twin-hud-svg,
-[data-briefing-hud='off'] .twin-hud-callouts {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .twin-leader-circle,
@@ -249,7 +235,7 @@ body.twin-panel-dragging {
 /* Live left column: old "Bilimsel dosya" panel + old "Sahne kontrolleri" stacked in one surface. */
 .twin-hud {
   top: 148px;
-  width: var(--twin-panel-width, 396px);
+  width: var(--twin-panel-width, 340px);
   height: var(--twin-panel-height, 640px);
   max-height: none;
   z-index: 20;
@@ -507,7 +493,7 @@ body.twin-panel-dragging {
 /* Live right column: old "Varlık Atölyesi" shell/content. */
 .twin-side {
   top: 148px;
-  width: var(--twin-panel-width, 396px);
+  width: var(--twin-panel-width, 340px);
   height: var(--twin-panel-height, 640px);
   max-height: none;
   overflow-y: auto;
@@ -720,8 +706,8 @@ body.twin-panel-dragging {
 .twin-side .tech-details { margin: 0; }
 .twin-side .tech-body { max-height: 240px; }
 
-/* ---- Bottom Season Dock: live .lg-surface.lg-season-dock pill ---- */
-.twin-season-dock {
+/* ---- Persistent bottom dock: mode controls + camera + seasons + evidence in one live pill ---- */
+.twin-season-dock.twin-bottom-dock {
   position: fixed;
   bottom: 18px;
   left: 50%;
@@ -732,16 +718,31 @@ body.twin-panel-dragging {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 6px 8px;
   white-space: nowrap;
   background: var(--lg-glass-nav-fill);
 }
 .twin-season-dock[hidden] { display: none; }
 
+.twin-controls-dock {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.twin-controls-dock .button-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
 .sd-btn {
   min-height: var(--lg-touch-min);
   min-width: 44px;
-  padding: 0 12px;
+  width: 44px;
+  padding: 0;
   font-family: var(--lg-font-body);
   font-size: 12.5px;
   font-weight: 500;
@@ -757,15 +758,6 @@ body.twin-panel-dragging {
   background: var(--lg-divider);
   margin-inline: 2px;
   flex: none;
-}
-.sd-cue {
-  font-family: var(--lg-font-mono);
-  font-size: 10.5px;
-  padding: 6px 12px;
-  border-radius: var(--lg-radius-pill);
-  background: var(--lg-glass-row-bg);
-  border: 1px solid var(--lg-divider);
-  color: var(--lg-text-2);
 }
 .sd-evidence-btn {
   min-height: var(--lg-touch-min);
@@ -1099,10 +1091,9 @@ body.twin-panel-dragging {
 
 @media (max-width: 1180px) and (min-width: 769px) {
   .twin-page {
-    --twin-panel-width: clamp(250px, calc((100vw - 350px) / 2), 360px);
+    --twin-panel-width: clamp(250px, calc((100vw - 350px) / 2), 340px);
   }
-  .twin-util-group,
-  .twin-mode-bar > .sd-sep {
+  .twin-util-group {
     display: none;
   }
 }
@@ -1112,18 +1103,22 @@ body.twin-panel-dragging {
     --twin-webgl-blur: 0px;
   }
 
-  .twin-mode-bar {
+  .twin-season-dock.twin-bottom-dock {
     top: 116px;
+    bottom: auto;
     left: 50%;
-    right: auto;
     transform: translateX(-50%);
     max-width: calc(100% - 16px);
+    padding: 6px 8px;
+    gap: 4px;
     overflow: visible;
     justify-content: center;
-    gap: 4px;
-    padding: 6px 8px;
   }
-  .twin-mode-bar > .sd-sep,
+  .twin-season-dock.twin-bottom-dock > .sd-sep,
+  .twin-season-dock.twin-bottom-dock > .twin-controls-dock,
+  .twin-season-dock.twin-bottom-dock > .twin-season-switcher,
+  .twin-season-dock.twin-bottom-dock > .slice-readout,
+  .twin-season-dock.twin-bottom-dock > .sd-evidence-btn { display: none; }
   .twin-util-group { display: none; }
   .twin-mode-seg { width: auto; justify-content: center; gap: 4px; }
   .twin-mode-tab {
@@ -1134,8 +1129,21 @@ body.twin-panel-dragging {
   }
 
   .twin-wing,
-  .twin-edge-pill,
-  .twin-season-dock { display: none !important; }
+  .twin-edge-pill { display: none !important; }
+
+  .mobile-bottom-bar .mb-btn.twin-icon-btn {
+    width: 100%;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ms-season-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
 
   .mobile-bottom-bar {
     position: fixed;

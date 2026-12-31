@@ -2041,7 +2041,7 @@ async function testTwinWorkspaceE4(browser) {
 				h: r.height
 			};
 		});
-		const controlButtons = [...(left?.querySelectorAll('.twin-controls .button-row button') ?? [])].map((el) => {
+		const controlButtons = [...document.querySelectorAll('.twin-controls-dock button')].map((el) => {
 			const r = el.getBoundingClientRect();
 			return {
 				testid: el.getAttribute('data-testid'),
@@ -2062,6 +2062,7 @@ async function testTwinWorkspaceE4(browser) {
 			controlsPosition: leftControls ? getComputedStyle(leftControls).position : null,
 			outerControls: [...document.querySelectorAll('.twin-controls')].filter((el) => !el.closest('.twin-wing')).length,
 			controlsTitle: leftControls?.querySelector('.controls-title')?.textContent?.trim(),
+			desktopControlRow: Boolean(leftControls?.querySelector('.button-row')),
 			hasOldClasses: /twin-hud/.test(left?.className ?? '') && /lg-hud-bar/.test(left?.className ?? '') && /lg-surface/.test(left?.className ?? ''),
 			bg: left ? getComputedStyle(left).backgroundImage : '',
 			radius: left ? getComputedStyle(left).borderRadius : ''
@@ -2106,11 +2107,27 @@ async function testTwinWorkspaceE4(browser) {
 				h: r.height
 			};
 		});
+		const seasons = [...document.querySelectorAll('.twin-season-switcher .sd-btn')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				text: el.innerText.trim(),
+				svg: Boolean(el.querySelector('svg')),
+				pressed: el.getAttribute('aria-pressed') === 'true',
+				w: r.width,
+				h: r.height
+			};
+		});
+		const dockEl = document.querySelector('.twin-season-dock');
+		const dockRect = dockEl?.getBoundingClientRect();
+		const dockStyle = dockEl ? getComputedStyle(dockEl) : null;
 		const mode = document.querySelector('.twin-mode-bar');
 		const modeRect = mode?.getBoundingClientRect();
 		const modeStyle = mode ? getComputedStyle(mode) : null;
 		return {
 			vw: window.innerWidth,
+			vh: window.innerHeight,
 			floaters,
 			hide,
 			controlButtons,
@@ -2118,16 +2135,33 @@ async function testTwinWorkspaceE4(browser) {
 			oldRight,
 			tabs,
 			utilButtons,
+			seasons,
+			sdCueCount: document.querySelectorAll('.sd-cue').length,
 			mode: {
-				cls: String(mode?.className ?? ''),
 				count: document.querySelectorAll('[data-testid="twin-mode-bar"]').length,
+				cls: String(mode?.className ?? ''),
 				radius: modeStyle?.borderRadius,
-				bg: modeStyle?.backgroundImage,
 				left: modeRect?.left,
 				right: modeRect?.right,
 				top: modeRect?.top,
 				w: modeRect?.width,
 				h: modeRect?.height
+			},
+			dock: {
+				cls: String(dockEl?.className ?? ''),
+				radius: dockStyle?.borderRadius,
+				bg: dockStyle?.backgroundImage,
+				left: dockRect?.left,
+				right: dockRect?.right,
+				top: dockRect?.top,
+				bottom: dockRect?.bottom,
+				w: dockRect?.width,
+				h: dockRect?.height,
+				modeInside: Boolean(dockEl?.querySelector('[data-testid="twin-mode-bar"]')),
+				hasControls: Boolean(dockEl?.querySelector('.twin-controls-dock')),
+				hasSeasons: Boolean(dockEl?.querySelector('.twin-season-switcher')),
+				hasSlice: Boolean(dockEl?.querySelector('.slice-readout')),
+				hasEvidence: Boolean(dockEl?.querySelector('.sd-evidence-btn'))
 			},
 			draggables: document.querySelectorAll('[draggable="true"]').length,
 			reorderAffordances: document.querySelectorAll('.sec-mini-btn, .sec-title-btn, .sec-move-btns').length
@@ -2136,14 +2170,15 @@ async function testTwinWorkspaceE4(browser) {
 	check(
 		'e4 left single merged panel restores live old briefing + scene controls inside one old-style glass panel',
 		panelAudit.floaters.length === 2 &&
-			panelAudit.floaters.find((p) => p.testid === 'twin-wing-briefing')?.w === 396 &&
-			panelAudit.floaters.find((p) => p.testid === 'twin-wing-atelier')?.w === 396 &&
+			panelAudit.floaters.find((p) => p.testid === 'twin-wing-briefing')?.w === 340 &&
+			panelAudit.floaters.find((p) => p.testid === 'twin-wing-atelier')?.w === 340 &&
 			panelAudit.oldLeft.hasBack &&
 			panelAudit.oldLeft.hasSwitcher &&
 			panelAudit.oldLeft.hasTitle === 'Van Gölü' &&
 			panelAudit.oldLeft.hasControls &&
 			panelAudit.oldLeft.controlsPosition === 'static' &&
 			panelAudit.oldLeft.outerControls === 0 &&
+			panelAudit.oldLeft.desktopControlRow === false &&
 			/Sahne kontrolleri/i.test(panelAudit.oldLeft.controlsTitle ?? '') &&
 			panelAudit.oldLeft.hasOldClasses &&
 			/linear-gradient/.test(panelAudit.oldLeft.bg) &&
@@ -2153,10 +2188,10 @@ async function testTwinWorkspaceE4(browser) {
 	const paLeft = panelAudit.floaters.find((p) => p.testid === 'twin-wing-briefing');
 	const paRight = panelAudit.floaters.find((p) => p.testid === 'twin-wing-atelier');
 	check(
-		'e4 left/right floating panels equal width + height, symmetric positions',
+		'e4 left/right floating panels equal narrowed width + height, symmetric positions',
 		Boolean(paLeft && paRight) &&
 			paLeft.w === paRight.w &&
-			paLeft.w === 396 &&
+			paLeft.w === 340 &&
 			paLeft.h === paRight.h &&
 			Math.abs(paLeft.h - 640) <= 1 &&
 			paLeft.top === paRight.top &&
@@ -2193,7 +2228,7 @@ async function testTwinWorkspaceE4(browser) {
 		JSON.stringify(panelAudit.hide)
 	);
 	check(
-		'e4 scene controls use symbol-only zoom/rotate/reset/motion/label buttons with TR aria/title',
+		'e4 bottom bar carries symbol-only zoom/rotate/reset/motion/label buttons with TR aria/title',
 		panelAudit.controlButtons.length === 7 &&
 			panelAudit.controlButtons.every((b) => b.svg && b.text === '' && b.aria && b.title === b.aria && b.w >= 44 && b.h >= 44) &&
 			/Yakınlaştır/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-zoom-in')?.aria ?? '') &&
@@ -2206,20 +2241,23 @@ async function testTwinWorkspaceE4(browser) {
 		JSON.stringify(panelAudit.controlButtons)
 	);
 	check(
-		'e4 compact icon-only workspace dock uses .lg-season-dock pill aesthetic, centered once between equal panels',
+		'e4 one persistent bottom dock combines compact icon mode tabs + util + camera + icon seasons + evidence; season names/cue text removed',
 		panelAudit.mode.count === 1 &&
-			panelAudit.mode.cls.includes('lg-surface') &&
-			panelAudit.mode.cls.includes('lg-season-dock') &&
-			panelAudit.mode.radius === '9999px' &&
-			/linear-gradient/.test(panelAudit.mode.bg ?? '') &&
-			paLeft &&
-			paRight &&
-			(panelAudit.mode.left ?? 0) > paLeft.right + 8 &&
-			(panelAudit.mode.right ?? 9999) < paRight.left - 8 &&
-			Math.abs((panelAudit.mode.left ?? 0) + (panelAudit.mode.w ?? 0) / 2 - panelAudit.vw / 2) <= 1 &&
-			(panelAudit.mode.w ?? 9999) <= 460 &&
-			(panelAudit.mode.h ?? 999) <= 60 &&
-			Math.abs((panelAudit.mode.top ?? 0) - (paLeft.top ?? 0)) <= 1 &&
+			panelAudit.dock.cls.includes('twin-season-dock') &&
+			panelAudit.dock.cls.includes('lg-surface') &&
+			panelAudit.dock.cls.includes('lg-season-dock') &&
+			panelAudit.dock.radius === '9999px' &&
+			/linear-gradient/.test(panelAudit.dock.bg ?? '') &&
+			Math.abs((panelAudit.dock.left ?? 0) + (panelAudit.dock.w ?? 0) / 2 - panelAudit.vw / 2) <= 1 &&
+			Math.abs((panelAudit.dock.bottom ?? 0) - (panelAudit.vh - 18)) <= 2 &&
+			(panelAudit.dock.w ?? 9999) <= 1260 &&
+			(panelAudit.dock.h ?? 999) <= 60 &&
+			(panelAudit.dock.top ?? 0) > ((paLeft?.top ?? 0) + (paLeft?.h ?? 0)) + 20 &&
+			panelAudit.dock.modeInside &&
+			panelAudit.dock.hasControls &&
+			panelAudit.dock.hasSeasons &&
+			panelAudit.dock.hasSlice &&
+			panelAudit.dock.hasEvidence &&
 			panelAudit.tabs.length === 4 &&
 			panelAudit.tabs.every((t) => t.h >= 44 && t.w >= 44 && t.radius === '9999px' && t.svg && t.text === '' && t.aria && t.title === t.aria) &&
 			panelAudit.tabs.filter((t) => t.active).length === 1 &&
@@ -2227,8 +2265,13 @@ async function testTwinWorkspaceE4(browser) {
 			panelAudit.tabs.filter((t) => t.active).every((t) => /rgb\(255, 255, 255\)/.test(t.bg)) &&
 			panelAudit.tabs.filter((t) => !t.active).every((t) => /linear-gradient/.test(t.bg)) &&
 			panelAudit.utilButtons.length === 3 &&
-			panelAudit.utilButtons.every((b) => b.svg && b.text === '' && b.aria && b.title === b.aria && b.w >= 44 && b.h >= 44),
-		JSON.stringify({ mode: panelAudit.mode, tabs: panelAudit.tabs, util: panelAudit.utilButtons, paLeft, paRight })
+			panelAudit.utilButtons.every((b) => b.svg && b.text === '' && b.aria && b.title === b.aria && b.w >= 44 && b.h >= 44) &&
+			panelAudit.seasons.length === 4 &&
+			JSON.stringify(panelAudit.seasons.map((b) => b.aria)) === JSON.stringify(['İlkbahar', 'Yaz', 'Sonbahar', 'Kış']) &&
+			panelAudit.seasons.every((b) => b.svg && b.text === '' && b.title === b.aria && b.w >= 44 && b.h >= 44) &&
+			panelAudit.seasons.filter((b) => b.pressed).length === 1 &&
+			panelAudit.sdCueCount === 0,
+		JSON.stringify({ dock: panelAudit.dock, tabs: panelAudit.tabs, util: panelAudit.utilButtons, seasons: panelAudit.seasons, sdCue: panelAudit.sdCueCount, paLeft, paRight })
 	);
 	check(
 		'e4 panels have no content drag/reorder affordances (whole-panel drag only)',
@@ -2283,14 +2326,14 @@ async function testTwinWorkspaceE4(browser) {
 
 	const gpuDesktop = await measureGpu(page, 'desktop-twin');
 	check(
-		'e4 desktop GPU budget: live LG4 outer glass shells (nav + modebar/2 wings/dock) share identical live 24px .lg-surface blur, 0 nested, 0 blur filter, static visible plumes',
-		gpuDesktop.bfCount === 5 &&
-			gpuDesktop.bfEls.every((x) => /lg-nav|twin-mode-bar|twin-wing--left|twin-wing--right|twin-season-dock/.test(x.cls)) &&
+		'e4 desktop GPU budget: live LG4 outer glass shells (nav + 2 wings + combined bottom dock) share identical live 24px .lg-surface blur, 0 nested, 0 blur filter, static visible plumes',
+		gpuDesktop.bfCount === 4 &&
+			gpuDesktop.bfEls.every((x) => /lg-nav|twin-wing--left|twin-wing--right|twin-season-dock/.test(x.cls)) &&
 			gpuDesktop.maxBlur <= 24 &&
 			/blur\(24px\)/.test(gpuDesktop.navBf ?? '') &&
 			gpuDesktop.wingBfs.length === 2 &&
 			gpuDesktop.wingBfs.every((v) => v === gpuDesktop.navBf) &&
-			gpuDesktop.modeBf === gpuDesktop.navBf &&
+			gpuDesktop.modeBf === 'none' &&
 			gpuDesktop.dockBf === gpuDesktop.navBf &&
 			gpuDesktop.nestedBfCount === 0 &&
 			gpuDesktop.blurFilterCount === 0 &&
@@ -2327,7 +2370,7 @@ async function testTwinWorkspaceE4(browser) {
 			backdropPresent: Boolean(document.querySelector('.lg-backdrop')),
 			plumesVisible: [...document.querySelectorAll('.lg-backdrop .lg-plume')].map((el) => getComputedStyle(el).display),
 			wing: style('.twin-wing'),
-			mode: style('.twin-mode-bar'),
+			mode: style('.twin-bottom-dock'),
 			dock: style('.twin-season-dock'),
 			callout: style('.twin-callout'),
 			lakeTitle: style('.hud-title'),
@@ -2450,28 +2493,72 @@ async function testTwinWorkspaceE4(browser) {
 	await finishCommon(page, state, '/ikiz/1', { mobile: false });
 	await shot(page, 'e4-twin-desktop-default-winter');
 
-	// HUD toggle button + H shortcut; raycast/canvas remains interactive.
+	// Entity markers toggle via Tags icon; non-entity briefing callouts toggle via HUD button + H shortcut.
+	const markerInitial = await page.evaluate(() => ({
+		entity: document.querySelectorAll('.twin-callout--entity').length,
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-entity-markers')
+	}));
+	await page.click('[data-testid="twin-hotspot-toggle"]');
+	await page.waitForTimeout(220);
+	const markersOff = await page.evaluate(() => ({
+		entity: document.querySelectorAll('.twin-callout--entity').length,
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-entity-markers'),
+		pressed: document.querySelector('[data-testid="twin-hotspot-toggle"]')?.getAttribute('aria-pressed')
+	}));
+	await page.click('[data-testid="twin-hotspot-toggle"]');
+	await page.waitForTimeout(220);
+	const markersOn = await page.evaluate(() => ({
+		entity: document.querySelectorAll('.twin-callout--entity').length,
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-entity-markers')
+	}));
+	check(
+		'e4 Tags icon toggles all entity markers independently of briefing callouts',
+		markerInitial.entity > 0 &&
+			markerInitial.briefing > 0 &&
+			markerInitial.attr === 'on' &&
+			markersOff.entity === 0 &&
+			markersOff.briefing === markerInitial.briefing &&
+			markersOff.attr === 'off' &&
+			markersOff.pressed === 'false' &&
+			markersOn.entity === markerInitial.entity &&
+			markersOn.briefing === markerInitial.briefing &&
+			markersOn.attr === 'on',
+		JSON.stringify({ markerInitial, markersOff, markersOn })
+	);
 	await page.click('[data-testid="twin-hud-toggle"]');
-	await page.waitForTimeout(180);
+	await page.waitForTimeout(220);
 	const hudOff = await page.evaluate(() => ({
 		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-briefing-hud'),
-		callouts: document.querySelectorAll('.twin-callout').length,
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		entity: document.querySelectorAll('.twin-callout--entity').length,
 		svg: document.querySelectorAll('.twin-hud-svg').length,
 		canvas: Boolean(document.querySelector('[data-testid="twin-canvas"]')),
 		render: document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode')
 	}));
 	check(
-		'e4 HUD off via button removes callouts, keeps WebGL canvas/raycast',
-		hudOff.attr === 'off' && hudOff.callouts === 0 && hudOff.svg === 0 && hudOff.canvas && hudOff.render === 'webgl',
+		'e4 HUD off via button hides briefing elevation/depth callouts, keeps entity markers + WebGL canvas/raycast',
+		hudOff.attr === 'off' &&
+			hudOff.briefing === 0 &&
+			hudOff.entity > 0 &&
+			hudOff.svg > 0 &&
+			hudOff.canvas &&
+			hudOff.render === 'webgl',
 		JSON.stringify(hudOff)
 	);
 	await page.keyboard.press('h');
 	await page.waitForTimeout(300);
+	const hudOn = await page.evaluate(() => ({
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-briefing-hud'),
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		entity: document.querySelectorAll('.twin-callout--entity').length
+	}));
 	check(
-		'e4 HUD on via H shortcut restores callouts',
-		(await page.getAttribute('[data-testid="twin-page"]', 'data-briefing-hud')) === 'on' &&
-			(await page.locator('.twin-callout').count()) > 0,
-		''
+		'e4 HUD on via H shortcut restores briefing callouts alongside entity markers',
+		hudOn.attr === 'on' && hudOn.briefing > 0 && hudOn.entity > 0,
+		JSON.stringify(hudOn)
 	);
 	await page.keyboard.press('h');
 	await page.waitForTimeout(100);
@@ -2490,12 +2577,14 @@ async function testTwinWorkspaceE4(browser) {
 			wings: document.querySelectorAll('.twin-wing').length,
 			hud: document.querySelectorAll('.twin-hud-svg').length,
 			dock: document.querySelectorAll('.twin-season-dock').length,
+			seasonControls: document.querySelectorAll('.twin-season-switcher, .twin-controls-dock').length,
+			modeDock: document.querySelectorAll('[data-testid="twin-mode-bar"] [role="tab"]').length,
 			paused: document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-workspace-paused'),
 			header: document.querySelector('[data-header-strip]')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
 			overflow: document.documentElement.scrollWidth - window.innerWidth
 		}));
 		check(
-			`e4 view ${id} via ${key}: synced URL, paused WebGL, hidden wings/HUD/dock, header strip`,
+			`e4 view ${id} via ${key}: synced URL, paused WebGL, hidden wings/HUD/season controls, persistent mode dock, header strip`,
 			st.view === id &&
 				st.search.includes(`gorunum=${id}`) &&
 				st.search.includes('mevsim=kis') &&
@@ -2503,7 +2592,9 @@ async function testTwinWorkspaceE4(browser) {
 				st.stageHidden &&
 				st.wings === 0 &&
 				st.hud === 0 &&
-				st.dock === 0 &&
+				st.dock === 1 &&
+				st.seasonControls === 0 &&
+				st.modeDock === 4 &&
 				st.paused === 'true' &&
 				st.header.includes('Van Gölü') &&
 				st.header.includes('3B sahne duraklatıldı') &&
@@ -2640,11 +2731,11 @@ async function testTwinWorkspaceE4(browser) {
 	);
 	const gpuCollapsed = await measureGpu(page, 'desktop-collapsed');
 	check(
-		'e4 collapsed GPU budget: live LG4 outer shells (nav + mode bar + season dock) share live 24px blur, edge tabs no blur, 0 nested, 0 blur filter',
-		gpuCollapsed.bfCount === 3 &&
-			gpuCollapsed.bfEls.every((x) => /lg-nav|twin-mode-bar|twin-season-dock/.test(x.cls)) &&
+		'e4 collapsed GPU budget: live LG4 outer shells (nav + combined bottom dock) share live 24px blur, edge tabs no blur, 0 nested, 0 blur filter',
+		gpuCollapsed.bfCount === 2 &&
+			gpuCollapsed.bfEls.every((x) => /lg-nav|twin-season-dock/.test(x.cls)) &&
 			/blur\(24px\)/.test(gpuCollapsed.navBf ?? '') &&
-			gpuCollapsed.modeBf === gpuCollapsed.navBf &&
+			gpuCollapsed.modeBf === 'none' &&
 			gpuCollapsed.dockBf === gpuCollapsed.navBf &&
 			gpuCollapsed.nestedBfCount === 0 &&
 			gpuCollapsed.blurFilterCount === 0 &&
@@ -2807,11 +2898,11 @@ async function testTwinWorkspaceE4(browser) {
 			swapped.storage === true,
 		JSON.stringify(swapped)
 	);
-	await page.click('[data-testid="twin-reset-layout"]');
+	await page.keyboard.press('r');
 	await page.waitForTimeout(300);
 	const reset = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null'));
 	check(
-		'e4 reset layout restores defaults (panels visible, offsets 0, no swap, HUD on) and refreshes storage',
+		'e4 R shortcut reset layout restores defaults (panels visible, offsets 0, no swap, HUD on) and refreshes storage',
 		reset?.briefingCollapsed === false &&
 			reset?.atelierCollapsed === false &&
 			reset?.swapped === false &&
@@ -2898,6 +2989,8 @@ async function testTwinWorkspaceE4(browser) {
 			callouts: document.querySelectorAll('.twin-callout').length,
 			wings: document.querySelectorAll('.twin-wing').length,
 			dock: document.querySelectorAll('.twin-season-dock').length,
+			seasonControlsVisible: [...document.querySelectorAll('.twin-season-controls, .twin-season-switcher, .twin-controls-dock')].some((el) => getComputedStyle(el).display !== 'none'),
+			dockTop: document.querySelector('.twin-bottom-dock')?.getBoundingClientRect().top,
 			bottomHeight: bottom?.height,
 			bottomButtons,
 			overflow: document.documentElement.scrollWidth - window.innerWidth
@@ -2926,11 +3019,13 @@ async function testTwinWorkspaceE4(browser) {
 		JSON.stringify(mobileAudit)
 	);
 	check(
-		'e4 mobile <=3 HUD callouts, bottom bar 3x>=48, desktop wings/dock hidden',
+		'e4 mobile <=3 HUD callouts, bottom bar 3x>=48, desktop wings hidden, compact mode dock top, season/camera controls hidden',
 		mobileAudit.callouts > 0 &&
 			mobileAudit.callouts <= 3 &&
 			mobileAudit.wings === 0 &&
-			mobileAudit.dock === 0 &&
+			mobileAudit.dock === 1 &&
+			mobileAudit.seasonControlsVisible === false &&
+			Math.abs((mobileAudit.dockTop ?? 0) - 116) <= 1 &&
 			(mobileAudit.bottomHeight ?? 0) >= 48 &&
 			mobileAudit.bottomButtons.length === 3 &&
 			mobileAudit.bottomButtons.every((h) => h >= 48) &&
