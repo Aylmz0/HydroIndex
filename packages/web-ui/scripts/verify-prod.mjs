@@ -2936,6 +2936,113 @@ async function testTwinWorkspaceE4(browser) {
 	);
 	await ctx.close();
 
+	// Responsive bottom-dock regression: tablet / narrow-desktop widths must fit with zero clipping,
+	// zero page overflow, >=44px controls inside viewport, and reachable/clickable Kanıt Zinciri.
+	const dockCtx = await createContext(browser, { mobile: false });
+	const dockPage = await dockCtx.newPage();
+	const dockState = trackPage(dockPage, 'e4-dock-breakpoints');
+	const dockResp = await dockPage.goto(`${BASE}/ikiz/1?mevsim=kis`, {
+		waitUntil: 'domcontentloaded',
+		timeout: 60000
+	});
+	dockState.docStatus = dockResp?.status() ?? 0;
+	dockState.docCsp = dockResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		dockPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 dock breakpoints twin ready'
+	);
+	await dockPage.evaluate(() => document.fonts?.ready);
+	await dockPage.waitForTimeout(400);
+	for (const breakpointWidth of [1440, 1180, 1024, 900, 820, 769]) {
+		await dockPage.setViewportSize({ width: breakpointWidth, height: 900 });
+		await dockPage.waitForTimeout(300);
+		const dockAudit = await dockPage.evaluate(() => {
+			const dock = document.querySelector('.twin-bottom-dock');
+			if (!dock) return null;
+			const r = dock.getBoundingClientRect();
+			const evidence = dock.querySelector('.sd-evidence-btn')?.getBoundingClientRect();
+			const controls = [...dock.querySelectorAll('button, a[href], select, input, [role="tab"], [role="button"]')]
+				.filter((el) => {
+					const q = el.getBoundingClientRect();
+					return q.width > 0 && q.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+				})
+				.map((el) => {
+					const q = el.getBoundingClientRect();
+					return {
+						testid: el.getAttribute('data-testid') ?? '',
+						left: q.left,
+						right: q.right,
+						top: q.top,
+						bottom: q.bottom,
+						w: q.width,
+						h: q.height
+					};
+				});
+			const panels = [...document.querySelectorAll('.twin-wing')].map((el) => el.getBoundingClientRect());
+			return {
+				vw: window.innerWidth,
+				vh: window.innerHeight,
+				left: r.left,
+				right: r.right,
+				top: r.top,
+				bottom: r.bottom,
+				w: r.width,
+				h: r.height,
+				scrollW: dock.scrollWidth,
+				clientW: dock.clientWidth,
+				evidence: evidence
+					? { left: evidence.left, right: evidence.right, top: evidence.top, bottom: evidence.bottom, w: evidence.width, h: evidence.height }
+					: null,
+				panels,
+				controls,
+				pageOverflow: document.documentElement.scrollWidth - window.innerWidth
+			};
+		});
+		const inViewport = (rect) =>
+			Boolean(rect) &&
+			rect.left >= -0.5 &&
+			rect.right <= breakpointWidth + 0.5 &&
+			rect.top >= -0.5 &&
+			rect.bottom <= 900 + 0.5;
+		const controlsOk = Boolean(dockAudit) &&
+			dockAudit.controls.length >= 16 &&
+			dockAudit.controls.every((c) => inViewport(c) && c.w >= 44 - 0.5 && c.h >= 44 - 0.5);
+		const panelsClear = Boolean(dockAudit) &&
+			dockAudit.panels.every((panel) => panel.bottom <= (dockAudit.top ?? 0) + 1);
+		let evidenceClickable = false;
+		if (dockAudit && inViewport(dockAudit.evidence)) {
+			try {
+				await dockPage.click('.sd-evidence-btn');
+				await dockPage.waitForSelector('[data-testid="evidence-drawer"]', { timeout: 5000 });
+				evidenceClickable = true;
+				await dockPage.click('[data-testid="evidence-drawer-close"]');
+				await dockPage.waitForTimeout(220);
+			} catch {
+				evidenceClickable = false;
+			}
+		}
+		check(
+			`e4 dock breakpoint ${breakpointWidth}: fits viewport (scrollW<=clientW), all dock controls inside + >=44px, no panel overlap, zero overflow, Kanıt Zinciri clickable`,
+			Boolean(dockAudit) &&
+				dockAudit.left >= -0.5 &&
+				dockAudit.right <= breakpointWidth + 0.5 &&
+				dockAudit.scrollW <= dockAudit.clientW + 1 &&
+				dockAudit.pageOverflow <= 1 &&
+				controlsOk &&
+				panelsClear &&
+				evidenceClickable,
+			JSON.stringify(dockAudit)
+		);
+	}
+	check(
+		'e4 dock breakpoints zero console/page/HTTP errors',
+		dockState.problems.length === 0,
+		dockState.problems.slice(0, 5).join(' | ')
+	);
+	await dockCtx.close();
+
 	// Mobile 390px workspace checks.
 	const mobileCtx = await createContext(browser, { mobile: true });
 	const mobilePage = await mobileCtx.newPage();

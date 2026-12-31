@@ -713,6 +713,7 @@ body.twin-panel-dragging {
   left: 50%;
   transform: translateX(-50%);
   z-index: 42;
+  width: max-content;
   min-height: 52px;
   max-width: calc(100% - 24px);
   display: flex;
@@ -1092,9 +1093,29 @@ body.twin-panel-dragging {
 @media (max-width: 1180px) and (min-width: 769px) {
   .twin-page {
     --twin-panel-width: clamp(250px, calc((100vw - 350px) / 2), 340px);
+    --twin-panel-height: min(640px, calc(100dvh - 148px - 140px));
   }
+  .twin-season-dock.twin-bottom-dock {
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+    row-gap: 4px;
+    max-width: calc(100% - 16px);
+  }
+  .twin-mode-bar,
+  .twin-controls-dock,
+  .twin-season-switcher {
+    flex: 0 0 auto;
+  }
+  .twin-season-dock.twin-bottom-dock > .sd-sep,
   .twin-util-group,
   .twin-mode-bar > .sd-sep {
+    display: none;
+  }
+}
+
+@media (max-width: 940px) and (min-width: 769px) {
+  .twin-season-dock.twin-bottom-dock .slice-readout {
     display: none;
   }
 }
