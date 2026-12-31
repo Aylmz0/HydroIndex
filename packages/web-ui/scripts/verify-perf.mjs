@@ -351,20 +351,34 @@ async function testTwinPerf(browser) {
 		JSON.stringify(motionPaused)
 	);
 
-	// Offscreen pause while motion is enabled.
+	// Issue #6 (E4): the v5 workspace removes the below-the-fold scroll trap, so
+	// the old body-scroll offscreen simulation is invalid. The E4-valid pause path
+	// is a data view (?gorunum=life): WebGL must stop rAF/GPU draws while motion is
+	// enabled, then resume cleanly in the 3D twin view. Scheduler offscreen pause
+	// coverage remains unit-tested in renderViewport.test.ts.
 	await page.click('[data-testid="twin-motion-toggle"]');
 	await page.waitForTimeout(250);
-	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+	await page.click('[data-testid="twin-mode-tab-life"]');
+	await page.waitForFunction(
+		() => document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-workspace-view') === 'life',
+		null,
+		{ timeout: 5000 }
+	);
 	await page.waitForTimeout(700);
 	await page.evaluate(() => window.__perfReset?.());
-	const offscreen = await idleWindow(page, 700);
-	metrics.idle.offscreen = offscreen;
+	const dataViewPaused = await idleWindow(page, 700);
+	metrics.idle.dataViewPaused = dataViewPaused;
 	check(
-		'twin offscreen pauses rAF/GPU draws even with motion enabled',
-		offscreen.rafCalls === 0 && offscreen.drawCalls === 0,
-		JSON.stringify(offscreen)
+		'twin data view (life) pauses rAF/GPU draws even with motion enabled',
+		dataViewPaused.rafCalls === 0 && dataViewPaused.drawCalls === 0,
+		JSON.stringify(dataViewPaused)
 	);
-	await page.evaluate(() => window.scrollTo(0, 0));
+	await page.click('[data-testid="twin-mode-tab-twin"]');
+	await page.waitForFunction(
+		() => document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-workspace-view') === 'twin',
+		null,
+		{ timeout: 5000 }
+	);
 	await page.waitForTimeout(500);
 	await page.click('[data-testid="twin-motion-toggle"]');
 	await waitForSettle(page, 500);

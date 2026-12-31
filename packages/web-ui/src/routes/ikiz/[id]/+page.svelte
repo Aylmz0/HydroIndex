@@ -378,6 +378,7 @@
 				missingField: 'Kayıtta yok'
 			},
 			technical: 'Teknik & Kanıt Detayları',
+			reducedMotionNotice: 'Azaltılmış hareket tercihi açık: sahne varsayılan olarak sabit kalır.',
 			close: 'Kapat'
 		},
 		en: {
@@ -566,6 +567,7 @@
 				missingField: 'Not in record'
 			},
 			technical: 'Technical & Evidence Details',
+			reducedMotionNotice: 'Reduced motion is active: the scene stays still by default.',
 			close: 'Close'
 		}
 	} as const;
@@ -590,6 +592,7 @@
 	let selectedStageId = $state<string | null>(null);
 	let hotspotsVisible = $state(false);
 	let isMobileViewport = $state(false);
+	let reducedMotion = $state(false);
 	let briefingAnchors = $state<TwinSceneAnchor[]>([]);
 	let hudLayout = $state<BriefingHudLayout>({
 		callouts: [],
@@ -1307,6 +1310,12 @@
 		workspaceLayout = loaded.state;
 		if (loaded.error) workspaceLayoutError = loaded.error;
 		isMobileViewport = window.innerWidth <= 768;
+		const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+		reducedMotion = motionQuery.matches;
+		const onMotionPreferenceChange = (event: MediaQueryListEvent): void => {
+			reducedMotion = event.matches;
+		};
+		motionQuery.addEventListener('change', onMotionPreferenceChange);
 		document.documentElement.dataset.route = 'ikiz';
 		window.addEventListener('keydown', handleWindowKeydown);
 		window.addEventListener('resize', handleWindowResize);
@@ -1316,6 +1325,7 @@
 		scheduleHudLayout();
 		started = true;
 		return () => {
+			motionQuery.removeEventListener('change', onMotionPreferenceChange);
 			window.removeEventListener('keydown', handleWindowKeydown);
 			window.removeEventListener('resize', handleWindowResize);
 			resizeDragCleanup?.();
@@ -1696,6 +1706,9 @@
 		</div>
 	{/each}
 	<p class="honesty-foot">{ui.reliefNote}</p>
+	{#if reducedMotion}
+		<p class="reduced-motion-note" role="status" data-testid="twin-reduced-motion">{ui.reducedMotionNotice}</p>
+	{/if}
 {/snippet}
 
 {#snippet atelierBody()}

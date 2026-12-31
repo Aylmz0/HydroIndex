@@ -752,6 +752,17 @@ html[data-route='ikiz'] body {
   color: var(--tv5-ink-muted);
 }
 
+.reduced-motion-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--tv5-radius-card);
+  background: var(--tv5-surface-inset);
+  border: 1px solid var(--tv5-divider);
+  color: var(--tv5-ink-2);
+  font-size: 10.5px;
+  line-height: 1.42;
+}
+
 /* ---- Bottom Unified Season & Section Dock ---- */
 .twin-season-dock {
   position: fixed;
