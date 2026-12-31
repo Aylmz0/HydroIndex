@@ -21,11 +21,25 @@
 	import { page } from '$app/state';
 	import {
 		ArrowLeft,
+		ArrowLeftRight,
+		BookOpen,
+		Box,
 		Boxes,
 		CalendarClock,
 		ChevronLeft,
 		ChevronRight,
-		Layers
+		EyeOff,
+		House,
+		Layers,
+		Pause,
+		Play,
+		RefreshCw,
+		RotateCcw,
+		RotateCw,
+		Scan,
+		Tags,
+		ZoomIn,
+		ZoomOut
 	} from '@lucide/svelte';
 	import { DESIGN_ICONS } from '$lib/icons';
 	import EvidenceDrawer from '$lib/EvidenceDrawer.svelte';
@@ -177,6 +191,12 @@
 		summer: DESIGN_ICONS.seasons.yaz,
 		autumn: DESIGN_ICONS.seasons.sonbahar,
 		winter: DESIGN_ICONS.seasons.kis
+	} as const;
+	const MODE_ICONS = {
+		twin: Box,
+		life: Layers,
+		timeline: CalendarClock,
+		sources: BookOpen
 	} as const;
 	const EVIDENCE_BADGE_ICONS: Record<string, typeof DESIGN_ICONS.evidence_drawer.observed> = {
 		observation: DESIGN_ICONS.evidence_drawer.observed,
@@ -770,7 +790,7 @@
 	const briefingOnLeft = $derived(sides.left === 'briefing');
 	const hasBathymetry = $derived(bundle ? hasTwinBathymetry(bundle) : false);
 	const PANEL_WIDTH_BRIEFING_PX = 396;
-	const PANEL_WIDTH_ATELIER_PX = 312;
+	const PANEL_WIDTH_ATELIER_PX = 396;
 	const leftPanelWidthPx = $derived(
 		sides.left === 'briefing' ? PANEL_WIDTH_BRIEFING_PX : PANEL_WIDTH_ATELIER_PX
 	);
@@ -1635,13 +1655,14 @@
 			{#if showHide}
 				<button
 					type="button"
-					class="lg-pill-glass inspector-toggle"
+					class="lg-pill-glass inspector-toggle twin-icon-btn"
 					data-testid="twin-collapse-briefing"
 					aria-expanded="true"
 					aria-label={`${ui.hidePanelAria}: ${ui.briefingTitle}`}
+					title={ui.hide}
 					onclick={() => toggleWing('briefing')}
 				>
-					{ui.hide}
+					<EyeOff size={18} strokeWidth={1.8} aria-hidden="true" />
 				</button>
 			{/if}
 		</div>
@@ -1826,28 +1847,81 @@
 				{/each}
 			</select>
 			<div class="button-row" role="group" aria-label={ui.controls.cameraGroup}>
-				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.zoomBy(0.18)} data-testid="twin-zoom-in">{ui.controls.zoomIn}</button>
-				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.zoomBy(-0.18)} data-testid="twin-zoom-out">{ui.controls.zoomOut}</button>
-				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.orbitBy(-5)} data-testid="twin-orbit-left">{ui.controls.orbitLeft}</button>
-				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.orbitBy(5)} data-testid="twin-orbit-right">{ui.controls.orbitRight}</button>
-				<button type="button" class="twin-btn lg-pill-glass" onclick={() => stageControls?.resetCamera()} data-testid="twin-reset-camera">{ui.controls.resetView}</button>
 				<button
 					type="button"
-					class="twin-btn lg-pill-glass"
-					aria-pressed={!motionPaused}
-					onclick={toggleMotion}
-					data-testid="twin-motion-toggle"
+					class="twin-btn twin-icon-btn lg-pill-glass"
+					aria-label={ui.controls.zoomIn}
+					title={ui.controls.zoomIn}
+					onclick={() => stageControls?.zoomBy(0.18)}
+					data-testid="twin-zoom-in"
 				>
-					{motionPaused ? ui.controls.motionStart : ui.controls.motionPause}
+					<ZoomIn size={17} strokeWidth={1.85} aria-hidden="true" />
 				</button>
 				<button
 					type="button"
-					class="twin-btn lg-pill-glass"
+					class="twin-btn twin-icon-btn lg-pill-glass"
+					aria-label={ui.controls.zoomOut}
+					title={ui.controls.zoomOut}
+					onclick={() => stageControls?.zoomBy(-0.18)}
+					data-testid="twin-zoom-out"
+				>
+					<ZoomOut size={17} strokeWidth={1.85} aria-hidden="true" />
+				</button>
+				<button
+					type="button"
+					class="twin-btn twin-icon-btn lg-pill-glass"
+					aria-label={ui.controls.orbitLeft}
+					title={ui.controls.orbitLeft}
+					onclick={() => stageControls?.orbitBy(-5)}
+					data-testid="twin-orbit-left"
+				>
+					<RotateCcw size={17} strokeWidth={1.85} aria-hidden="true" />
+				</button>
+				<button
+					type="button"
+					class="twin-btn twin-icon-btn lg-pill-glass"
+					aria-label={ui.controls.orbitRight}
+					title={ui.controls.orbitRight}
+					onclick={() => stageControls?.orbitBy(5)}
+					data-testid="twin-orbit-right"
+				>
+					<RotateCw size={17} strokeWidth={1.85} aria-hidden="true" />
+				</button>
+				<button
+					type="button"
+					class="twin-btn twin-icon-btn lg-pill-glass"
+					aria-label={ui.controls.resetView}
+					title={ui.controls.resetView}
+					onclick={() => stageControls?.resetCamera()}
+					data-testid="twin-reset-camera"
+				>
+					<House size={17} strokeWidth={1.85} aria-hidden="true" />
+				</button>
+				<button
+					type="button"
+					class="twin-btn twin-icon-btn lg-pill-glass"
+					aria-pressed={!motionPaused}
+					aria-label={motionPaused ? ui.controls.motionStart : ui.controls.motionPause}
+					title={motionPaused ? ui.controls.motionStart : ui.controls.motionPause}
+					onclick={toggleMotion}
+					data-testid="twin-motion-toggle"
+				>
+					{#if motionPaused}
+						<Play size={17} strokeWidth={1.85} aria-hidden="true" />
+					{:else}
+						<Pause size={17} strokeWidth={1.85} aria-hidden="true" />
+					{/if}
+				</button>
+				<button
+					type="button"
+					class="twin-btn twin-icon-btn lg-pill-glass"
 					aria-pressed={hotspotsVisible}
+					aria-label={ui.controls.hotspots}
+					title={ui.controls.hotspots}
 					onclick={() => (hotspotsVisible = !hotspotsVisible)}
 					data-testid="twin-hotspot-toggle"
 				>
-					{ui.controls.hotspots}
+					<Tags size={17} strokeWidth={1.85} aria-hidden="true" />
 				</button>
 			</div>
 			{#if reducedMotion}
@@ -1866,13 +1940,14 @@
 			</div>
 			<button
 				type="button"
-				class="lg-pill-glass inspector-toggle"
+				class="lg-pill-glass inspector-toggle twin-icon-btn"
 				data-testid="twin-collapse-atelier"
 				aria-expanded="true"
 				aria-label={`${ui.hidePanelAria}: ${ui.atelierTitle}`}
+				title={ui.hide}
 				onclick={() => toggleWing('atelier')}
 			>
-				{ui.hide}
+				<EyeOff size={18} strokeWidth={1.8} aria-hidden="true" />
 			</button>
 		</div>
 	{/if}
@@ -2028,51 +2103,59 @@
 	data-layout-error={workspaceLayoutError ? 'true' : 'false'}
 	style={`--twin-stage-top: ${isMobileViewport ? '176px' : '148px'}; --twin-stage-bottom: ${isMobileViewport ? '92px' : '84px'}; --twin-stage-left: ${stageInsetLeft}px; --twin-stage-right: ${stageInsetRight}px;`}
 >
-	<header class="twin-mode-bar lg-surface" bind:this={modeBarEl} data-testid="twin-mode-bar">
+	<header class="twin-mode-bar lg-surface lg-season-dock" bind:this={modeBarEl} data-testid="twin-mode-bar">
 		<div class="twin-mode-seg" role="tablist" aria-label={ui.viewsAria}>
 			{#each ['twin', 'life', 'timeline', 'sources'] as const as viewId}
+				{@const ModeIcon = MODE_ICONS[viewId]}
 				<button
 					type="button"
 					role="tab"
-					class={`twin-mode-tab ${workspaceView === viewId ? 'lg-pill-primary' : 'lg-pill-glass'}`}
+					class={`twin-mode-tab twin-icon-btn ${workspaceView === viewId ? 'lg-pill-primary' : 'lg-pill-glass'}`}
 					aria-selected={workspaceView === viewId}
+					aria-label={ui.modes[viewId]}
+					title={ui.modes[viewId]}
 					data-view={viewId}
 					data-testid={`twin-mode-tab-${viewId}`}
 					onclick={() => setWorkspaceView(viewId)}
 				>
-					<span class="mode-label-full">{ui.modes[viewId]}</span>
-					<span class="mode-label-short">{ui.modesShort[viewId]}</span>
+					<ModeIcon size={19} strokeWidth={1.85} aria-hidden="true" />
 				</button>
 			{/each}
 		</div>
+		<span class="sd-sep" aria-hidden="true"></span>
 		<div class="twin-util-group">
 			<button
 				type="button"
-				class="twin-util-btn lg-pill-glass"
+				class="twin-util-btn twin-icon-btn lg-pill-glass"
 				id="btn-hud"
 				aria-pressed={workspaceLayout.briefingHudVisible}
+				aria-label={ui.hudBtn}
+				title={ui.hudBtn}
 				data-testid="twin-hud-toggle"
 				onclick={toggleBriefingHud}
 			>
-				<span class="twin-util-dot" aria-hidden="true"></span>
-				<span>{ui.hudBtn}</span>
+				<Scan size={18} strokeWidth={1.85} aria-hidden="true" />
 			</button>
 			<button
 				type="button"
-				class="twin-util-btn lg-pill-glass"
+				class="twin-util-btn twin-icon-btn lg-pill-glass"
 				aria-pressed={workspaceLayout.swapped}
+				aria-label={ui.swapBtn}
+				title={ui.swapBtn}
 				data-testid="twin-swap-btn"
 				onclick={toggleSwapPanels}
 			>
-				<span>{ui.swapBtn}</span>
+				<ArrowLeftRight size={18} strokeWidth={1.85} aria-hidden="true" />
 			</button>
 			<button
 				type="button"
-				class="twin-util-btn lg-pill-glass"
+				class="twin-util-btn twin-icon-btn lg-pill-glass"
+				aria-label={ui.resetBtn}
+				title={ui.resetBtn}
 				data-testid="twin-reset-layout"
 				onclick={resetWorkspaceLayout}
 			>
-				<span>{ui.resetBtn}</span>
+				<RefreshCw size={18} strokeWidth={1.85} aria-hidden="true" />
 			</button>
 		</div>
 	</header>

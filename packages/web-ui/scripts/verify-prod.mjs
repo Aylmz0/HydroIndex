@@ -2004,13 +2004,19 @@ async function testTwinWorkspaceE4(browser) {
 		''
 	);
 	const tabLabelsTr = await page.locator('[data-testid="twin-mode-bar"] [role="tab"]').evaluateAll((els) =>
-		els.map((el) => el.innerText.replace(/\s+/g, ' ').trim())
+		els.map((el) => ({
+			aria: el.getAttribute('aria-label'),
+			title: el.getAttribute('title'),
+			text: el.innerText.replace(/\s+/g, ' ').trim(),
+			svg: Boolean(el.querySelector('svg'))
+		}))
 	);
 	check(
-		'e4 desktop TR mode labels exact',
-		JSON.stringify(tabLabelsTr) ===
-			JSON.stringify(['3B İkiz', 'Katmanlı Yaşam', 'Yıllara Göre Değişim', 'Kaynaklar']),
-		tabLabelsTr.join(' | ')
+		'e4 desktop TR mode icon labels/tooltips exact + symbol-only tabs',
+		JSON.stringify(tabLabelsTr.map((t) => t.aria)) ===
+			JSON.stringify(['3B İkiz', 'Katmanlı Yaşam', 'Yıllara Göre Değişim', 'Kaynaklar']) &&
+			tabLabelsTr.every((t) => t.title === t.aria && t.svg && t.text === ''),
+		JSON.stringify(tabLabelsTr)
 	);
 	const panelAudit = await page.evaluate(() => {
 		const left = document.querySelector('[data-testid="twin-wing-briefing"]');
@@ -2021,11 +2027,31 @@ async function testTwinWorkspaceE4(browser) {
 			w: el.getBoundingClientRect().width,
 			h: el.getBoundingClientRect().height,
 			left: el.getBoundingClientRect().left,
-			top: el.getBoundingClientRect().top
+			top: el.getBoundingClientRect().top,
+			right: el.getBoundingClientRect().right
 		}));
 		const hide = [...document.querySelectorAll('[data-testid="twin-collapse-briefing"],[data-testid="twin-collapse-atelier"]')].map((el) => {
 			const r = el.getBoundingClientRect();
-			return { text: el.innerText.trim(), aria: el.getAttribute('aria-label'), w: r.width, h: r.height };
+			return {
+				text: el.innerText.trim(),
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				svg: Boolean(el.querySelector('svg')),
+				w: r.width,
+				h: r.height
+			};
+		});
+		const controlButtons = [...(left?.querySelectorAll('.twin-controls .button-row button') ?? [])].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				testid: el.getAttribute('data-testid'),
+				text: el.innerText.trim(),
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				svg: Boolean(el.querySelector('svg')),
+				w: r.width,
+				h: r.height
+			};
 		});
 		const leftControls = left?.querySelector('.twin-controls');
 		const oldLeft = {
@@ -2054,17 +2080,55 @@ async function testTwinWorkspaceE4(browser) {
 		const tabs = [...document.querySelectorAll('.twin-mode-tab')].map((el) => {
 			const cs = getComputedStyle(el);
 			const r = el.getBoundingClientRect();
-			return { cls: String(el.className), active: el.getAttribute('aria-selected') === 'true', bg: cs.backgroundImage, bgColor: cs.backgroundColor, radius: cs.borderRadius, h: r.height };
+			return {
+				cls: String(el.className),
+				active: el.getAttribute('aria-selected') === 'true',
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				text: el.innerText.trim(),
+				svg: Boolean(el.querySelector('svg')),
+				bg: cs.backgroundImage,
+				bgColor: cs.backgroundColor,
+				radius: cs.borderRadius,
+				w: r.width,
+				h: r.height
+			};
+		});
+		const utilButtons = [...document.querySelectorAll('.twin-util-btn')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				testid: el.getAttribute('data-testid'),
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				text: el.innerText.trim(),
+				svg: Boolean(el.querySelector('svg')),
+				w: r.width,
+				h: r.height
+			};
 		});
 		const mode = document.querySelector('.twin-mode-bar');
+		const modeRect = mode?.getBoundingClientRect();
 		const modeStyle = mode ? getComputedStyle(mode) : null;
 		return {
+			vw: window.innerWidth,
 			floaters,
 			hide,
+			controlButtons,
 			oldLeft,
 			oldRight,
 			tabs,
-			mode: { cls: String(mode?.className ?? ''), radius: modeStyle?.borderRadius, bg: modeStyle?.backgroundImage },
+			utilButtons,
+			mode: {
+				cls: String(mode?.className ?? ''),
+				count: document.querySelectorAll('[data-testid="twin-mode-bar"]').length,
+				radius: modeStyle?.borderRadius,
+				bg: modeStyle?.backgroundImage,
+				left: modeRect?.left,
+				right: modeRect?.right,
+				top: modeRect?.top,
+				w: modeRect?.width,
+				h: modeRect?.height
+			},
 			draggables: document.querySelectorAll('[draggable="true"]').length,
 			reorderAffordances: document.querySelectorAll('.sec-mini-btn, .sec-title-btn, .sec-move-btns').length
 		};
@@ -2073,7 +2137,7 @@ async function testTwinWorkspaceE4(browser) {
 		'e4 left single merged panel restores live old briefing + scene controls inside one old-style glass panel',
 		panelAudit.floaters.length === 2 &&
 			panelAudit.floaters.find((p) => p.testid === 'twin-wing-briefing')?.w === 396 &&
-			panelAudit.floaters.find((p) => p.testid === 'twin-wing-atelier')?.w === 312 &&
+			panelAudit.floaters.find((p) => p.testid === 'twin-wing-atelier')?.w === 396 &&
 			panelAudit.oldLeft.hasBack &&
 			panelAudit.oldLeft.hasSwitcher &&
 			panelAudit.oldLeft.hasTitle === 'Van Gölü' &&
@@ -2085,6 +2149,19 @@ async function testTwinWorkspaceE4(browser) {
 			/linear-gradient/.test(panelAudit.oldLeft.bg) &&
 			panelAudit.oldLeft.radius === '24px',
 		JSON.stringify(panelAudit.oldLeft)
+	);
+	const paLeft = panelAudit.floaters.find((p) => p.testid === 'twin-wing-briefing');
+	const paRight = panelAudit.floaters.find((p) => p.testid === 'twin-wing-atelier');
+	check(
+		'e4 left/right floating panels equal width + height, symmetric positions',
+		Boolean(paLeft && paRight) &&
+			paLeft.w === paRight.w &&
+			paLeft.w === 396 &&
+			paLeft.h === paRight.h &&
+			Math.abs(paLeft.h - 640) <= 1 &&
+			paLeft.top === paRight.top &&
+			Math.abs(paLeft.left - (panelAudit.vw - paRight.right)) <= 1,
+		JSON.stringify({ paLeft, paRight, vw: panelAudit.vw })
 	);
 	check(
 		'e4 right Varlık Atölyesi restores live old header/content/rows/CTA/glass',
@@ -2102,23 +2179,56 @@ async function testTwinWorkspaceE4(browser) {
 		JSON.stringify(panelAudit.oldRight)
 	);
 	check(
-		'e4 every floating panel has live-styled Gizle button (>=44px, labeled)',
+		'e4 every floating panel has eye-icon hide button (>=44px, TR/EN title/aria, no text)',
 		panelAudit.hide.length === 2 &&
-			panelAudit.hide.every((h) => h.text === 'Gizle' && /gizle/i.test(h.aria ?? '') && h.w >= 44 && h.h >= 44),
+			panelAudit.hide.every(
+				(h) =>
+					h.text === '' &&
+					h.svg &&
+					h.title === 'Gizle' &&
+					/gizle/i.test(h.aria ?? '') &&
+					h.w >= 44 &&
+					h.h >= 44
+			),
 		JSON.stringify(panelAudit.hide)
 	);
 	check(
-		'e4 workspace tab bar uses existing .lg-pill-primary active / .lg-pill-glass inactive button aesthetic',
-		panelAudit.mode.cls.includes('lg-surface') &&
+		'e4 scene controls use symbol-only zoom/rotate/reset/motion/label buttons with TR aria/title',
+		panelAudit.controlButtons.length === 7 &&
+			panelAudit.controlButtons.every((b) => b.svg && b.text === '' && b.aria && b.title === b.aria && b.w >= 44 && b.h >= 44) &&
+			/Yakınlaştır/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-zoom-in')?.aria ?? '') &&
+			/Uzaklaştır/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-zoom-out')?.aria ?? '') &&
+			/Döndür/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-orbit-left')?.aria ?? '') &&
+			/Döndür/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-orbit-right')?.aria ?? '') &&
+			/sıfırla/i.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-reset-camera')?.aria ?? '') &&
+			/Hareket/i.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-motion-toggle')?.aria ?? '') &&
+			/Etiketler/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-hotspot-toggle')?.aria ?? ''),
+		JSON.stringify(panelAudit.controlButtons)
+	);
+	check(
+		'e4 compact icon-only workspace dock uses .lg-season-dock pill aesthetic, centered once between equal panels',
+		panelAudit.mode.count === 1 &&
+			panelAudit.mode.cls.includes('lg-surface') &&
+			panelAudit.mode.cls.includes('lg-season-dock') &&
 			panelAudit.mode.radius === '9999px' &&
 			/linear-gradient/.test(panelAudit.mode.bg ?? '') &&
+			paLeft &&
+			paRight &&
+			(panelAudit.mode.left ?? 0) > paLeft.right + 8 &&
+			(panelAudit.mode.right ?? 9999) < paRight.left - 8 &&
+			Math.abs((panelAudit.mode.left ?? 0) + (panelAudit.mode.w ?? 0) / 2 - panelAudit.vw / 2) <= 1 &&
+			(panelAudit.mode.w ?? 9999) <= 460 &&
+			(panelAudit.mode.h ?? 999) <= 60 &&
+			Math.abs((panelAudit.mode.top ?? 0) - (paLeft.top ?? 0)) <= 1 &&
 			panelAudit.tabs.length === 4 &&
-			panelAudit.tabs.every((t) => t.h >= 44 && t.radius === '9999px') &&
+			panelAudit.tabs.every((t) => t.h >= 44 && t.w >= 44 && t.radius === '9999px' && t.svg && t.text === '' && t.aria && t.title === t.aria) &&
 			panelAudit.tabs.filter((t) => t.active).length === 1 &&
 			panelAudit.tabs.every((t) => (t.active ? /lg-pill-primary/.test(t.cls) : /lg-pill-glass/.test(t.cls))) &&
 			panelAudit.tabs.filter((t) => t.active).every((t) => /rgb\(255, 255, 255\)/.test(t.bg)) &&
-			panelAudit.tabs.filter((t) => !t.active).every((t) => /linear-gradient/.test(t.bg)),
-		JSON.stringify(panelAudit.tabs)
+			panelAudit.tabs.filter((t) => !t.active).every((t) => /linear-gradient/.test(t.bg)) &&
+			panelAudit.utilButtons.length === 3 &&
+			panelAudit.utilButtons.every((b) => b.svg && b.text === '' && b.aria && b.title === b.aria && b.w >= 44 && b.h >= 44),
+		JSON.stringify({ mode: panelAudit.mode, tabs: panelAudit.tabs, util: panelAudit.utilButtons, paLeft, paRight })
 	);
 	check(
 		'e4 panels have no content drag/reorder affordances (whole-panel drag only)',
@@ -2466,17 +2576,32 @@ async function testTwinWorkspaceE4(browser) {
 	await page.waitForTimeout(250);
 	const enLife = await page.locator('.twin-data-shell').innerText();
 	const enLabels = await page.locator('[data-testid="twin-mode-bar"] [role="tab"]').evaluateAll((els) =>
-		els.map((el) => el.innerText.replace(/\s+/g, ' ').trim())
+		els.map((el) => el.getAttribute('aria-label'))
 	);
 	await page.keyboard.press('1');
 	await page.waitForTimeout(250);
 	const enTwin = await page.evaluate(() => document.body.innerText);
+	const enA11y = await page.evaluate(() => ({
+		hud: document.querySelector('[data-testid="twin-hud-toggle"]')?.getAttribute('title'),
+		swap: document.querySelector('[data-testid="twin-swap-btn"]')?.getAttribute('title'),
+		reset: document.querySelector('[data-testid="twin-reset-layout"]')?.getAttribute('title'),
+		hide: [...document.querySelectorAll('.inspector-toggle')].map((el) => el.getAttribute('title')),
+		zoomIn: document.querySelector('[data-testid="twin-zoom-in"]')?.getAttribute('title'),
+		orbitLeft: document.querySelector('[data-testid="twin-orbit-left"]')?.getAttribute('title')
+	}));
 	check(
-		'e4 EN mode labels exact + EN relief + EN missing fauna copy',
+		'e4 EN mode labels exact + EN relief/fauna copy + EN icon tooltips',
 		JSON.stringify(enLabels) === JSON.stringify(['3D Twin', 'Layered Life', 'Timeline', 'Sources']) &&
+			enA11y.hud === 'Briefing HUD' &&
+			enA11y.swap === '⇆ Swap Panels' &&
+			enA11y.reset === 'Reset Layout' &&
+			enA11y.hide.length === 2 &&
+			enA11y.hide.every((t) => t === 'Hide') &&
+			enA11y.zoomIn === 'Zoom in +' &&
+			enA11y.orbitLeft === 'Orbit ↺' &&
 			enTwin.includes('Depth relief scaled ×4.2 for clarity. Conflicting sources are never averaged.') &&
 			enLife.includes('No georeferenced underwater records for this lake yet; unverified species are never placed.'),
-		enLabels.join(' | ')
+		JSON.stringify({ enLabels, enA11y })
 	);
 	await page.click('[data-testid="locale-toggle"]');
 	await page.waitForTimeout(200);
@@ -2739,15 +2864,16 @@ async function testTwinWorkspaceE4(browser) {
 		const bar = document.querySelector('[data-testid="twin-mode-bar"]');
 		const barRect = bar?.getBoundingClientRect();
 		const tabs = [...document.querySelectorAll('.twin-mode-tab')].map((el) => {
-			const short = el.querySelector('.mode-label-short');
-			const full = el.querySelector('.mode-label-full');
 			const r = el.getBoundingClientRect();
 			return {
-				short: short?.textContent?.trim(),
-				shortDisplay: short ? getComputedStyle(short).display : null,
-				fullDisplay: full ? getComputedStyle(full).display : null,
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				text: el.innerText.trim(),
+				svg: Boolean(el.querySelector('svg')),
 				left: r.left,
-				right: r.right
+				right: r.right,
+				h: r.height,
+				w: r.width
 			};
 		});
 		const bottom = document.querySelector('.mobile-bottom-bar')?.getBoundingClientRect();
@@ -2778,19 +2904,23 @@ async function testTwinWorkspaceE4(browser) {
 		};
 	});
 	check(
-		'e4 mobile 390 compact mode labels, no clipping/overflow, Kaynak visible',
+		'e4 mobile 390 compact icon-only mode dock, centered, no clipping/overflow',
 		mobileAudit.tabs.length === 4 &&
-			JSON.stringify(mobileAudit.tabs.map((t) => t.short)) ===
-				JSON.stringify(['3B İkiz', 'Yaşam', 'Yıllar', 'Kaynak']) &&
+			JSON.stringify(mobileAudit.tabs.map((t) => t.aria)) ===
+				JSON.stringify(['3B İkiz', 'Katmanlı Yaşam', 'Yıllara Göre Değişim', 'Kaynaklar']) &&
 			mobileAudit.tabs.every(
 				(t) =>
-					t.shortDisplay !== 'none' &&
-					t.fullDisplay === 'none' &&
+					t.svg &&
+					t.text === '' &&
+					t.title === t.aria &&
+					t.w >= 44 &&
+					t.h >= 44 &&
 					(t.left ?? 0) >= 0 &&
 					(t.right ?? 0) <= 390
 			) &&
 			(mobileAudit.barLeft ?? 0) >= 0 &&
 			(mobileAudit.barRight ?? 999) <= 390 &&
+			Math.abs(((mobileAudit.barLeft ?? 0) + (mobileAudit.barRight ?? 0)) / 2 - 195) <= 1 &&
 			(mobileAudit.barScrollW ?? 9999) <= (mobileAudit.barClientW ?? 0) + 1 &&
 			mobileAudit.overflow <= 1,
 		JSON.stringify(mobileAudit)

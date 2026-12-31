@@ -18,6 +18,8 @@ html[data-route='ikiz'] {
 }
 
 .twin-page {
+  --twin-panel-width: 396px;
+  --twin-panel-height: min(640px, calc(100dvh - 148px - 100px));
   position: relative;
   min-height: 100dvh;
   width: 100%;
@@ -41,20 +43,23 @@ html[data-route='ikiz'] {
   inset: var(--twin-stage-top, 148px) var(--twin-stage-right, 20px) var(--twin-stage-bottom, 84px) var(--twin-stage-left, 20px);
 }
 
-/* ---- Workspace Mode Bar: restyled with existing site pill buttons ---- */
+/* ---- Compact workspace control dock: sits once between the two panels, matching bottom season dock ---- */
 .twin-mode-bar {
   position: fixed;
-  top: 86px;
+  top: 148px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   z-index: 45;
+  min-height: 52px;
   max-width: calc(100% - 24px);
-  padding: 4px;
+  padding: 6px 8px;
   border-radius: var(--lg-radius-pill);
   background: var(--lg-glass-nav-fill);
+  white-space: nowrap;
 }
 
 .twin-mode-seg {
@@ -66,12 +71,21 @@ html[data-route='ikiz'] {
   border: 0;
 }
 
-.mode-label-short { display: none; }
-
-/* Layout only: active = .lg-pill-primary, inactive = .lg-pill-glass. */
+/* Icon-only compact controls: visual pill styling comes from .lg-pill-primary/.lg-pill-glass. */
+.twin-icon-btn {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+}
+.twin-icon-btn svg {
+  flex: none;
+}
 .twin-mode-tab {
   flex: none;
-  min-width: 44px;
 }
 
 .twin-util-group {
@@ -82,13 +96,6 @@ html[data-route='ikiz'] {
 
 .twin-util-btn {
   flex: none;
-}
-
-.twin-util-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 /* ---- 3D Stage & Briefing HUD Layer ---- */
@@ -242,7 +249,9 @@ body.twin-panel-dragging {
 /* Live left column: old "Bilimsel dosya" panel + old "Sahne kontrolleri" stacked in one surface. */
 .twin-hud {
   top: 148px;
-  width: 396px;
+  width: var(--twin-panel-width, 396px);
+  height: var(--twin-panel-height, 640px);
+  max-height: none;
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -251,7 +260,6 @@ body.twin-panel-dragging {
   border-radius: var(--lg-radius-card);
   background: var(--lg-glass-nav-fill);
   color: var(--lg-text-1);
-  max-height: calc(100dvh - 148px - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -499,8 +507,9 @@ body.twin-panel-dragging {
 /* Live right column: old "Varlık Atölyesi" shell/content. */
 .twin-side {
   top: 148px;
-  width: 312px;
-  max-height: calc(100dvh - 148px - 120px);
+  width: var(--twin-panel-width, 396px);
+  height: var(--twin-panel-height, 640px);
+  max-height: none;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -564,8 +573,20 @@ body.twin-panel-dragging {
 }
 .inspector-toggle {
   min-height: 44px;
-  padding: 0 12px;
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
   font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.twin-btn.twin-icon-btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  gap: 0;
 }
 .wp-body {
   display: flex;
@@ -1076,6 +1097,16 @@ body.twin-panel-dragging {
 .mobile-bottom-bar { display: none; }
 .mobile-sheet { display: none; }
 
+@media (max-width: 1180px) and (min-width: 769px) {
+  .twin-page {
+    --twin-panel-width: clamp(250px, calc((100vw - 350px) / 2), 360px);
+  }
+  .twin-util-group,
+  .twin-mode-bar > .sd-sep {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   html[data-route='ikiz'] {
     --twin-webgl-blur: 0px;
@@ -1083,27 +1114,24 @@ body.twin-panel-dragging {
 
   .twin-mode-bar {
     top: 116px;
-    left: 8px;
-    right: 8px;
-    transform: none;
-    max-width: none;
-    overflow-x: auto;
-    scrollbar-width: none;
-    justify-content: flex-start;
-    gap: 4px;
-  }
-  .twin-mode-bar::-webkit-scrollbar { display: none; }
-  .twin-util-group { display: none; }
-  .twin-mode-seg { width: 100%; justify-content: space-between; gap: 3px; }
-  .twin-mode-tab {
-    flex: 1 1 auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: calc(100% - 16px);
+    overflow: visible;
     justify-content: center;
-    padding: 0 6px;
-    min-width: 0;
-    font-size: 12px;
+    gap: 4px;
+    padding: 6px 8px;
   }
-  .mode-label-full { display: none; }
-  .mode-label-short { display: inline; }
+  .twin-mode-bar > .sd-sep,
+  .twin-util-group { display: none; }
+  .twin-mode-seg { width: auto; justify-content: center; gap: 4px; }
+  .twin-mode-tab {
+    flex: none;
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
 
   .twin-wing,
   .twin-edge-pill,
