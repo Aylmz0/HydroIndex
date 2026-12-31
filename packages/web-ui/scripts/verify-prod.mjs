@@ -42,7 +42,7 @@
  */
 import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -1905,6 +1905,1461 @@ async function testRetryAnd404(browser) {
 	await ctx404.close();
 }
 
+async function testTwinWorkspaceE4(browser) {
+	const measureGpu = async (page, label) => {
+		return page.evaluate((label) => {
+			const all = [...document.querySelectorAll('*')];
+			const bfEls = all
+				.filter((el) => {
+					const s = window.getComputedStyle(el);
+					return s.backdropFilter && s.backdropFilter !== 'none';
+				})
+				.map((el) => ({
+					tag: el.tagName,
+					cls: String(el.className || ''),
+					bf: window.getComputedStyle(el).backdropFilter,
+					ancestorBf: (() => {
+						let p = el.parentElement;
+						while (p) {
+							const s = window.getComputedStyle(p);
+							if (s.backdropFilter && s.backdropFilter !== 'none') return true;
+							p = p.parentElement;
+						}
+						return false;
+					})()
+				}));
+			const blurFilters = all
+				.filter((el) => {
+					const s = window.getComputedStyle(el);
+					return s.filter && s.filter !== 'none' && /blur\(/i.test(s.filter);
+				})
+				.map((el) => ({ tag: el.tagName, cls: String(el.className || ''), filter: window.getComputedStyle(el).filter }));
+			const maxBlur = bfEls.reduce((max, item) => {
+				const m = item.bf.match(/blur\(([\d.]+)px\)/);
+				return m ? Math.max(max, Number(m[1])) : max;
+			}, 0);
+			const plumeBokeh = [...document.querySelectorAll('.lg-plume, .lg-bokeh')].map((el) => {
+				const s = window.getComputedStyle(el);
+				return {
+					cls: String(el.className),
+					display: s.display,
+					animationName: s.animationName
+				};
+			});
+			const floating = ['.twin-callout', '.twin-edge-pill', '.twin-hover-tooltip', '.mobile-bottom-bar', '.mobile-sheet']
+				.flatMap((sel) => [...document.querySelectorAll(sel)])
+				.map((el) => ({ cls: String(el.className), bf: window.getComputedStyle(el).backdropFilter }));
+			const innerRows = ['.twin-card', '.twin-entity-card', '.twin-layer-btn', '.twin-btn', '.twin-select', '.twin-picker', '.twin-detail-toggle']
+				.flatMap((sel) => [...document.querySelectorAll(sel)])
+				.map((el) => ({ cls: String(el.className), bf: window.getComputedStyle(el).backdropFilter }));
+			const navEl = document.querySelector('.global-nav .lg-nav');
+			const wingEls = [...document.querySelectorAll('.twin-wing')];
+			const modeEl = document.querySelector('.twin-mode-bar');
+			const dockEl = document.querySelector('.twin-season-dock');
+			return {
+				label,
+				bfCount: bfEls.length,
+				bfEls,
+				nestedBfCount: bfEls.filter((x) => x.ancestorBf).length,
+				maxBlur,
+				blurFilterCount: blurFilters.length,
+				blurFilters,
+				plumeBokehVisible: plumeBokeh.every((x) => x.display !== 'none'),
+				plumeBokehStatic: plumeBokeh.every((x) => x.animationName === 'none'),
+				plumeBokehCount: plumeBokeh.length,
+				floatingNonZero: floating.filter((x) => x.bf && x.bf !== 'none'),
+				innerNonZero: innerRows.filter((x) => x.bf && x.bf !== 'none'),
+				rootBlurToken: window
+					.getComputedStyle(document.documentElement)
+					.getPropertyValue('--twin-webgl-blur')
+					.trim(),
+				navBf: navEl ? window.getComputedStyle(navEl).backdropFilter : null,
+				wingBfs: wingEls.map((el) => window.getComputedStyle(el).backdropFilter),
+				modeBf: modeEl ? window.getComputedStyle(modeEl).backdropFilter : null,
+				dockBf: dockEl ? window.getComputedStyle(dockEl).backdropFilter : null,
+				gpuTier: document.documentElement.dataset.gpuTier ?? ''
+			};
+		}, label);
+	};
+
+	const { ctx, page, state } = await openRoute(browser, {
+		path: '/ikiz/1?mevsim=kis',
+		mobile: false,
+		label: 'e4-desktop'
+	});
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 desktop twin ready'
+	);
+	await page.evaluate(() => document.fonts?.ready);
+	await page.waitForTimeout(700);
+
+	check(
+		'e4 desktop twin default IA + 4 mode tabs',
+		(await page.getAttribute('[data-testid="twin-page"]', 'data-workspace-view')) === 'twin' &&
+			(await page.locator('[data-testid="twin-mode-bar"] [role="tab"]').count()) === 4 &&
+			(await page.locator('[data-testid="twin-mode-tab-twin"]').getAttribute('aria-selected')) === 'true',
+		''
+	);
+	const tabLabelsTr = await page.locator('[data-testid="twin-mode-bar"] [role="tab"]').evaluateAll((els) =>
+		els.map((el) => ({
+			aria: el.getAttribute('aria-label'),
+			title: el.getAttribute('title'),
+			text: el.innerText.replace(/\s+/g, ' ').trim(),
+			svg: Boolean(el.querySelector('svg'))
+		}))
+	);
+	check(
+		'e4 desktop TR mode icon labels/tooltips exact + symbol-only tabs',
+		JSON.stringify(tabLabelsTr.map((t) => t.aria)) ===
+			JSON.stringify(['3B İkiz', 'Katmanlı Yaşam', 'Yıllara Göre Değişim', 'Kaynaklar']) &&
+			tabLabelsTr.every((t) => t.title === t.aria && t.svg && t.text === ''),
+		JSON.stringify(tabLabelsTr)
+	);
+	const panelAudit = await page.evaluate(() => {
+		const left = document.querySelector('[data-testid="twin-wing-briefing"]');
+		const right = document.querySelector('[data-testid="twin-wing-atelier"]');
+		const floaters = [...document.querySelectorAll('.twin-wing')].map((el) => ({
+			testid: el.getAttribute('data-testid'),
+			cls: String(el.className),
+			w: el.getBoundingClientRect().width,
+			h: el.getBoundingClientRect().height,
+			left: el.getBoundingClientRect().left,
+			top: el.getBoundingClientRect().top,
+			right: el.getBoundingClientRect().right
+		}));
+		const hide = [...document.querySelectorAll('[data-testid="twin-collapse-briefing"],[data-testid="twin-collapse-atelier"]')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				text: el.innerText.trim(),
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				svg: Boolean(el.querySelector('svg')),
+				w: r.width,
+				h: r.height
+			};
+		});
+		const controlButtons = [...document.querySelectorAll('.twin-controls-dock button')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				testid: el.getAttribute('data-testid'),
+				text: el.innerText.trim(),
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				svg: Boolean(el.querySelector('svg')),
+				w: r.width,
+				h: r.height
+			};
+		});
+		const leftControls = left?.querySelector('.twin-controls');
+		const oldLeft = {
+			hasBack: /Bilimsel dosya/.test(left?.innerText ?? ''),
+			hasSwitcher: Boolean(left?.querySelector('[data-testid="twin-switcher"]')),
+			hasTitle: left?.querySelector('.hud-title[data-testid="twin-title"]')?.textContent?.trim(),
+			hasControls: Boolean(leftControls),
+			controlsPosition: leftControls ? getComputedStyle(leftControls).position : null,
+			outerControls: [...document.querySelectorAll('.twin-controls')].filter((el) => !el.closest('.twin-wing')).length,
+			controlsTitle: leftControls?.querySelector('.controls-title')?.textContent?.trim(),
+			desktopControlRow: Boolean(leftControls?.querySelector('.button-row')),
+			hasOldClasses: /twin-hud/.test(left?.className ?? '') && /lg-hud-bar/.test(left?.className ?? '') && /lg-surface/.test(left?.className ?? ''),
+			bg: left ? getComputedStyle(left).backgroundImage : '',
+			radius: left ? getComputedStyle(left).borderRadius : ''
+		};
+		const oldRight = {
+			title: right?.querySelector('.wp-title')?.textContent?.trim(),
+			hasHide: Boolean(right?.querySelector('[data-testid="twin-collapse-atelier"]')),
+			cards: [...(right?.querySelectorAll('.twin-card-title') ?? [])].map((el) => el.textContent?.replace(/\s+/g, ' ').trim()),
+			entities: right?.querySelectorAll('.twin-entity-card').length ?? 0,
+			layers: right?.querySelectorAll('.twin-layer-btn').length ?? 0,
+			cta: right?.querySelector('.wp-cta')?.textContent?.replace(/\s+/g, ' ').trim(),
+			hasOldClasses: /twin-side/.test(right?.className ?? '') && /lg-workshop-panel/.test(right?.className ?? '') && /lg-surface/.test(right?.className ?? ''),
+			bg: right ? getComputedStyle(right).backgroundImage : '',
+			radius: right ? getComputedStyle(right).borderRadius : ''
+		};
+		const tabs = [...document.querySelectorAll('.twin-mode-tab')].map((el) => {
+			const cs = getComputedStyle(el);
+			const r = el.getBoundingClientRect();
+			return {
+				cls: String(el.className),
+				active: el.getAttribute('aria-selected') === 'true',
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				text: el.innerText.trim(),
+				svg: Boolean(el.querySelector('svg')),
+				bg: cs.backgroundImage,
+				bgColor: cs.backgroundColor,
+				radius: cs.borderRadius,
+				w: r.width,
+				h: r.height
+			};
+		});
+		const utilButtons = [...document.querySelectorAll('.twin-util-btn')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				testid: el.getAttribute('data-testid'),
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				text: el.innerText.trim(),
+				svg: Boolean(el.querySelector('svg')),
+				w: r.width,
+				h: r.height
+			};
+		});
+		const seasons = [...document.querySelectorAll('.twin-season-switcher .sd-btn')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				text: el.innerText.trim(),
+				svg: Boolean(el.querySelector('svg')),
+				pressed: el.getAttribute('aria-pressed') === 'true',
+				w: r.width,
+				h: r.height
+			};
+		});
+		const dockEl = document.querySelector('.twin-season-dock');
+		const dockRect = dockEl?.getBoundingClientRect();
+		const dockStyle = dockEl ? getComputedStyle(dockEl) : null;
+		const mode = document.querySelector('.twin-mode-bar');
+		const modeRect = mode?.getBoundingClientRect();
+		const modeStyle = mode ? getComputedStyle(mode) : null;
+		return {
+			vw: window.innerWidth,
+			vh: window.innerHeight,
+			floaters,
+			hide,
+			controlButtons,
+			oldLeft,
+			oldRight,
+			tabs,
+			utilButtons,
+			seasons,
+			sdCueCount: document.querySelectorAll('.sd-cue').length,
+			mode: {
+				count: document.querySelectorAll('[data-testid="twin-mode-bar"]').length,
+				cls: String(mode?.className ?? ''),
+				radius: modeStyle?.borderRadius,
+				left: modeRect?.left,
+				right: modeRect?.right,
+				top: modeRect?.top,
+				w: modeRect?.width,
+				h: modeRect?.height
+			},
+			dock: {
+				cls: String(dockEl?.className ?? ''),
+				radius: dockStyle?.borderRadius,
+				bg: dockStyle?.backgroundImage,
+				left: dockRect?.left,
+				right: dockRect?.right,
+				top: dockRect?.top,
+				bottom: dockRect?.bottom,
+				w: dockRect?.width,
+				h: dockRect?.height,
+				modeInside: Boolean(dockEl?.querySelector('[data-testid="twin-mode-bar"]')),
+				hasControls: Boolean(dockEl?.querySelector('.twin-controls-dock')),
+				hasSeasons: Boolean(dockEl?.querySelector('.twin-season-switcher')),
+				hasSlice: Boolean(dockEl?.querySelector('.slice-readout')),
+				hasEvidence: Boolean(dockEl?.querySelector('.sd-evidence-btn'))
+			},
+			draggables: document.querySelectorAll('[draggable="true"]').length,
+			reorderAffordances: document.querySelectorAll('.sec-mini-btn, .sec-title-btn, .sec-move-btns').length
+		};
+	});
+	check(
+		'e4 left single merged panel restores live old briefing + scene controls inside one old-style glass panel',
+		panelAudit.floaters.length === 2 &&
+			panelAudit.floaters.find((p) => p.testid === 'twin-wing-briefing')?.w === 340 &&
+			panelAudit.floaters.find((p) => p.testid === 'twin-wing-atelier')?.w === 340 &&
+			panelAudit.oldLeft.hasBack &&
+			panelAudit.oldLeft.hasSwitcher &&
+			panelAudit.oldLeft.hasTitle === 'Van Gölü' &&
+			panelAudit.oldLeft.hasControls &&
+			panelAudit.oldLeft.controlsPosition === 'static' &&
+			panelAudit.oldLeft.outerControls === 0 &&
+			panelAudit.oldLeft.desktopControlRow === false &&
+			/Sahne kontrolleri/i.test(panelAudit.oldLeft.controlsTitle ?? '') &&
+			panelAudit.oldLeft.hasOldClasses &&
+			/linear-gradient/.test(panelAudit.oldLeft.bg) &&
+			panelAudit.oldLeft.radius === '24px',
+		JSON.stringify(panelAudit.oldLeft)
+	);
+	const paLeft = panelAudit.floaters.find((p) => p.testid === 'twin-wing-briefing');
+	const paRight = panelAudit.floaters.find((p) => p.testid === 'twin-wing-atelier');
+	check(
+		'e4 left/right floating panels equal narrowed width + height, symmetric positions',
+		Boolean(paLeft && paRight) &&
+			paLeft.w === paRight.w &&
+			paLeft.w === 340 &&
+			paLeft.h === paRight.h &&
+			Math.abs(paLeft.h - 640) <= 1 &&
+			paLeft.top === paRight.top &&
+			Math.abs(paLeft.left - (panelAudit.vw - paRight.right)) <= 1,
+		JSON.stringify({ paLeft, paRight, vw: panelAudit.vw })
+	);
+	check(
+		'e4 right Varlık Atölyesi restores live old header/content/rows/CTA/glass',
+		panelAudit.oldRight.title === 'Varlık Atölyesi' &&
+			panelAudit.oldRight.hasHide &&
+			panelAudit.oldRight.cards.some((c) => /Varlık işaretçileri · \d+/.test(c ?? '')) &&
+			panelAudit.oldRight.cards.some((c) => /Su optiği ve kesit/.test(c ?? '')) &&
+			panelAudit.oldRight.cards.some((c) => /Ölçek ve lejant/.test(c ?? '')) &&
+			panelAudit.oldRight.entities >= 4 &&
+			panelAudit.oldRight.layers === 4 &&
+			/Bilimsel dosyaya git/.test(panelAudit.oldRight.cta ?? '') &&
+			panelAudit.oldRight.hasOldClasses &&
+			/linear-gradient/.test(panelAudit.oldRight.bg) &&
+			panelAudit.oldRight.radius === '24px',
+		JSON.stringify(panelAudit.oldRight)
+	);
+	check(
+		'e4 every floating panel has eye-icon hide button (>=44px, TR/EN title/aria, no text)',
+		panelAudit.hide.length === 2 &&
+			panelAudit.hide.every(
+				(h) =>
+					h.text === '' &&
+					h.svg &&
+					h.title === 'Gizle' &&
+					/gizle/i.test(h.aria ?? '') &&
+					h.w >= 44 &&
+					h.h >= 44
+			),
+		JSON.stringify(panelAudit.hide)
+	);
+	check(
+		'e4 bottom bar carries symbol-only zoom/rotate/reset/motion/label buttons with TR aria/title',
+		panelAudit.controlButtons.length === 7 &&
+			panelAudit.controlButtons.every((b) => b.svg && b.text === '' && b.aria && b.title === b.aria && b.w >= 44 && b.h >= 44) &&
+			/Yakınlaştır/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-zoom-in')?.aria ?? '') &&
+			/Uzaklaştır/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-zoom-out')?.aria ?? '') &&
+			/Döndür/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-orbit-left')?.aria ?? '') &&
+			/Döndür/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-orbit-right')?.aria ?? '') &&
+			/sıfırla/i.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-reset-camera')?.aria ?? '') &&
+			/Hareket/i.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-motion-toggle')?.aria ?? '') &&
+			/Etiketler/.test(panelAudit.controlButtons.find((b) => b.testid === 'twin-hotspot-toggle')?.aria ?? ''),
+		JSON.stringify(panelAudit.controlButtons)
+	);
+	check(
+		'e4 one persistent bottom dock combines compact icon mode tabs + util + camera + icon seasons + evidence; season names/cue text removed',
+		panelAudit.mode.count === 1 &&
+			panelAudit.dock.cls.includes('twin-season-dock') &&
+			panelAudit.dock.cls.includes('lg-surface') &&
+			panelAudit.dock.cls.includes('lg-season-dock') &&
+			panelAudit.dock.radius === '9999px' &&
+			/linear-gradient/.test(panelAudit.dock.bg ?? '') &&
+			Math.abs((panelAudit.dock.left ?? 0) + (panelAudit.dock.w ?? 0) / 2 - panelAudit.vw / 2) <= 1 &&
+			Math.abs((panelAudit.dock.bottom ?? 0) - (panelAudit.vh - 18)) <= 2 &&
+			(panelAudit.dock.w ?? 9999) <= 1260 &&
+			(panelAudit.dock.h ?? 999) <= 60 &&
+			(panelAudit.dock.top ?? 0) > ((paLeft?.top ?? 0) + (paLeft?.h ?? 0)) + 20 &&
+			panelAudit.dock.modeInside &&
+			panelAudit.dock.hasControls &&
+			panelAudit.dock.hasSeasons &&
+			panelAudit.dock.hasSlice &&
+			panelAudit.dock.hasEvidence &&
+			panelAudit.tabs.length === 4 &&
+			panelAudit.tabs.every((t) => t.h >= 44 && t.w >= 44 && t.radius === '9999px' && t.svg && t.text === '' && t.aria && t.title === t.aria) &&
+			panelAudit.tabs.filter((t) => t.active).length === 1 &&
+			panelAudit.tabs.every((t) => (t.active ? /lg-pill-primary/.test(t.cls) : /lg-pill-glass/.test(t.cls))) &&
+			panelAudit.tabs.filter((t) => t.active).every((t) => /rgb\(255, 255, 255\)/.test(t.bg)) &&
+			panelAudit.tabs.filter((t) => !t.active).every((t) => /linear-gradient/.test(t.bg)) &&
+			panelAudit.utilButtons.length === 3 &&
+			panelAudit.utilButtons.every((b) => b.svg && b.text === '' && b.aria && b.title === b.aria && b.w >= 44 && b.h >= 44) &&
+			panelAudit.seasons.length === 4 &&
+			JSON.stringify(panelAudit.seasons.map((b) => b.aria)) === JSON.stringify(['İlkbahar', 'Yaz', 'Sonbahar', 'Kış']) &&
+			panelAudit.seasons.every((b) => b.svg && b.text === '' && b.title === b.aria && b.w >= 44 && b.h >= 44) &&
+			panelAudit.seasons.filter((b) => b.pressed).length === 1 &&
+			panelAudit.sdCueCount === 0,
+		JSON.stringify({ dock: panelAudit.dock, tabs: panelAudit.tabs, util: panelAudit.utilButtons, seasons: panelAudit.seasons, sdCue: panelAudit.sdCueCount, paLeft, paRight })
+	);
+	check(
+		'e4 panels have no content drag/reorder affordances (whole-panel drag only)',
+		panelAudit.draggables === 0 && panelAudit.reorderAffordances === 0,
+		`draggables=${panelAudit.draggables} reorder=${panelAudit.reorderAffordances}`
+	);
+	const hudAudit = await page.evaluate(() => {
+		const callouts = [...document.querySelectorAll('.twin-callout')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return { id: el.getAttribute('data-callout-id'), kind: el.getAttribute('data-kind'), left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, text: el.innerText.replace(/\s+/g, ' ') };
+		});
+		const wings = [...document.querySelectorAll('.twin-wing')].map((el) => el.getBoundingClientRect());
+		const lines = [...document.querySelectorAll('.twin-hud-svg polyline')].map((el) => ({
+			stroke: el.getAttribute('stroke'),
+			width: el.getAttribute('stroke-width'),
+			dash: el.getAttribute('stroke-dasharray')
+		}));
+		const overlap = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+		let wingOverlap = 0;
+		let calloutOverlap = 0;
+		for (const c of callouts) {
+			for (const w of wings) if (overlap(c, { left: w.left, top: w.top, right: w.right, bottom: w.bottom })) wingOverlap += 1;
+		}
+		for (let i = 0; i < callouts.length; i += 1) {
+			for (let j = i + 1; j < callouts.length; j += 1) {
+				if (callouts[i].left < callouts[j].right && callouts[i].right > callouts[j].left && callouts[i].top < callouts[j].bottom + 7.9 && callouts[i].bottom > callouts[j].top - 7.9) calloutOverlap += 1;
+			}
+		}
+		return { callouts, lines, wingOverlap, calloutOverlap, hud: document.documentElement.dataset.briefingHud };
+	});
+	check(
+		'e4 desktop HUD <=5 callouts with measured/modeled + labels',
+		hudAudit.callouts.length > 0 &&
+			hudAudit.callouts.length <= 5 &&
+			hudAudit.callouts.some((c) => c.kind === 'obs' && /ölçüm/i.test(c.text)) &&
+			hudAudit.callouts.some((c) => c.kind === 'mod' && /model/i.test(c.text)),
+		JSON.stringify(hudAudit.callouts.map((c) => [c.id, c.kind]))
+	);
+	check(
+		'e4 desktop HUD leader lines solid vs dashed 5 3 @1.2px',
+		hudAudit.lines.length > 0 &&
+			hudAudit.lines.every((l) => l.width === '1.2') &&
+			hudAudit.lines.some((l) => l.dash === null) &&
+			hudAudit.lines.some((l) => l.dash === '5 3'),
+		JSON.stringify(hudAudit.lines.slice(0, 4))
+	);
+	check(
+		'e4 desktop HUD respects open wings and avoids overlap (>=8px)',
+		hudAudit.wingOverlap === 0 && hudAudit.calloutOverlap === 0,
+		`wingOverlap=${hudAudit.wingOverlap} calloutOverlap=${hudAudit.calloutOverlap}`
+	);
+
+	const gpuDesktop = await measureGpu(page, 'desktop-twin');
+	check(
+		'e4 desktop GPU budget: live LG4 outer glass shells (nav + 2 wings + combined bottom dock) share identical live 24px .lg-surface blur, 0 nested, 0 blur filter, static visible plumes',
+		gpuDesktop.bfCount === 4 &&
+			gpuDesktop.bfEls.every((x) => /lg-nav|twin-wing--left|twin-wing--right|twin-season-dock/.test(x.cls)) &&
+			gpuDesktop.maxBlur <= 24 &&
+			/blur\(24px\)/.test(gpuDesktop.navBf ?? '') &&
+			gpuDesktop.wingBfs.length === 2 &&
+			gpuDesktop.wingBfs.every((v) => v === gpuDesktop.navBf) &&
+			gpuDesktop.modeBf === 'none' &&
+			gpuDesktop.dockBf === gpuDesktop.navBf &&
+			gpuDesktop.nestedBfCount === 0 &&
+			gpuDesktop.blurFilterCount === 0 &&
+			gpuDesktop.plumeBokehVisible &&
+			gpuDesktop.plumeBokehStatic &&
+			gpuDesktop.plumeBokehCount > 0 &&
+			gpuDesktop.floatingNonZero.length === 0 &&
+			gpuDesktop.innerNonZero.length === 0,
+		JSON.stringify(gpuDesktop)
+	);
+	const liquidGlassAudit = await page.evaluate(() => {
+		const pseudo = (sel, which, prop) => {
+			const el = document.querySelector(sel);
+			return el ? window.getComputedStyle(el, which)[prop] : null;
+		};
+		const style = (sel) => {
+			const el = document.querySelector(sel);
+			if (!el) return null;
+			const s = window.getComputedStyle(el);
+			return {
+				cls: String(el.className),
+				bg: s.backgroundImage,
+				bgColor: s.backgroundColor,
+				radius: s.borderRadius,
+				shadow: s.boxShadow,
+				bf: s.backdropFilter,
+				font: s.fontFamily
+			};
+		};
+		return {
+			bodyFont: window.getComputedStyle(document.body).fontFamily,
+			pageBg: getComputedStyle(document.querySelector('.twin-page')).backgroundImage,
+			tv5Nodes: document.querySelectorAll('[class*="tv5"], .tv5-bg-grid').length,
+			backdropPresent: Boolean(document.querySelector('.lg-backdrop')),
+			plumesVisible: [...document.querySelectorAll('.lg-backdrop .lg-plume')].map((el) => getComputedStyle(el).display),
+			wing: style('.twin-wing'),
+			mode: style('.twin-bottom-dock'),
+			dock: style('.twin-season-dock'),
+			callout: style('.twin-callout'),
+			lakeTitle: style('.hud-title'),
+			coVal: style('.co-val'),
+			section: style('.twin-card'),
+			wingBefore: pseudo('.twin-wing', '::before', 'backgroundImage'),
+			wingAfter: pseudo('.twin-wing', '::after', 'backgroundImage'),
+			calloutBefore: pseudo('.twin-callout', '::before', 'backgroundImage'),
+			calloutAfter: pseudo('.twin-callout', '::after', 'backgroundImage'),
+			calloutBeforeBorder: pseudo('.twin-callout', '::before', 'borderTopWidth'),
+			hudPathCount: document.querySelectorAll('.twin-hud-svg path').length,
+			dataCard: style('.twin-data-card'),
+			targets: [...document.querySelectorAll('button, a[href], select, [role="tab"], [role="separator"]')]
+				.filter((el) => {
+					const r = el.getBoundingClientRect();
+					return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+				})
+				.map((el) => {
+					const r = el.getBoundingClientRect();
+					return { cls: String(el.className), w: r.width, h: r.height };
+				})
+				.filter((t) => t.w < 44 - 0.5 || t.h < 44 - 0.5)
+		};
+	});
+	check(
+		'e4 LG4 tokens-twin-v5.css removed + zero tv5-bg-grid/nodes + transparent page shows live backdrop & static plumes',
+		!existsSync(join(pkgRoot, 'src', 'lib', 'tokens-twin-v5.css')) &&
+			liquidGlassAudit.tv5Nodes === 0 &&
+			liquidGlassAudit.pageBg === 'none' &&
+			liquidGlassAudit.backdropPresent &&
+			liquidGlassAudit.plumesVisible.length > 0 &&
+			liquidGlassAudit.plumesVisible.every((d) => d !== 'none'),
+		JSON.stringify(liquidGlassAudit)
+	);
+	const workspaceCssSource = readFileSync(join(pkgRoot, 'src', 'lib', 'twin-workspace-v5.css'), 'utf8');
+	const twinPageSource = readFileSync(join(pkgRoot, 'src', 'routes', 'ikiz', '[id]', '+page.svelte'), 'utf8');
+	check(
+		'e4 LG4 CSS source: no tv5 tokens/import, 0px blur token under mobile/eco/reduced-transparency/@supports-not',
+		!/--tv5-/.test(workspaceCssSource) &&
+			!/tokens-twin-v5\.css/.test(twinPageSource) &&
+			/@supports not \(backdrop-filter: blur\(1px\)\)[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource) &&
+			/prefers-reduced-transparency: reduce[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource) &&
+			/data-gpu-tier='eco'[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource) &&
+			/@media \(max-width: 768px\)[\s\S]*?--twin-webgl-blur:\s*0px/.test(workspaceCssSource),
+		''
+	);
+	check(
+		'e4 restored live panels markup/CSS: old twin-hud/twin-side classes, no section reorder drag affordances',
+		/twin-hud/.test(twinPageSource) &&
+			/twin-side/.test(twinPageSource) &&
+			/twin-hud/.test(workspaceCssSource) &&
+			/twin-side/.test(workspaceCssSource) &&
+			!/moveTwinSection|sec-mini-btn|sec-move-btns/.test(twinPageSource) &&
+			!/moveTwinSection|sec-mini-btn|sec-move-btns/.test(workspaceCssSource) &&
+			!/draggable=/.test(twinPageSource),
+		''
+	);
+	check(
+		'e4 LG4 typography: Bricolage Grotesque body, Fraunces display, JetBrains Mono tabular',
+		/Bricolage Grotesque/.test(liquidGlassAudit.bodyFont) &&
+			/Fraunces/.test(liquidGlassAudit.lakeTitle?.font ?? '') &&
+			/JetBrains Mono/.test(liquidGlassAudit.coVal?.font ?? ''),
+		JSON.stringify({ body: liquidGlassAudit.bodyFont, title: liquidGlassAudit.lakeTitle?.font, co: liquidGlassAudit.coVal?.font })
+	);
+	check(
+		'e4 LG4 side wings use live .lg-surface fill/rim/dome/24px radius, no matte slabs',
+		/twin-wing/.test(liquidGlassAudit.wing?.cls) &&
+			/lg-surface/.test(liquidGlassAudit.wing?.cls) &&
+			liquidGlassAudit.wing?.radius === '24px' &&
+			/linear-gradient/.test(liquidGlassAudit.wing?.bg ?? '') &&
+			/linear-gradient/.test(liquidGlassAudit.wingBefore ?? '') &&
+			/gradient/.test(liquidGlassAudit.wingAfter ?? '') &&
+			liquidGlassAudit.wing?.shadow !== 'none' &&
+			!liquidGlassAudit.wing?.bg.includes('rgb(6, 54, 76)'),
+		JSON.stringify(liquidGlassAudit.wing)
+	);
+	check(
+		'e4 LG4 mode bar + season dock + hud callouts are rounded glass capsules; zero square L-brackets/paths',
+		/lg-surface/.test(liquidGlassAudit.mode?.cls ?? '') &&
+			liquidGlassAudit.mode?.radius === '9999px' &&
+			/lg-surface/.test(liquidGlassAudit.dock?.cls ?? '') &&
+			/lg-season-dock/.test(liquidGlassAudit.dock?.cls ?? '') &&
+			liquidGlassAudit.callout?.radius === '18px' &&
+			/linear-gradient/.test(liquidGlassAudit.callout?.bg ?? '') &&
+			/linear-gradient/.test(liquidGlassAudit.calloutBefore ?? '') &&
+			/gradient/.test(liquidGlassAudit.calloutAfter ?? '') &&
+			liquidGlassAudit.calloutBeforeBorder === '0px' &&
+			liquidGlassAudit.hudPathCount === 0,
+		JSON.stringify({ mode: liquidGlassAudit.mode, dock: liquidGlassAudit.dock, callout: liquidGlassAudit.callout })
+	);
+	check(
+		'e4 LG4 >=44px visible workspace targets',
+		liquidGlassAudit.targets.length === 0,
+		JSON.stringify(liquidGlassAudit.targets.slice(0, 6))
+	);
+	const navFromHome = await (async () => {
+		const homeCtx = await createContext(browser, { mobile: false });
+		const homePage = await homeCtx.newPage();
+		await homePage.goto(`${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+		await waitFor(homePage, () => Boolean(document.querySelector('.global-nav .lg-nav')), 15000, 'home nav ready');
+		const navHome = await homePage.evaluate(() => {
+			const el = document.querySelector('.global-nav .lg-nav');
+			const s = getComputedStyle(el);
+			return { bg: s.backgroundImage, bgColor: s.backgroundColor, bf: s.backdropFilter, radius: s.borderRadius, h: s.height, w: s.width, font: s.fontFamily };
+		});
+		await homeCtx.close();
+		return navHome;
+	})();
+	const navIkiz = await page.evaluate(() => {
+		const el = document.querySelector('.global-nav .lg-nav');
+		const s = getComputedStyle(el);
+		return { bg: s.backgroundImage, bgColor: s.backgroundColor, bf: s.backdropFilter, radius: s.borderRadius, h: s.height, w: s.width, font: s.fontFamily };
+	});
+	check(
+		'e4 LG4 GlobalNav 100% identical on /ikiz/[id] vs live home (un-overridden)',
+		JSON.stringify(navIkiz) === JSON.stringify(navFromHome),
+		JSON.stringify({ navIkiz, navFromHome })
+	);
+	await runAxe(page, 'e4 desktop twin');
+	await finishCommon(page, state, '/ikiz/1', { mobile: false });
+	await shot(page, 'e4-twin-desktop-default-winter');
+
+	// Entity markers toggle via Tags icon; non-entity briefing callouts toggle via HUD button + H shortcut.
+	const markerInitial = await page.evaluate(() => ({
+		entity: document.querySelectorAll('.twin-callout--entity').length,
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-entity-markers')
+	}));
+	await page.click('[data-testid="twin-hotspot-toggle"]');
+	await page.waitForTimeout(220);
+	const markersOff = await page.evaluate(() => ({
+		entity: document.querySelectorAll('.twin-callout--entity').length,
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-entity-markers'),
+		pressed: document.querySelector('[data-testid="twin-hotspot-toggle"]')?.getAttribute('aria-pressed')
+	}));
+	await page.click('[data-testid="twin-hotspot-toggle"]');
+	await page.waitForTimeout(220);
+	const markersOn = await page.evaluate(() => ({
+		entity: document.querySelectorAll('.twin-callout--entity').length,
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-entity-markers')
+	}));
+	check(
+		'e4 Tags icon toggles all entity markers independently of briefing callouts',
+		markerInitial.entity > 0 &&
+			markerInitial.briefing > 0 &&
+			markerInitial.attr === 'on' &&
+			markersOff.entity === 0 &&
+			markersOff.briefing === markerInitial.briefing &&
+			markersOff.attr === 'off' &&
+			markersOff.pressed === 'false' &&
+			markersOn.entity === markerInitial.entity &&
+			markersOn.briefing === markerInitial.briefing &&
+			markersOn.attr === 'on',
+		JSON.stringify({ markerInitial, markersOff, markersOn })
+	);
+	await page.click('[data-testid="twin-hud-toggle"]');
+	await page.waitForTimeout(220);
+	const hudOff = await page.evaluate(() => ({
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-briefing-hud'),
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		entity: document.querySelectorAll('.twin-callout--entity').length,
+		svg: document.querySelectorAll('.twin-hud-svg').length,
+		canvas: Boolean(document.querySelector('[data-testid="twin-canvas"]')),
+		render: document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode')
+	}));
+	check(
+		'e4 HUD off via button hides briefing elevation/depth callouts, keeps entity markers + WebGL canvas/raycast',
+		hudOff.attr === 'off' &&
+			hudOff.briefing === 0 &&
+			hudOff.entity > 0 &&
+			hudOff.svg > 0 &&
+			hudOff.canvas &&
+			hudOff.render === 'webgl',
+		JSON.stringify(hudOff)
+	);
+	await page.keyboard.press('h');
+	await page.waitForTimeout(300);
+	const hudOn = await page.evaluate(() => ({
+		attr: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-briefing-hud'),
+		briefing: document.querySelectorAll('.twin-callout--briefing').length,
+		entity: document.querySelectorAll('.twin-callout--entity').length
+	}));
+	check(
+		'e4 HUD on via H shortcut restores briefing callouts alongside entity markers',
+		hudOn.attr === 'on' && hudOn.briefing > 0 && hudOn.entity > 0,
+		JSON.stringify(hudOn)
+	);
+	await page.keyboard.press('h');
+	await page.waitForTimeout(100);
+	await page.keyboard.press('h');
+	await page.waitForTimeout(250);
+
+	// Data views pause WebGL, hide fixed panels, keep header strip, sync ?gorunum preserving ?mevsim.
+	for (const [key, id] of [['2', 'life'], ['3', 'timeline'], ['4', 'sources']]) {
+		await page.keyboard.press(key);
+		await page.waitForTimeout(260);
+		const st = await page.evaluate(() => ({
+			view: document.querySelector('[data-testid="twin-page"]')?.getAttribute('data-workspace-view'),
+			search: window.location.search,
+			active: document.querySelector('[data-testid="twin-mode-bar"] [aria-selected="true"]')?.getAttribute('data-view'),
+			stageHidden: document.querySelector('#view-twin')?.hasAttribute('hidden'),
+			wings: document.querySelectorAll('.twin-wing').length,
+			hud: document.querySelectorAll('.twin-hud-svg').length,
+			dock: document.querySelectorAll('.twin-season-dock').length,
+			seasonControls: document.querySelectorAll('.twin-season-switcher, .twin-controls-dock').length,
+			modeDock: document.querySelectorAll('[data-testid="twin-mode-bar"] [role="tab"]').length,
+			paused: document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-workspace-paused'),
+			header: document.querySelector('[data-header-strip]')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
+			overflow: document.documentElement.scrollWidth - window.innerWidth
+		}));
+		check(
+			`e4 view ${id} via ${key}: synced URL, paused WebGL, hidden wings/HUD/season controls, persistent mode dock, header strip`,
+			st.view === id &&
+				st.search.includes(`gorunum=${id}`) &&
+				st.search.includes('mevsim=kis') &&
+				st.active === id &&
+				st.stageHidden &&
+				st.wings === 0 &&
+				st.hud === 0 &&
+				st.dock === 1 &&
+				st.seasonControls === 0 &&
+				st.modeDock === 4 &&
+				st.paused === 'true' &&
+				st.header.includes('Van Gölü') &&
+				st.header.includes('3B sahne duraklatıldı') &&
+				st.overflow <= 1,
+			JSON.stringify(st)
+		);
+		if (id === 'life') {
+			const lifeGlass = await page.evaluate(() => {
+				const card = document.querySelector('.twin-data-card');
+				const s = card ? getComputedStyle(card) : null;
+				const pseudo = (which, prop) => (card ? getComputedStyle(card, which)[prop] : null);
+				const inner = [...document.querySelectorAll('.twin-data-shell .twin-data-card *')]
+					.map((el) => ({ cls: String(el.className), bf: getComputedStyle(el).backdropFilter }))
+					.filter((x) => x.bf && x.bf !== 'none');
+				return {
+					cls: card ? String(card.className) : '',
+					radius: s?.borderRadius,
+					bg: s?.backgroundImage,
+					shadow: s?.boxShadow,
+					beforeBg: pseudo('::before', 'backgroundImage'),
+					afterBg: pseudo('::after', 'backgroundImage'),
+					innerNonZero: inner,
+					cards: document.querySelectorAll('.twin-data-shell .twin-data-card.lg-surface.lg-glass-card').length
+				};
+			});
+			check(
+				'e4 LG4 data view cards are live .lg-surface.lg-glass-card (24px, glass fill, Fresnel rim, dome) with zero nested blur',
+				lifeGlass.cards >= 6 &&
+					/lg-surface/.test(lifeGlass.cls) &&
+					/lg-glass-card/.test(lifeGlass.cls) &&
+					lifeGlass.radius === '24px' &&
+					/linear-gradient/.test(lifeGlass.bg ?? '') &&
+					lifeGlass.shadow !== 'none' &&
+					/linear-gradient/.test(lifeGlass.beforeBg ?? '') &&
+					/gradient/.test(lifeGlass.afterBg ?? '') &&
+					lifeGlass.innerNonZero.length === 0,
+				JSON.stringify(lifeGlass)
+			);
+		}
+		await runAxe(page, `e4 desktop ${id}`);
+		if (id === 'life') await shot(page, 'e4-twin-desktop-mode-life');
+		if (id === 'timeline') await shot(page, 'e4-twin-desktop-mode-timeline');
+		if (id === 'sources') await shot(page, 'e4-twin-desktop-mode-sources');
+	}
+	await page.keyboard.press('1');
+	await page.waitForTimeout(300);
+	check(
+		'e4 key 1 returns to twin active',
+		(await page.getAttribute('[data-testid="twin-page"]', 'data-workspace-view')) === 'twin' &&
+			(await page.getAttribute('[data-testid="twin-diorama"]', 'data-workspace-paused')) === 'false',
+		''
+	);
+
+	// Approved copy fixes visible TR; switch EN via shared GlobalNav locale toggle.
+	const trText = await page.evaluate(() => document.body.innerText);
+	check(
+		'e4 TR relief copy exact',
+		trText.includes('Derinlik ölçeği görünürlük için ×4,2 vurgulanmıştır. Çelişen kaynaklar ortalanmaz.'),
+		''
+	);
+	await page.keyboard.press('2');
+	await page.waitForTimeout(220);
+	const trLife = await page.locator('.twin-data-shell').innerText();
+	check(
+		'e4 TR missing underwater fauna copy exact',
+		trLife.includes('Bu gölde konumlu su içi gözlem kaydı henüz yok; kanıt olmadan tür eklenmez.'),
+		''
+	);
+	await page.click('[data-testid="locale-toggle"]');
+	await page.waitForTimeout(250);
+	const enLife = await page.locator('.twin-data-shell').innerText();
+	const enLabels = await page.locator('[data-testid="twin-mode-bar"] [role="tab"]').evaluateAll((els) =>
+		els.map((el) => el.getAttribute('aria-label'))
+	);
+	await page.keyboard.press('1');
+	await page.waitForTimeout(250);
+	const enTwin = await page.evaluate(() => document.body.innerText);
+	const enA11y = await page.evaluate(() => ({
+		hud: document.querySelector('[data-testid="twin-hud-toggle"]')?.getAttribute('title'),
+		swap: document.querySelector('[data-testid="twin-swap-btn"]')?.getAttribute('title'),
+		reset: document.querySelector('[data-testid="twin-reset-layout"]')?.getAttribute('title'),
+		hide: [...document.querySelectorAll('.inspector-toggle')].map((el) => el.getAttribute('title')),
+		zoomIn: document.querySelector('[data-testid="twin-zoom-in"]')?.getAttribute('title'),
+		orbitLeft: document.querySelector('[data-testid="twin-orbit-left"]')?.getAttribute('title')
+	}));
+	check(
+		'e4 EN mode labels exact + EN relief/fauna copy + EN icon tooltips',
+		JSON.stringify(enLabels) === JSON.stringify(['3D Twin', 'Layered Life', 'Timeline', 'Sources']) &&
+			enA11y.hud === 'Briefing HUD' &&
+			enA11y.swap === '⇆ Swap Panels' &&
+			enA11y.reset === 'Reset Layout' &&
+			enA11y.hide.length === 2 &&
+			enA11y.hide.every((t) => t === 'Hide') &&
+			enA11y.zoomIn === 'Zoom in +' &&
+			enA11y.orbitLeft === 'Orbit ↺' &&
+			enTwin.includes('Depth relief scaled ×4.2 for clarity. Conflicting sources are never averaged.') &&
+			enLife.includes('No georeferenced underwater records for this lake yet; unverified species are never placed.'),
+		JSON.stringify({ enLabels, enA11y })
+	);
+	await page.click('[data-testid="locale-toggle"]');
+	await page.waitForTimeout(200);
+
+	// Panel visibility (Gizle -> edge arrow tabs), whole-panel drag, swap, reset.
+	await page.click('[data-testid="twin-collapse-briefing"]');
+	await page.click('[data-testid="twin-collapse-atelier"]');
+	await page.waitForTimeout(300);
+	const collapsed = await page.evaluate(() => ({
+		pills: [...document.querySelectorAll('.twin-edge-pill')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				testid: el.getAttribute('data-testid'),
+				h: r.height,
+				w: r.width,
+				text: el.innerText.replace(/\s+/g, ' ').trim(),
+				aria: el.getAttribute('aria-label'),
+				arrow: el.querySelector('.twin-edge-arrow')?.textContent?.trim()
+			};
+		}),
+		wings: document.querySelectorAll('.twin-wing').length,
+		storage: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')
+	}));
+	const briefingPill = collapsed.pills.find((p) => p.testid === 'twin-edge-briefing');
+	const atelierPill = collapsed.pills.find((p) => p.testid === 'twin-edge-atelier');
+	check(
+		'e4 Gizle on both panels -> two edge tabs with arrows (>=44px, labeled) + persisted',
+		collapsed.pills.length === 2 &&
+			collapsed.pills.every((p) => p.h >= 44 && p.w >= 44 && p.arrow && /Paneli göster/.test(p.aria ?? '')) &&
+			briefingPill?.arrow === '›' &&
+			atelierPill?.arrow === '‹' &&
+			collapsed.wings === 0 &&
+			collapsed.storage?.briefingCollapsed === true &&
+			collapsed.storage?.atelierCollapsed === true,
+		JSON.stringify(collapsed)
+	);
+	const gpuCollapsed = await measureGpu(page, 'desktop-collapsed');
+	check(
+		'e4 collapsed GPU budget: live LG4 outer shells (nav + combined bottom dock) share live 24px blur, edge tabs no blur, 0 nested, 0 blur filter',
+		gpuCollapsed.bfCount === 2 &&
+			gpuCollapsed.bfEls.every((x) => /lg-nav|twin-season-dock/.test(x.cls)) &&
+			/blur\(24px\)/.test(gpuCollapsed.navBf ?? '') &&
+			gpuCollapsed.modeBf === 'none' &&
+			gpuCollapsed.dockBf === gpuCollapsed.navBf &&
+			gpuCollapsed.nestedBfCount === 0 &&
+			gpuCollapsed.blurFilterCount === 0 &&
+			gpuCollapsed.floatingNonZero.length === 0 &&
+			gpuCollapsed.plumeBokehVisible &&
+			gpuCollapsed.plumeBokehStatic,
+		JSON.stringify(gpuCollapsed)
+	);
+	await shot(page, 'e4-twin-desktop-collapsed-winter');
+	await page.click('[data-testid="twin-edge-briefing"]');
+	await page.waitForTimeout(250);
+	const reopenedOne = await page.evaluate(() => ({
+		wings: document.querySelectorAll('.twin-wing').length,
+		briefing: Boolean(document.querySelector('[data-testid="twin-wing-briefing"]')),
+		atelier: Boolean(document.querySelector('[data-testid="twin-wing-atelier"]')),
+		pills: document.querySelectorAll('.twin-edge-pill').length
+	}));
+	check(
+		'e4 edge arrow reopens left merged panel (right remains collapsed)',
+		reopenedOne.wings === 1 && reopenedOne.briefing && !reopenedOne.atelier && reopenedOne.pills === 1,
+		JSON.stringify(reopenedOne)
+	);
+	await page.click('[data-testid="twin-edge-atelier"]');
+	await page.waitForTimeout(250);
+	check(
+		'e4 edge arrow reopens right panel -> both panels visible, zero edge tabs',
+		(await page.locator('.twin-wing').count()) === 2 && (await page.locator('.twin-edge-pill').count()) === 0,
+		''
+	);
+
+	// Whole-panel drag: header/body press-and-drag moves the entire panel and persists.
+	const dragBefore = await page.locator('[data-testid="twin-wing-briefing"]').boundingBox();
+	const dragGrip = await page.locator('[data-testid="twin-wing-briefing"] .hud-meta').boundingBox();
+	if (dragBefore && dragGrip) {
+		const sx = dragGrip.x + 24;
+		const sy = dragGrip.y + dragGrip.height / 2;
+		await page.mouse.move(sx, sy);
+		await page.mouse.down();
+		await page.mouse.move(sx + 70, sy - 30, { steps: 8 });
+		await page.mouse.up();
+		await page.waitForTimeout(250);
+	}
+	const dragged = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return {
+			left: r?.left,
+			top: r?.top,
+			width: r?.width,
+			height: r?.height,
+			offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing
+		};
+	});
+	check(
+		'e4 whole-panel drag moves entire left panel + persists offset',
+		Boolean(dragBefore) &&
+			Math.abs((dragged.left ?? 0) - ((dragBefore?.x ?? 0) + 70)) <= 1 &&
+			Math.abs((dragged.top ?? 0) - ((dragBefore?.y ?? 0) - 30)) <= 1 &&
+			Math.abs((dragged.width ?? 0) - (dragBefore?.width ?? 0)) <= 1 &&
+			dragged.offsets?.x === 70 &&
+			dragged.offsets?.y === -30,
+		JSON.stringify({ dragBefore, dragged })
+	);
+
+	// Persisted offset survives reload.
+	await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 drag persistence reload'
+	);
+	await page.evaluate(() => document.fonts?.ready);
+	await page.waitForTimeout(300);
+	const reloadedOffset = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return { left: r?.left, top: r?.top, offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing };
+	});
+	check(
+		'e4 whole-panel drag offset persists across reload',
+		Math.abs((reloadedOffset.left ?? 0) - 94) <= 1 &&
+			Math.abs((reloadedOffset.top ?? 0) - 118) <= 1 &&
+			reloadedOffset.offsets?.x === 70 &&
+			reloadedOffset.offsets?.y === -30,
+		JSON.stringify(reloadedOffset)
+	);
+
+	// Restore default before interactive exclusion / clamp tests.
+	await page.click('[data-testid="twin-reset-layout"]');
+	await page.waitForTimeout(250);
+	const beforeExclusion = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return { left: r?.left, top: r?.top, offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing };
+	});
+	const pickerBox = await page.locator('[data-testid="twin-wing-briefing"] [data-testid="twin-lake-picker"]').boundingBox();
+	if (pickerBox) {
+		await page.mouse.move(pickerBox.x + pickerBox.width / 2, pickerBox.y + pickerBox.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(pickerBox.x + pickerBox.width / 2 + 70, pickerBox.y + pickerBox.height / 2 - 30, { steps: 6 });
+		await page.mouse.up();
+		await page.waitForTimeout(180);
+	}
+	const afterExclusion = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return { left: r?.left, top: r?.top, offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing };
+	});
+	check(
+		'e4 drag starting on interactive control (select) is excluded; panel does not move',
+		afterExclusion.offsets?.x === 0 &&
+			afterExclusion.offsets?.y === 0 &&
+			Math.abs((afterExclusion.left ?? 0) - (beforeExclusion.left ?? 0)) <= 0.5 &&
+			Math.abs((afterExclusion.top ?? 0) - (beforeExclusion.top ?? 0)) <= 0.5,
+		JSON.stringify({ beforeExclusion, afterExclusion })
+	);
+
+	// Clamp dragged panel inside viewport margin.
+	const clampGrip = await page.locator('[data-testid="twin-wing-briefing"] .hud-meta').boundingBox();
+	if (clampGrip) {
+		const sx = clampGrip.x + 24;
+		const sy = clampGrip.y + clampGrip.height / 2;
+		await page.mouse.move(sx, sy);
+		await page.mouse.down();
+		await page.mouse.move(sx - 2000, sy - 2000, { steps: 6 });
+		await page.mouse.up();
+		await page.waitForTimeout(250);
+	}
+	const clampedDrag = await page.evaluate(() => {
+		const r = document.querySelector('[data-testid="twin-wing-briefing"]')?.getBoundingClientRect();
+		return {
+			left: r?.left,
+			top: r?.top,
+			right: r?.right,
+			bottom: r?.bottom,
+			vw: window.innerWidth,
+			vh: window.innerHeight,
+			offsets: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.panelOffsets?.briefing
+		};
+	});
+	check(
+		'e4 whole-panel drag is clamped inside viewport margin',
+		(clampedDrag.left ?? 0) >= 7.5 &&
+			(clampedDrag.top ?? 0) >= 7.5 &&
+			(clampedDrag.right ?? 9999) <= clampedDrag.vw - 7.5 &&
+			(clampedDrag.bottom ?? 9999) <= clampedDrag.vh - 7.5 &&
+			clampedDrag.offsets?.x === -16 &&
+			clampedDrag.offsets?.y === -140,
+		JSON.stringify(clampedDrag)
+	);
+
+	await page.click('[data-testid="twin-swap-btn"]');
+	await page.waitForTimeout(350);
+	const swapped = await page.evaluate(() => ({
+		briefing: document.querySelector('[data-testid="twin-wing-briefing"]')?.className,
+		atelier: document.querySelector('[data-testid="twin-wing-atelier"]')?.className,
+		storage: JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null')?.swapped
+	}));
+	check(
+		'e4 swap panels swaps left/right + persists',
+		swapped.briefing?.includes('twin-wing--right') &&
+			swapped.atelier?.includes('twin-wing--left') &&
+			swapped.storage === true,
+		JSON.stringify(swapped)
+	);
+	await page.keyboard.press('r');
+	await page.waitForTimeout(300);
+	const reset = await page.evaluate(() => JSON.parse(localStorage.getItem('hydroindex.twin.layout.v5') || 'null'));
+	check(
+		'e4 R shortcut reset layout restores defaults (panels visible, offsets 0, no swap, HUD on) and refreshes storage',
+		reset?.briefingCollapsed === false &&
+			reset?.atelierCollapsed === false &&
+			reset?.swapped === false &&
+			reset?.briefingHudVisible === true &&
+			reset?.panelOffsets?.briefing?.x === 0 &&
+			reset?.panelOffsets?.briefing?.y === 0 &&
+			reset?.panelOffsets?.atelier?.x === 0 &&
+			reset?.panelOffsets?.atelier?.y === 0,
+		JSON.stringify(reset)
+	);
+
+	// Malformed persistence recovers explicitly.
+	await page.evaluate(() => localStorage.setItem('hydroindex.twin.layout.v5', '{broken'));
+	await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+	await waitFor(
+		page,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 malformed storage reload'
+	);
+	check(
+		'e4 malformed persisted layout recovers to defaults with explicit error flag',
+		(await page.getAttribute('[data-testid="twin-page"]', 'data-layout-error')) === 'true' &&
+			(await page.locator('.twin-wing').count()) === 2,
+		''
+	);
+	check(
+		'e4 desktop zero console/page/HTTP errors',
+		state.problems.length === 0,
+		state.problems.slice(0, 5).join(' | ')
+	);
+	await ctx.close();
+
+	// Responsive bottom-dock regression: tablet / narrow-desktop widths must fit with zero clipping,
+	// zero page overflow, >=44px controls inside viewport, and reachable/clickable Kanıt Zinciri.
+	const dockCtx = await createContext(browser, { mobile: false });
+	const dockPage = await dockCtx.newPage();
+	const dockState = trackPage(dockPage, 'e4-dock-breakpoints');
+	const dockResp = await dockPage.goto(`${BASE}/ikiz/1?mevsim=kis`, {
+		waitUntil: 'domcontentloaded',
+		timeout: 60000
+	});
+	dockState.docStatus = dockResp?.status() ?? 0;
+	dockState.docCsp = dockResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		dockPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 dock breakpoints twin ready'
+	);
+	await dockPage.evaluate(() => document.fonts?.ready);
+	await dockPage.waitForTimeout(400);
+	for (const breakpointWidth of [1440, 1180, 1024, 900, 820, 769]) {
+		await dockPage.setViewportSize({ width: breakpointWidth, height: 900 });
+		await dockPage.waitForTimeout(300);
+		const dockAudit = await dockPage.evaluate(() => {
+			const dock = document.querySelector('.twin-bottom-dock');
+			if (!dock) return null;
+			const r = dock.getBoundingClientRect();
+			const evidence = dock.querySelector('.sd-evidence-btn')?.getBoundingClientRect();
+			const controls = [...dock.querySelectorAll('button, a[href], select, input, [role="tab"], [role="button"]')]
+				.filter((el) => {
+					const q = el.getBoundingClientRect();
+					return q.width > 0 && q.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+				})
+				.map((el) => {
+					const q = el.getBoundingClientRect();
+					return {
+						testid: el.getAttribute('data-testid') ?? '',
+						left: q.left,
+						right: q.right,
+						top: q.top,
+						bottom: q.bottom,
+						w: q.width,
+						h: q.height
+					};
+				});
+			const panels = [...document.querySelectorAll('.twin-wing')].map((el) => el.getBoundingClientRect());
+			return {
+				vw: window.innerWidth,
+				vh: window.innerHeight,
+				left: r.left,
+				right: r.right,
+				top: r.top,
+				bottom: r.bottom,
+				w: r.width,
+				h: r.height,
+				scrollW: dock.scrollWidth,
+				clientW: dock.clientWidth,
+				evidence: evidence
+					? { left: evidence.left, right: evidence.right, top: evidence.top, bottom: evidence.bottom, w: evidence.width, h: evidence.height }
+					: null,
+				panels,
+				controls,
+				pageOverflow: document.documentElement.scrollWidth - window.innerWidth
+			};
+		});
+		const inViewport = (rect) =>
+			Boolean(rect) &&
+			rect.left >= -0.5 &&
+			rect.right <= breakpointWidth + 0.5 &&
+			rect.top >= -0.5 &&
+			rect.bottom <= 900 + 0.5;
+		const controlsOk = Boolean(dockAudit) &&
+			dockAudit.controls.length >= 16 &&
+			dockAudit.controls.every((c) => inViewport(c) && c.w >= 44 - 0.5 && c.h >= 44 - 0.5);
+		const panelsClear = Boolean(dockAudit) &&
+			dockAudit.panels.every((panel) => panel.bottom <= (dockAudit.top ?? 0) + 1);
+		let evidenceClickable = false;
+		if (dockAudit && inViewport(dockAudit.evidence)) {
+			try {
+				await dockPage.click('.sd-evidence-btn');
+				await dockPage.waitForSelector('[data-testid="evidence-drawer"]', { timeout: 5000 });
+				evidenceClickable = true;
+				await dockPage.click('[data-testid="evidence-drawer-close"]');
+				await dockPage.waitForTimeout(220);
+			} catch {
+				evidenceClickable = false;
+			}
+		}
+		check(
+			`e4 dock breakpoint ${breakpointWidth}: fits viewport (scrollW<=clientW), all dock controls inside + >=44px, no panel overlap, zero overflow, Kanıt Zinciri clickable`,
+			Boolean(dockAudit) &&
+				dockAudit.left >= -0.5 &&
+				dockAudit.right <= breakpointWidth + 0.5 &&
+				dockAudit.scrollW <= dockAudit.clientW + 1 &&
+				dockAudit.pageOverflow <= 1 &&
+				controlsOk &&
+				panelsClear &&
+				evidenceClickable,
+			JSON.stringify(dockAudit)
+		);
+	}
+	check(
+		'e4 dock breakpoints zero console/page/HTTP errors',
+		dockState.problems.length === 0,
+		dockState.problems.slice(0, 5).join(' | ')
+	);
+	await dockCtx.close();
+
+	// Mobile 390px workspace checks.
+	const mobileCtx = await createContext(browser, { mobile: true });
+	const mobilePage = await mobileCtx.newPage();
+	const mobileState = trackPage(mobilePage, 'e4-mobile');
+	const mobileResp = await mobilePage.goto(`${BASE}/ikiz/1?mevsim=kis`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+	mobileState.docStatus = mobileResp?.status() ?? 0;
+	mobileState.docCsp = mobileResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		mobilePage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 mobile twin ready'
+	);
+	await mobilePage.evaluate(() => document.fonts?.ready);
+	await mobilePage.waitForTimeout(600);
+	const mobileAudit = await mobilePage.evaluate(() => {
+		const bar = document.querySelector('[data-testid="twin-mode-bar"]');
+		const barRect = bar?.getBoundingClientRect();
+		const tabs = [...document.querySelectorAll('.twin-mode-tab')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return {
+				aria: el.getAttribute('aria-label'),
+				title: el.getAttribute('title'),
+				text: el.innerText.trim(),
+				svg: Boolean(el.querySelector('svg')),
+				left: r.left,
+				right: r.right,
+				h: r.height,
+				w: r.width
+			};
+		});
+		const bottom = document.querySelector('.mobile-bottom-bar')?.getBoundingClientRect();
+		const bottomButtons = [...document.querySelectorAll('.mobile-bottom-bar .mb-btn')].map((el) => el.getBoundingClientRect().height);
+		const targetsBelow44 = [...document.querySelectorAll('button, a[href], select, [role="tab"], [role="separator"]')]
+			.filter((el) => {
+				const r = el.getBoundingClientRect();
+				return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+			})
+			.map((el) => {
+				const r = el.getBoundingClientRect();
+				return { cls: String(el.className), w: r.width, h: r.height };
+			})
+			.filter((t) => t.w < 44 - 0.5 || t.h < 44 - 0.5);
+		return {
+			tabs,
+			targetsBelow44,
+			barLeft: barRect?.left,
+			barRight: barRect?.right,
+			barScrollW: bar?.scrollWidth,
+			barClientW: bar?.clientWidth,
+			callouts: document.querySelectorAll('.twin-callout').length,
+			wings: document.querySelectorAll('.twin-wing').length,
+			dock: document.querySelectorAll('.twin-season-dock').length,
+			seasonControlsVisible: [...document.querySelectorAll('.twin-season-controls, .twin-season-switcher, .twin-controls-dock')].some((el) => getComputedStyle(el).display !== 'none'),
+			dockTop: document.querySelector('.twin-bottom-dock')?.getBoundingClientRect().top,
+			bottomHeight: bottom?.height,
+			bottomButtons,
+			overflow: document.documentElement.scrollWidth - window.innerWidth
+		};
+	});
+	check(
+		'e4 mobile 390 compact icon-only mode dock, centered, no clipping/overflow',
+		mobileAudit.tabs.length === 4 &&
+			JSON.stringify(mobileAudit.tabs.map((t) => t.aria)) ===
+				JSON.stringify(['3B İkiz', 'Katmanlı Yaşam', 'Yıllara Göre Değişim', 'Kaynaklar']) &&
+			mobileAudit.tabs.every(
+				(t) =>
+					t.svg &&
+					t.text === '' &&
+					t.title === t.aria &&
+					t.w >= 44 &&
+					t.h >= 44 &&
+					(t.left ?? 0) >= 0 &&
+					(t.right ?? 0) <= 390
+			) &&
+			(mobileAudit.barLeft ?? 0) >= 0 &&
+			(mobileAudit.barRight ?? 999) <= 390 &&
+			Math.abs(((mobileAudit.barLeft ?? 0) + (mobileAudit.barRight ?? 0)) / 2 - 195) <= 1 &&
+			(mobileAudit.barScrollW ?? 9999) <= (mobileAudit.barClientW ?? 0) + 1 &&
+			mobileAudit.overflow <= 1,
+		JSON.stringify(mobileAudit)
+	);
+	check(
+		'e4 mobile <=3 HUD callouts, bottom bar 3x>=48, desktop wings hidden, compact mode dock top, season/camera controls hidden',
+		mobileAudit.callouts > 0 &&
+			mobileAudit.callouts <= 3 &&
+			mobileAudit.wings === 0 &&
+			mobileAudit.dock === 1 &&
+			mobileAudit.seasonControlsVisible === false &&
+			Math.abs((mobileAudit.dockTop ?? 0) - 116) <= 1 &&
+			(mobileAudit.bottomHeight ?? 0) >= 48 &&
+			mobileAudit.bottomButtons.length === 3 &&
+			mobileAudit.bottomButtons.every((h) => h >= 48) &&
+			mobileAudit.targetsBelow44.length === 0,
+		JSON.stringify(mobileAudit)
+	);
+	const gpuMobile = await measureGpu(mobilePage, 'mobile-twin');
+	check(
+		'e4 mobile GPU budget: 0 backdrop-filter, 0 blur filter, token 0px, static visible plumes',
+		gpuMobile.bfCount === 0 &&
+			gpuMobile.nestedBfCount === 0 &&
+			gpuMobile.blurFilterCount === 0 &&
+			gpuMobile.rootBlurToken === '0px' &&
+			gpuMobile.plumeBokehVisible &&
+			gpuMobile.plumeBokehStatic,
+		JSON.stringify(gpuMobile)
+	);
+	await runAxe(mobilePage, 'e4 mobile twin');
+	await finishCommon(mobilePage, mobileState, '/ikiz/1', { mobile: true });
+	await shot(mobilePage, 'e4-twin-mobile-default-winter');
+
+	await mobilePage.locator('.mobile-bottom-bar .mb-btn').nth(0).click();
+	await mobilePage.waitForTimeout(250);
+	const sheet = await mobilePage.evaluate(() => {
+		const el = document.querySelector('.mobile-sheet');
+		const r = el?.getBoundingClientRect();
+		const close = el?.querySelector('.ms-close')?.getBoundingClientRect();
+		return {
+			open: Boolean(el),
+			display: el ? getComputedStyle(el).display : null,
+			height: r?.height,
+			maxHeight: el ? getComputedStyle(el).maxHeight : null,
+			limit: window.innerHeight * 0.58,
+			closeW: close?.width,
+			closeH: close?.height
+		};
+	});
+	check(
+		'e4 mobile sheet max-height 58dvh + 44px handle/close',
+		sheet.open &&
+			sheet.display === 'flex' &&
+			(sheet.height ?? 9999) <= sheet.limit + 2 &&
+			sheet.maxHeight !== 'none' &&
+			(sheet.closeW ?? 0) >= 44 &&
+			(sheet.closeH ?? 0) >= 44,
+		JSON.stringify(sheet)
+	);
+	await runAxe(mobilePage, 'e4 mobile briefing sheet');
+	await shot(mobilePage, 'e4-twin-mobile-sheet');
+	await mobilePage.locator('.ms-close').click();
+	await mobilePage.waitForTimeout(180);
+	await mobilePage.keyboard.press('2');
+	await mobilePage.waitForTimeout(220);
+	check(
+		'e4 mobile data view header + no overflow',
+		(await mobilePage.getAttribute('[data-testid="twin-page"]', 'data-workspace-view')) === 'life' &&
+			(await mobilePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1,
+		''
+	);
+	await runAxe(mobilePage, 'e4 mobile life');
+	check(
+		'e4 mobile zero console/page/HTTP errors',
+		mobileState.problems.length === 0,
+		mobileState.problems.slice(0, 5).join(' | ')
+	);
+	await mobileCtx.close();
+
+	// Issue #6 E4: prefers-reduced-transparency: reduce must set the token to
+	// 0px and win specificity over the 3-surface allowlist on /ikiz.
+	const reducedTransparencyCtx = await createContext(browser, { mobile: false });
+	const reducedTransparencyPage = await reducedTransparencyCtx.newPage();
+	const reducedTransparencyState = trackPage(reducedTransparencyPage, 'e4-reduced-transparency');
+	const transparencyCdp = await reducedTransparencyCtx.newCDPSession(reducedTransparencyPage);
+	await transparencyCdp.send('Emulation.setEmulatedMedia', {
+		features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
+	});
+	const reducedTransparencyResp = await reducedTransparencyPage.goto(`${BASE}/ikiz/1?mevsim=kis`, {
+		waitUntil: 'domcontentloaded',
+		timeout: 60000
+	});
+	reducedTransparencyState.docStatus = reducedTransparencyResp?.status() ?? 0;
+	reducedTransparencyState.docCsp =
+		reducedTransparencyResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		reducedTransparencyPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 reduced-transparency twin ready'
+	);
+	await reducedTransparencyPage.evaluate(() => document.fonts?.ready);
+	await reducedTransparencyPage.waitForTimeout(300);
+	const reducedTransparencyMedia = await reducedTransparencyPage.evaluate(() =>
+		window.matchMedia('(prefers-reduced-transparency: reduce)').matches
+	);
+	const gpuReducedTransparency = await measureGpu(reducedTransparencyPage, 'desktop-reduced-transparency');
+	check(
+		'e4 reduced-transparency: media matches, --twin-webgl-blur 0px, nav/wings/modebar/dock backdrop-filter none, 0 blur filters, glass geometry + static plumes intact',
+		reducedTransparencyMedia === true &&
+			gpuReducedTransparency.rootBlurToken === '0px' &&
+			gpuReducedTransparency.bfCount === 0 &&
+			gpuReducedTransparency.nestedBfCount === 0 &&
+			gpuReducedTransparency.blurFilterCount === 0 &&
+			gpuReducedTransparency.plumeBokehVisible &&
+			gpuReducedTransparency.plumeBokehStatic &&
+			gpuReducedTransparency.navBf === 'none' &&
+			gpuReducedTransparency.modeBf === 'none' &&
+			gpuReducedTransparency.dockBf === 'none' &&
+			gpuReducedTransparency.wingBfs.length === 2 &&
+			gpuReducedTransparency.wingBfs.every((value) => value === 'none'),
+		JSON.stringify({ reducedTransparencyMedia, ...gpuReducedTransparency })
+	);
+	check(
+		'e4 reduced-transparency zero console/page/HTTP errors',
+		reducedTransparencyState.problems.length === 0,
+		reducedTransparencyState.problems.slice(0, 5).join(' | ')
+	);
+	await reducedTransparencyCtx.close();
+
+	// Issue #6 E4: html[data-gpu-tier='eco'] must also zero the blur token and
+	// all backdrop-filter blur on nav/wings.
+	const ecoCtx = await createContext(browser, { mobile: false });
+	const ecoPage = await ecoCtx.newPage();
+	const ecoState = trackPage(ecoPage, 'e4-eco-gpu');
+	const ecoResp = await ecoPage.goto(`${BASE}/ikiz/1?mevsim=kis`, {
+		waitUntil: 'domcontentloaded',
+		timeout: 60000
+	});
+	ecoState.docStatus = ecoResp?.status() ?? 0;
+	ecoState.docCsp = ecoResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		ecoPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 eco tier twin ready'
+	);
+	await ecoPage.evaluate(() => {
+		document.documentElement.dataset.gpuTier = 'eco';
+	});
+	await ecoPage.waitForTimeout(250);
+	const gpuEco = await measureGpu(ecoPage, 'desktop-eco-gpu');
+	check(
+		'e4 eco GPU tier: data-gpu-tier=eco, --twin-webgl-blur 0px, nav/wings/modebar/dock backdrop-filter none, 0 blur filters, glass geometry + static plumes intact',
+		gpuEco.gpuTier === 'eco' &&
+			gpuEco.rootBlurToken === '0px' &&
+			gpuEco.bfCount === 0 &&
+			gpuEco.nestedBfCount === 0 &&
+			gpuEco.blurFilterCount === 0 &&
+			gpuEco.plumeBokehVisible &&
+			gpuEco.plumeBokehStatic &&
+			gpuEco.navBf === 'none' &&
+			gpuEco.modeBf === 'none' &&
+			gpuEco.dockBf === 'none' &&
+			gpuEco.wingBfs.length === 2 &&
+			gpuEco.wingBfs.every((value) => value === 'none'),
+		JSON.stringify(gpuEco)
+	);
+	check(
+		'e4 eco GPU tier zero console/page/HTTP errors',
+		ecoState.problems.length === 0,
+		ecoState.problems.slice(0, 5).join(' | ')
+	);
+	await ecoCtx.close();
+
+	// Catalog /ikiz matte flattening repair (PR #9 regression): cards keep
+	// luminous fill/rim/dome with zero card blur, while nav/filter dock blur.
+	const catalogCtx = await createContext(browser, { mobile: false });
+	const catalogPage = await catalogCtx.newPage();
+	const catalogState = trackPage(catalogPage, 'e4-catalog-lg4');
+	const catalogResp = await catalogPage.goto(`${BASE}/ikiz`, {
+		waitUntil: 'domcontentloaded',
+		timeout: 60000
+	});
+	catalogState.docStatus = catalogResp?.status() ?? 0;
+	catalogState.docCsp = catalogResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		catalogPage,
+		() => document.querySelectorAll('[data-testid="twin-catalog-list"] [data-testid^="twin-catalog-link-"]').length === 52,
+		30000,
+		'e4 catalog 52 cards ready'
+	);
+	await catalogPage.evaluate(() => document.fonts?.ready);
+	await catalogPage.waitForTimeout(400);
+	const catalogGlass = await catalogPage.evaluate(() => {
+		const card = document.querySelector('.ikiz-card');
+		const s = card ? getComputedStyle(card) : null;
+		const pseudo = (which, prop) => (card ? getComputedStyle(card, which)[prop] : null);
+		const nav = document.querySelector('.global-nav .lg-nav');
+		const dock = document.querySelector('.lg-filter-dock');
+		return {
+			cards: document.querySelectorAll('.ikiz-card').length,
+			cardCls: card ? String(card.className) : '',
+			cardBf: s?.backdropFilter,
+			cardBg: s?.backgroundImage,
+			cardBgColor: s?.backgroundColor,
+			cardRadius: s?.borderRadius,
+			cardShadow: s?.boxShadow,
+			cardBeforeBg: pseudo('::before', 'backgroundImage'),
+			cardAfterBg: pseudo('::after', 'backgroundImage'),
+			navBf: nav ? getComputedStyle(nav).backdropFilter : null,
+			dockBf: dock ? getComputedStyle(dock).backdropFilter : null
+		};
+	});
+	check(
+		'e4 catalog live parity: 52 .ikiz-card .lg-glass-card.lg-surface use live nav-fill + Fresnel rim + dome + live 24px blur; nav + filter dock identical live blur',
+		catalogGlass.cards === 52 &&
+			/lg-glass-card/.test(catalogGlass.cardCls) &&
+			/lg-surface/.test(catalogGlass.cardCls) &&
+			catalogGlass.cardBf === catalogGlass.navBf &&
+			/blur\(24px\)/.test(catalogGlass.cardBf ?? '') &&
+			/linear-gradient/.test(catalogGlass.cardBg ?? '') &&
+			catalogGlass.cardRadius === '24px' &&
+			catalogGlass.cardShadow !== 'none' &&
+			/linear-gradient/.test(catalogGlass.cardBeforeBg ?? '') &&
+			/gradient/.test(catalogGlass.cardAfterBg ?? '') &&
+			/blur\(24px\)/.test(catalogGlass.navBf ?? '') &&
+			catalogGlass.dockBf === catalogGlass.navBf,
+		JSON.stringify(catalogGlass)
+	);
+	await runAxe(catalogPage, 'e4 catalog lg4');
+	check(
+		'e4 catalog zero console/page/HTTP errors',
+		catalogState.problems.length === 0,
+		catalogState.problems.slice(0, 5).join(' | ')
+	);
+	await catalogCtx.close();
+}
+
 const browser = await launch();
 async function timed(name, fn) {
 	const t0 = Date.now();
@@ -1913,6 +3368,10 @@ async function timed(name, fn) {
 	return out;
 }
 try {
+	if (process.env.HYDROINDEX_E4_ONLY === '1') {
+		await timed('e4-twin-workspace', () => testTwinWorkspaceE4(browser));
+	} else {
+	await timed('e4-twin-workspace', () => testTwinWorkspaceE4(browser));
 	await timed('home-desktop', () => testHome(browser, false));
 	await timed('home-mobile', () => testHome(browser, true));
 	await timed('manifest-fallback', () => testTwinManifestFallback(browser));
@@ -2067,6 +3526,7 @@ try {
 	}
 	await timed('reduced-motion', () => testReducedMotion(browser));
 	await timed('retry-404', () => testRetryAnd404(browser));
+	}
 } finally {
 	await browser.close();
 }

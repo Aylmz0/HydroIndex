@@ -25,7 +25,9 @@
 		"test:design": "node --test src/lib/designSystem.test.ts",
 		"test:data": "node --test src/lib/dataCache.test.ts",
 		"test:cache": "node --test src/lib/twinCache.test.ts",
-		"test:i18n": "node --test src/lib/i18n/i18n.test.ts"
+		"test:i18n": "node --test src/lib/i18n/i18n.test.ts",
+		"test:layout": "node --test src/lib/twinLayoutStore.test.ts",
+		"test:hud": "node --test src/lib/twinBriefingHud.test.ts"
 	},
 	"dependencies": {
 		"@lucide/svelte": "1.96.0",
