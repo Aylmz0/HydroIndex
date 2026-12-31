@@ -1,5 +1,23 @@
+<script module lang="ts">
+	import { createTwinCache, type TwinCacheEntry } from '$lib/twinCache';
+	import type {
+		TwinCatalog as TwinCatalogModule,
+		TwinTerrainPalettes as TwinTerrainPalettesModule,
+		TwinWorkshopManifest as TwinWorkshopManifestModule
+	} from '$lib/twinSchema';
+
+	const twinCache = createTwinCache();
+	let workshopAssetsPromise: Promise<{
+		workshop: TwinWorkshopManifestModule;
+		palettes: TwinTerrainPalettesModule;
+	}> | null = null;
+	let catalogPromise: Promise<TwinCatalogModule> | null = null;
+</script>
+
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import {
 		ArrowLeft,
 		Boxes,
@@ -79,10 +97,7 @@
 		type TwinWorkshopManifest
 	} from '$lib/twinSchema';
 
-	const bodyId =
-		typeof window !== 'undefined'
-			? Number(window.location.pathname.match(/\/ikiz\/(\d+)/)?.[1] ?? '0')
-			: 0;
+	const bodyId = $derived(Number(page.params.id ?? '0'));
 
 	let bundle = $state<TwinBundle | null>(null);
 	let grids = $state<DecodedTwinGrids | null>(null);
@@ -90,6 +105,8 @@
 	let palettes = $state<TwinTerrainPalettes | null>(null);
 	let source = $state<'api' | 'static' | null>(null);
 	let loading = $state(true);
+	let started = $state(false);
+	let loadedBodyId = 0;
 	let notFound = $state(false);
 	let errorMessage = $state('');
 	let drawerRequest = $state<DrawerRequest | null>(null);
@@ -207,6 +224,7 @@
 			: null
 	);
 	const timeline = $derived(temporalTimeline(temporal));
+	const hasStageData = $derived(Boolean(bundle && grids && workshop && palettes));
 
 	$effect(() => {
 		const ids = new Set<number>();
@@ -233,42 +251,97 @@
 		});
 	});
 
-	async function loadAll(): Promise<void> {
+	function getWorkshopAssets(): Promise<{
+		workshop: TwinWorkshopManifest;
+		palettes: TwinTerrainPalettes;
+	}> {
+		if (!workshopAssetsPromise) {
+			workshopAssetsPromise = loadWorkshopAssets().catch((error) => {
+				workshopAssetsPromise = null;
+				throw error;
+			});
+		}
+		return workshopAssetsPromise;
+	}
+
+	function getCatalog(): Promise<TwinCatalog> {
+		if (!catalogPromise) {
+			catalogPromise = loadTwinCatalog().catch((error) => {
+				catalogPromise = null;
+				throw error;
+			});
+		}
+		return catalogPromise;
+	}
+
+	async function loadLakeEntry(targetId: number): Promise<TwinCacheEntry> {
+		const cached = twinCache.get(targetId);
+		if (cached) return cached;
+		const loaded = await loadTwinBundle(targetId);
+		const decoded = await decodeTwinGrids(loaded.bundle);
+		const entry: TwinCacheEntry = {
+			bodyId: targetId,
+			bundle: loaded.bundle,
+			grids: decoded,
+			source: loaded.source,
+			recipe: null
+		};
+		twinCache.set(entry);
+		return entry;
+	}
+
+	async function loadAll(targetId: number = bodyId): Promise<void> {
 		const seq = ++loadSeq;
 		loading = true;
 		notFound = false;
 		errorMessage = '';
+		temporalSeq += 1;
+		temporal = null;
+		temporalSource = null;
+		selectedYear = null;
+		temporalError = '';
+		temporalLoading = true;
 		try {
-			if (!Number.isInteger(bodyId) || bodyId <= 0) {
+			if (!Number.isInteger(targetId) || targetId <= 0) {
+				bundle = null;
+				grids = null;
+				recipe = null;
 				notFound = true;
 				loading = false;
 				return;
 			}
-			const [loaded, assets, loadedCatalog] = await Promise.all([
-				loadTwinBundle(bodyId),
-				loadWorkshopAssets(),
-				loadTwinCatalog().catch((error) => {
+			const bundleLoadStart = typeof performance !== 'undefined' ? performance.now() : 0;
+			const [entry, assets, loadedCatalog] = await Promise.all([
+				loadLakeEntry(targetId),
+				getWorkshopAssets(),
+				getCatalog().catch((error) => {
 					catalogError =
 						error instanceof Error ? error.message : 'Dijital ikiz kataloğu yüklenemedi.';
 					return null;
 				})
 			]);
+			if (typeof performance !== 'undefined') {
+				performance.clearMeasures('twin-bundle-load');
+				performance.measure('twin-bundle-load', {
+					start: bundleLoadStart,
+					end: performance.now()
+				});
+			}
 			if (seq !== loadSeq) return;
-			const decoded = await decodeTwinGrids(loaded.bundle);
-			if (seq !== loadSeq) return;
-			bundle = loaded.bundle;
-			source = loaded.source;
-			grids = decoded;
+			bundle = entry.bundle;
+			source = entry.source;
+			grids = entry.grids;
 			workshop = assets.workshop;
 			palettes = assets.palettes;
 			if (loadedCatalog) {
 				catalog = loadedCatalog;
 				catalogError = '';
 			}
-			const entry = loadedCatalog ? findCatalogLake(loadedCatalog, bodyId) : null;
-			recipe = entry?.lego_recipe ?? buildFallbackRecipe(loaded.bundle);
+			const catalogEntry = loadedCatalog ? findCatalogLake(loadedCatalog, targetId) : null;
+			recipe = catalogEntry?.lego_recipe ?? buildFallbackRecipe(entry.bundle);
+			entry.recipe = recipe;
 			loading = false;
-			void loadTemporal();
+			void loadTemporal(targetId);
 		} catch (error) {
 			if (seq !== loadSeq) return;
 			const status =
@@ -276,11 +349,15 @@
 					? (error as { status?: number }).status
 					: undefined;
 			notFound = status === 404;
+			bundle = null;
+			grids = null;
+			recipe = null;
 			errorMessage =
 				error instanceof Error
 					? error.message
 					: 'Dijital ikiz paketi yüklenemedi.';
 			loading = false;
+			temporalLoading = false;
 		}
 	}
 
@@ -288,22 +365,12 @@
 		drawerRequest = request;
 	}
 
-	async function loadCatalog(): Promise<void> {
-		try {
-			catalog = await loadTwinCatalog();
-			catalogError = '';
-		} catch (error) {
-			catalogError =
-				error instanceof Error ? error.message : 'Dijital ikiz kataloğu yüklenemedi.';
-		}
-	}
-
-	async function loadTemporal(): Promise<void> {
+	async function loadTemporal(targetId: number = bodyId): Promise<void> {
 		const seq = ++temporalSeq;
 		temporalLoading = true;
 		temporalError = '';
 		try {
-			const loaded = await loadTwinTemporal(bodyId);
+			const loaded = await loadTwinTemporal(targetId);
 			if (seq !== temporalSeq) return;
 			temporal = loaded.temporal;
 			temporalSource = loaded.source;
@@ -359,9 +426,7 @@
 		const target = event.currentTarget as HTMLSelectElement;
 		const id = Number(target.value);
 		if (Number.isInteger(id) && id > 0 && id !== bodyId) {
-			// Same dynamic route: full navigation guarantees the client shell
-			// re-reads the new id instead of reusing the previous bundle state.
-			window.location.assign(`/ikiz/${id}`);
+			void goto(`/ikiz/${id}`);
 		}
 	}
 
@@ -370,8 +435,15 @@
 			new URLSearchParams(window.location.search).get('mevsim')
 		);
 		if (requestedSeason) season = requestedSeason;
-		void loadAll();
-		void loadCatalog();
+		started = true;
+	});
+
+	$effect(() => {
+		if (!started) return;
+		const id = bodyId;
+		if (id === loadedBodyId) return;
+		loadedBodyId = id;
+		void loadAll(id);
 	});
 
 	$effect(() => {
@@ -448,7 +520,6 @@
 								class="hud-icon-link lg-pill-glass"
 								href="/ikiz/{neighbors.prev.water_body_id}"
 								rel="prev"
-								data-sveltekit-reload
 								data-testid="twin-prev-link"
 								aria-label="Önceki dijital ikiz: {neighbors.prev.name}"
 								><ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /><span class="sr-only">{neighbors.prev.name}</span></a
@@ -471,7 +542,7 @@
 								<option value="" disabled>Bir dijital ikiz seç…</option>
 							{/if}
 							{#each catalog.lakes as lake (lake.water_body_id)}
-								<option value={String(lake.water_body_id)}>{lake.name} (#{lake.water_body_id})</option>
+								<option value={String(lake.water_body_id)}>{lake.name}</option>
 							{/each}
 						</select>
 						{#if neighbors.next}
@@ -479,7 +550,6 @@
 								class="hud-icon-link lg-pill-glass"
 								href="/ikiz/{neighbors.next.water_body_id}"
 								rel="next"
-								data-sveltekit-reload
 								data-testid="twin-next-link"
 								aria-label="Sonraki dijital ikiz: {neighbors.next.name}"
 								><ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" /><span class="sr-only">{neighbors.next.name}</span></a
@@ -492,7 +562,7 @@
 					</div>
 					{#if neighbors.index >= 0}
 						<p class="twin-switcher-meta nv-mono" data-testid="twin-switcher-position">
-							{neighbors.index + 1} / {catalog.lakes.length} · statik katalog
+							{neighbors.index + 1} / {catalog.lakes.length}
 						</p>
 					{/if}
 				{/if}
@@ -514,26 +584,29 @@
 			{/if}
 		</header>
 
-		{#if loading}
+		{#if !hasStageData && loading}
 			<p class="twin-state" role="status" data-testid="twin-loading">Dijital ikiz paketi yükleniyor…</p>
-		{:else if notFound}
+		{:else if !hasStageData && notFound}
 			<section class="twin-state-card lg-surface" role="status" data-testid="twin-not-found">
 				<h2>Bu su kütlesi için dijital ikiz paketi kayıtta yok (404).</h2>
 				<p>
 					Su kütlesi <span class="nv-mono">{bodyId}</span> için yayınlanmış bir dijital ikiz paketi
-					bulunamadı. Panorama sayfasına dönebilirsiniz.
+					bulunamadı. Panoramaya dönebilirsiniz.
 				</p>
 				<a class="lg-pill-glass" href="/sular/{bodyId}">Panoramaya dön</a>
 			</section>
-		{:else if errorMessage || !bundle || !grids || !workshop || !palettes}
+		{:else if !hasStageData && errorMessage}
 			<section class="twin-state-card lg-surface" role="alert" data-testid="twin-error-card">
 				<h2>Dijital ikiz yüklenemedi.</h2>
 				<p class="nv-mono">{errorMessage || 'Paket doğrulanamadı.'}</p>
 				<button type="button" class="lg-pill-primary" onclick={() => void loadAll()}>Tekrar dene</button>
 				<a class="lg-pill-glass" href="/sular/{bodyId}">Panoramaya dön</a>
 			</section>
-		{:else}
+		{:else if bundle && grids && workshop && palettes}
 			<div class="twin-stage-host">
+				{#if loading}
+					<p class="twin-switch-status lg-pill-glass" role="status" data-testid="twin-loading">Dijital ikiz yükleniyor…</p>
+				{/if}
 				<TwinDioramaStage
 					{bundle}
 					{grids}
@@ -606,14 +679,14 @@
 		{/if}
 	</div>
 
-	{#if !loading && !notFound && !errorMessage && bundle && grids && workshop && palettes}
+	{#if !notFound && !errorMessage && bundle && grids && workshop && palettes}
 		<div class="lg-container twin-below">
 									{#if assembly}
 			<section class="twin-life-panels" aria-label="Katmanlı yaşam ve zaman serisi">
 							<section class="twin-card twin-guilds" aria-labelledby="twin-guilds-h" data-testid="twin-guild-summary">
 								<h2 id="twin-guilds-h" class="twin-card-title twin-card-title--icon">
 									<Layers size={14} strokeWidth={1.75} aria-hidden="true" />
-									Katmanlı yaşam · 6 lonca (Lego düzeneği)
+									Katmanlı yaşam · 6 lonca
 								</h2>
 								<ul class="twin-guild-list">
 									{#each assembly.guilds as guild (guild.guild)}
@@ -661,7 +734,7 @@
 									<p class="nv-mono twin-temporal-meta" data-testid="twin-temporal-summary">
 										Gerçek gözlem yılları: {timeline.observed_years.length} yıl · {timeline.year_min}–{timeline.year_max} ·
 										{timeline.gap_count} boşluk · {temporal.total_dated_observations} tarihli satır
-										· kaynak: {temporalSource === 'api' ? 'salt okunur yerel servis' : 'salt okunur yerel kayıt'}
+										· kaynak: {temporalSource === 'api' ? 'yerel servis' : 'yerel kayıt'}
 									</p>
 									<div class="twin-temporal-controls">
 										<label class="twin-temporal-label" for="twin-temporal-slider">
@@ -850,8 +923,7 @@
 									kimliği bu su kütlesi için uygunluk kanıtı olmadığından sahnede çizilmedi.
 								</p>
 								<p class="twin-note nv-mono" data-testid="twin-contour-note">
-									Kontur aralığı {fmtNumber(bundle.contour_interval_m)} m · düşey abartı görünümde
-									otomatik ve etiketli · palet {paletteLabel(defaultPresetName(palettes))}.
+									Yükselti aralığı {fmtNumber(bundle.contour_interval_m)} m · palet {paletteLabel(defaultPresetName(palettes))}.
 								</p>
 							</article>
 			
@@ -1139,6 +1211,18 @@
 		padding: 0 15px;
 		font-size: 13px;
 	}
+	.twin-switch-status {
+		position: absolute;
+		top: calc(var(--lg-nav-clearance) + 8px);
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 26;
+		margin: 0;
+		padding: 8px 14px;
+		font-size: 12px;
+		color: var(--lg-text-1);
+		pointer-events: none;
+	}
 	.twin-state,
 	.twin-state-card {
 		position: relative;
@@ -1181,9 +1265,7 @@
 		gap: 10px;
 		padding: 18px 20px;
 		border-radius: var(--lg-radius-card);
-		background: var(--lg-glass-fill);
-		backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness));
-		-webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(var(--lg-brightness));
+		background: var(--lg-glass-map-fill);
 		box-shadow: var(--lg-shadow);
 		color: var(--lg-text-1);
 	}

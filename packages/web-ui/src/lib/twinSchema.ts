@@ -3261,6 +3261,10 @@ function validateColor(value: unknown, path: string): void {
 	if (!/^#[0-9a-fA-F]{6}$/.test(hex)) fail(`${path}.hex`, 'expected #rrggbb');
 }
 
+function yieldDecodeSlice(): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 function decodeBase64(value: string, path: string): Uint8Array {
 	let binary: string;
 	try {
@@ -3358,6 +3362,7 @@ async function decodeGrayscalePng(
 	let previous = new Uint8Array(stride);
 	let source = 0;
 	for (let y = 0; y < height; y += 1) {
+		if (y > 0 && y % 16 === 0) await yieldDecodeSlice();
 		const filter = inflated[source];
 		source += 1;
 		row.set(inflated.subarray(source, source + stride));
@@ -3457,6 +3462,7 @@ export async function decodeTwinGrids(bundle: TwinBundle): Promise<DecodedTwinGr
 	let reliefAboveWaterM = 0;
 	let waterCells = 0;
 	for (let i = 0; i < count; i += 1) {
+		if (i > 0 && i % 2048 === 0) await yieldDecodeSlice();
 		const tq = terrainPng.values[i];
 		if (tq === tNodata) {
 			elevationsM[i] = Number.NaN;

@@ -8,7 +8,14 @@ import {
 	resolveRenderViewport,
 	viewportFitsDrawingBuffer
 } from './renderViewport.ts';
-import { suppressExplicitContextLoss } from './webglLifecycle.ts';
+import {
+	createRenderSchedulerState,
+	needsRender,
+	reduceRenderScheduler,
+	shouldAnimate,
+	shouldRequestFrame,
+	suppressExplicitContextLoss
+} from './webglLifecycle.ts';
 
 test('fractional DPR buffers never let Three viewport exceed drawing buffer', () => {
 	for (const dpr of [1, 1.1, 1.25, 1.5, 1.75, 2, 2.5]) {
@@ -110,4 +117,83 @@ test('resolveMaxPixelRatio rejects invalid inputs', () => {
 	assert.throws(() => resolveMaxPixelRatio({ devicePixelRatio: 0, viewportWidth: 390 }), RangeError);
 	assert.throws(() => resolveMaxPixelRatio({ devicePixelRatio: 2, viewportWidth: -1 }), RangeError);
 	assert.throws(() => resolveMaxPixelRatio({ devicePixelRatio: 2, viewportWidth: 390, mobileMax: 0 }), RangeError);
+});
+
+test('render scheduler is idle by default and renders only when dirty and visible', () => {
+	let state = createRenderSchedulerState();
+	assert.equal(needsRender(state), false);
+	assert.equal(shouldAnimate(state), false);
+	assert.equal(shouldRequestFrame(state), false);
+
+	state = reduceRenderScheduler(state, { type: 'request' });
+	assert.equal(needsRender(state), true);
+	assert.equal(shouldRequestFrame(state), true);
+
+	// Frame clears the dirty flag; no animation loop remains scheduled.
+	state = reduceRenderScheduler(state, { type: 'frame' });
+	assert.equal(needsRender(state), false);
+	assert.equal(shouldAnimate(state), false);
+
+	// Hidden, offscreen and data-view states block frames.
+	for (const action of [
+		{ type: 'hidden', value: true },
+		{ type: 'offscreen', value: true },
+		{ type: 'data-view', value: true }
+	] as const) {
+		const blocked = reduceRenderScheduler(
+			reduceRenderScheduler(state, { type: 'request' }),
+			action
+		);
+		assert.equal(needsRender(blocked), false, action.type);
+		assert.equal(shouldRequestFrame(blocked), false, action.type);
+		// Reverting the blocker leaves the pending dirty frame intact.
+		const reverted = reduceRenderScheduler(blocked, {
+			...action,
+			value: false
+		} as never);
+		assert.equal(needsRender(reverted), true, action.type);
+	}
+});
+
+test('render scheduler paused allows one-off dirty frames but blocks animation', () => {
+	let state = createRenderSchedulerState({ paused: true, animating: true });
+	assert.equal(needsRender(state), false);
+	assert.equal(shouldAnimate(state), false);
+	// Startup/static frame or an interaction while motion is paused still renders once.
+	state = reduceRenderScheduler(state, { type: 'request' });
+	assert.equal(needsRender(state), true);
+	assert.equal(shouldRequestFrame(state), true);
+	assert.equal(shouldAnimate(state), false);
+	// The one-off frame clears dirty and does not start a continuous loop.
+	state = reduceRenderScheduler(state, { type: 'frame' });
+	assert.equal(needsRender(state), false);
+	assert.equal(shouldAnimate(state), false);
+	assert.equal(shouldRequestFrame(state), false);
+});
+
+test('render scheduler animates only when enabled and not reduced-motion', () => {
+	let state = createRenderSchedulerState({ paused: false, animating: true });
+	assert.equal(shouldAnimate(state), true);
+	assert.equal(shouldRequestFrame(state), true);
+	state = reduceRenderScheduler(state, { type: 'reduced-motion', value: true });
+	assert.equal(shouldAnimate(state), false);
+	// Reduced motion still allows an on-demand static render.
+	state = reduceRenderScheduler(state, { type: 'request' });
+	assert.equal(needsRender(state), true);
+	assert.equal(shouldRequestFrame(state), true);
+	// Offscreen/hidden stop the animation loop even when motion is enabled.
+	state = reduceRenderScheduler(
+		createRenderSchedulerState({ paused: false, animating: true }),
+		{ type: 'offscreen', value: true }
+	);
+	assert.equal(shouldAnimate(state), false);
+	assert.equal(shouldRequestFrame(state), false);
+	// Dispose clears pending work permanently.
+	state = reduceRenderScheduler(
+		reduceRenderScheduler(state, { type: 'request' }),
+		{ type: 'dispose' }
+	);
+	assert.equal(needsRender(state), false);
+	assert.equal(shouldAnimate(state), false);
+	assert.equal(shouldRequestFrame(state), false);
 });
