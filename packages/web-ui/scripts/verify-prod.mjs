@@ -1945,6 +1945,8 @@ async function testTwinWorkspaceE4(browser) {
 			const floating = ['.twin-mode-bar', '.twin-callout', '.twin-season-dock', '.twin-edge-pill', '.twin-hover-tooltip', '.twin-data-card', '.mobile-bottom-bar', '.mobile-sheet']
 				.flatMap((sel) => [...document.querySelectorAll(sel)])
 				.map((el) => ({ cls: String(el.className), bf: window.getComputedStyle(el).backdropFilter }));
+			const navEl = document.querySelector('.global-nav .lg-nav');
+			const wingEls = [...document.querySelectorAll('.twin-wing')];
 			return {
 				label,
 				bfCount: bfEls.length,
@@ -1955,7 +1957,14 @@ async function testTwinWorkspaceE4(browser) {
 				blurFilters,
 				plumeBokehHidden: plumeBokeh.every((x) => x.display === 'none'),
 				plumeBokehCount: plumeBokeh.length,
-				floatingNonZero: floating.filter((x) => x.bf && x.bf !== 'none')
+				floatingNonZero: floating.filter((x) => x.bf && x.bf !== 'none'),
+				rootBlurToken: window
+					.getComputedStyle(document.documentElement)
+					.getPropertyValue('--twin-webgl-blur')
+					.trim(),
+				navBf: navEl ? window.getComputedStyle(navEl).backdropFilter : null,
+				wingBfs: wingEls.map((el) => window.getComputedStyle(el).backdropFilter),
+				gpuTier: document.documentElement.dataset.gpuTier ?? ''
 			};
 		}, label);
 	};
@@ -2449,6 +2458,96 @@ async function testTwinWorkspaceE4(browser) {
 		mobileState.problems.slice(0, 5).join(' | ')
 	);
 	await mobileCtx.close();
+
+	// Issue #6 E4: prefers-reduced-transparency: reduce must set the token to
+	// 0px and win specificity over the 3-surface allowlist on /ikiz.
+	const reducedTransparencyCtx = await createContext(browser, { mobile: false });
+	const reducedTransparencyPage = await reducedTransparencyCtx.newPage();
+	const reducedTransparencyState = trackPage(reducedTransparencyPage, 'e4-reduced-transparency');
+	const transparencyCdp = await reducedTransparencyCtx.newCDPSession(reducedTransparencyPage);
+	await transparencyCdp.send('Emulation.setEmulatedMedia', {
+		features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
+	});
+	const reducedTransparencyResp = await reducedTransparencyPage.goto(`${BASE}/ikiz/1?mevsim=kis`, {
+		waitUntil: 'domcontentloaded',
+		timeout: 60000
+	});
+	reducedTransparencyState.docStatus = reducedTransparencyResp?.status() ?? 0;
+	reducedTransparencyState.docCsp =
+		reducedTransparencyResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		reducedTransparencyPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 reduced-transparency twin ready'
+	);
+	await reducedTransparencyPage.evaluate(() => document.fonts?.ready);
+	await reducedTransparencyPage.waitForTimeout(300);
+	const reducedTransparencyMedia = await reducedTransparencyPage.evaluate(() =>
+		window.matchMedia('(prefers-reduced-transparency: reduce)').matches
+	);
+	const gpuReducedTransparency = await measureGpu(reducedTransparencyPage, 'desktop-reduced-transparency');
+	check(
+		'e4 reduced-transparency: media matches, --twin-webgl-blur 0px, nav/wings backdrop-filter none, 0 blur filters/plumes hidden',
+		reducedTransparencyMedia === true &&
+			gpuReducedTransparency.rootBlurToken === '0px' &&
+			gpuReducedTransparency.bfCount === 0 &&
+			gpuReducedTransparency.nestedBfCount === 0 &&
+			gpuReducedTransparency.blurFilterCount === 0 &&
+			gpuReducedTransparency.plumeBokehHidden &&
+			gpuReducedTransparency.navBf === 'none' &&
+			gpuReducedTransparency.wingBfs.length === 2 &&
+			gpuReducedTransparency.wingBfs.every((value) => value === 'none'),
+		JSON.stringify({ reducedTransparencyMedia, ...gpuReducedTransparency })
+	);
+	check(
+		'e4 reduced-transparency zero console/page/HTTP errors',
+		reducedTransparencyState.problems.length === 0,
+		reducedTransparencyState.problems.slice(0, 5).join(' | ')
+	);
+	await reducedTransparencyCtx.close();
+
+	// Issue #6 E4: html[data-gpu-tier='eco'] must also zero the blur token and
+	// all backdrop-filter blur on nav/wings.
+	const ecoCtx = await createContext(browser, { mobile: false });
+	const ecoPage = await ecoCtx.newPage();
+	const ecoState = trackPage(ecoPage, 'e4-eco-gpu');
+	const ecoResp = await ecoPage.goto(`${BASE}/ikiz/1?mevsim=kis`, {
+		waitUntil: 'domcontentloaded',
+		timeout: 60000
+	});
+	ecoState.docStatus = ecoResp?.status() ?? 0;
+	ecoState.docCsp = ecoResp?.headers()['content-security-policy'] ?? '';
+	await waitFor(
+		ecoPage,
+		() => document.querySelector('[data-testid="twin-diorama"]')?.getAttribute('data-render-mode') === 'webgl',
+		30000,
+		'e4 eco tier twin ready'
+	);
+	await ecoPage.evaluate(() => {
+		document.documentElement.dataset.gpuTier = 'eco';
+	});
+	await ecoPage.waitForTimeout(250);
+	const gpuEco = await measureGpu(ecoPage, 'desktop-eco-gpu');
+	check(
+		'e4 eco GPU tier: data-gpu-tier=eco, --twin-webgl-blur 0px, nav/wings backdrop-filter none, 0 blur filters/plumes hidden',
+		gpuEco.gpuTier === 'eco' &&
+			gpuEco.rootBlurToken === '0px' &&
+			gpuEco.bfCount === 0 &&
+			gpuEco.nestedBfCount === 0 &&
+			gpuEco.blurFilterCount === 0 &&
+			gpuEco.plumeBokehHidden &&
+			gpuEco.navBf === 'none' &&
+			gpuEco.wingBfs.length === 2 &&
+			gpuEco.wingBfs.every((value) => value === 'none'),
+		JSON.stringify(gpuEco)
+	);
+	check(
+		'e4 eco GPU tier zero console/page/HTTP errors',
+		ecoState.problems.length === 0,
+		ecoState.problems.slice(0, 5).join(' | ')
+	);
+	await ecoCtx.close();
 }
 
 const browser = await launch();
