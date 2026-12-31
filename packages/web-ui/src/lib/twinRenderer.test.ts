@@ -768,7 +768,7 @@ test('issue #101: divergence banners and nodata counts surface honestly in evide
 	const egirdir = parseTwinBundle(readJson('twin/lake-4.json'));
 	const label = bundleDepthDivergenceLabel(egirdir);
 	assert.ok(label && /Bilimsel kaynak uyarısı/.test(label));
-	assert.ok(label.includes('177.21') && label.includes('13.5') && label.includes('13.13'));
+	assert.ok(label.includes('177,21') && label.includes('13,5') && label.includes('13,13'));
 	const drawerText = (request: ReturnType<typeof buildBathymetryRequest>): string =>
 		request.kind === 'rows'
 			? [
@@ -791,7 +791,7 @@ test('issue #101: divergence banners and nodata counts surface honestly in evide
 	const catalog = manifest.lakes;
 	const egirdirEntry = catalog.find((lake: { water_body_id: number }) => lake.water_body_id === 4);
 	const cardLabel = catalogDepthDivergenceLabel(egirdirEntry);
-	assert.ok(cardLabel && /Bilimsel uyarı/.test(cardLabel) && /13\.13×/.test(cardLabel));
+	assert.ok(cardLabel && /Bilimsel uyarı/.test(cardLabel) && /13,13×/.test(cardLabel));
 	const vanEntry = catalog.find((lake: { water_body_id: number }) => lake.water_body_id === 1);
 	assert.equal(catalogDepthDivergenceLabel(vanEntry), null);
 	assert.equal(bundleDepthDivergenceLabel(parseTwinBundle(readJson('twin/lake-1.json'))), null);

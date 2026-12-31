@@ -13,6 +13,7 @@
 	} from '$lib/twinSchema';
 	import {
 		TWIN_SEASONS,
+		twinSeasonLabel,
 		type TwinAmbientPlacement,
 		type TwinAssembly,
 		type TwinSeason
@@ -84,9 +85,20 @@
 		TWIN_ZONE_SPEC,
 		twinEntitySourceCount,
 		twinSpritePosition,
+		twinZoneLabel,
 		twinZoneSourceCount,
+		twinZoneTooltip,
 		type TwinZoneId
 	} from '$lib/twinAffordance';
+	import {
+		dictionaryFor,
+		entityName,
+		formatMessage,
+		locale,
+		tIn,
+		type CanonicalEntityId,
+		type DictionaryKey
+	} from '$lib/i18n';
 	import {
 		resolveMaxPixelRatio,
 		resolveRenderViewport,
@@ -153,6 +165,7 @@
 		}) => void) | null;
 	} = $props();
 
+	const messages = $derived(dictionaryFor($locale));
 	type RenderMode = 'loading' | 'webgl' | 'fallback' | 'error';
 	type WebglLifecycle = 'idle' | 'initializing' | 'live' | 'lost' | 'disposed';
 
@@ -160,6 +173,8 @@
 	let frameEl = $state<HTMLDivElement | null>(null);
 	let renderMode = $state<RenderMode>('loading');
 	let errorMessage = $state('');
+	let errorKey = $state<DictionaryKey | null>(null);
+	const displayError = $derived(errorKey ? messages[errorKey] : errorMessage);
 	let reducedMotion = $state(false);
 	let interactionHint = $state('');
 	let offscreenPaused = $state(false);
@@ -204,7 +219,7 @@
 	const hasBathymetry = $derived(hasTwinBathymetry(bundle));
 	const activePresetName = $derived(presetName || defaultPresetName(palettes));
 	const preset = $derived(resolvePalettePreset(palettes, activePresetName));
-	const optics = $derived(selectWaterOptics(bundle, preset));
+	const optics = $derived(selectWaterOptics(bundle, preset, $locale));
 	const entityGroups = $derived.by(() => {
 		const map = new Map<
 			string,
@@ -212,7 +227,12 @@
 		>();
 		bundle.entities.items.forEach((item, index) => {
 			const existing = map.get(item.canonical_id);
-			const label = workshop.entities.find((entry) => entry.id === item.canonical_id)?.name_tr ?? item.canonical_id;
+			let label = workshop.entities.find((entry) => entry.id === item.canonical_id)?.name_tr ?? item.canonical_id;
+			try {
+				label = entityName(item.canonical_id as CanonicalEntityId, $locale);
+			} catch {
+				label = workshop.entities.find((entry) => entry.id === item.canonical_id)?.name_tr ?? item.canonical_id;
+			}
 			if (existing) existing.count += 1;
 			else
 				map.set(item.canonical_id, {
@@ -223,7 +243,7 @@
 					firstIndex: index
 				});
 		});
-		return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, 'tr'));
+		return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, $locale === 'en' ? 'en' : 'tr'));
 	});
 	const guildSummary = $derived.by(() => {
 		const counts = new Map<string, number>();
@@ -245,8 +265,10 @@
 				return {
 					...group,
 					ws,
-					sub: `${ws ? guildLabel(ws.guild) : group.guild} · ${
-						ws?.evidence_policy === 'evidence_gated' ? 'Kanıtlı' : 'Ortam'
+					sub: `${ws ? guildLabel(ws.guild, $locale) : group.guild} · ${
+						ws?.evidence_policy === 'evidence_gated'
+							? tIn($locale, 'twinEvidence.evidenced')
+							: tIn($locale, 'twinEvidence.ambient')
 					}`,
 					spritePos: twinSpritePosition(ws),
 					sourceCount: twinEntitySourceCount(bundle, group.canonicalId)
@@ -259,29 +281,37 @@
 		if (!target) return null;
 		if (target.kind === 'entity') {
 			const ws = workshopById.get(target.id);
-			const name =
+			let name =
 				ws?.name_tr ??
 				bundle.entities.items.find((item) => item.canonical_id === target.id)?.canonical_id ??
 				target.id;
+			try {
+				name = entityName(target.id as CanonicalEntityId, $locale);
+			} catch {
+				/* keep manifest name for legacy ids */
+			}
+			const sourceCount = twinEntitySourceCount(bundle, target.id);
 			return {
 				kind: 'entity' as const,
 				id: target.id,
 				name,
-				badge: `${ws ? guildLabel(ws.guild) : 'Varlık'} · ${
-					ws?.evidence_policy === 'evidence_gated' ? 'Kanıtlı' : 'Ortam'
+				badge: `${ws ? guildLabel(ws.guild, $locale) : tIn($locale, 'copy.entityFallback')} · ${
+					ws?.evidence_policy === 'evidence_gated'
+						? tIn($locale, 'twinEvidence.evidenced')
+						: tIn($locale, 'twinEvidence.ambient')
 				}`,
-				sources: `${twinEntitySourceCount(bundle, target.id)} kaynak`,
+				sources: formatMessage(sourceCount === 1 ? 'common.sourceCountOne' : 'common.sourceCountMany', $locale, { count: sourceCount }),
 				spritePos: twinSpritePosition(ws)
 			};
 		}
 		const zone = target.id as TwinZoneId;
-		const spec = TWIN_ZONE_SPEC[zone];
+		const sourceCount = twinZoneSourceCount(bundle, zone);
 		return {
 			kind: 'zone' as const,
 			id: zone,
-			name: spec.label_tr,
-			badge: spec.tooltip_badge_tr,
-			sources: `${twinZoneSourceCount(bundle, zone)} kaynak`,
+			name: twinZoneLabel(zone, $locale),
+			badge: twinZoneTooltip(zone, $locale),
+			sources: formatMessage(sourceCount === 1 ? 'common.sourceCountOne' : 'common.sourceCountMany', $locale, { count: sourceCount }),
 			spritePos: null
 		};
 	});
@@ -581,10 +611,10 @@
 		| { kind: 'zone'; id: TwinZoneId };
 
 	function zoneEvidenceRequest(zone: TwinZoneId): DrawerRequest {
-		if (zone === 'water_surface') return buildWaterRequest(bundle);
-		if (zone === 'terrain_contour') return buildTerrainRequest(bundle);
-		if (zone === 'geological_cutaway') return buildGeologyRequest(bundle);
-		return buildBathymetryRequest(bundle);
+		if (zone === 'water_surface') return buildWaterRequest(bundle, $locale);
+		if (zone === 'terrain_contour') return buildTerrainRequest(bundle, $locale);
+		if (zone === 'geological_cutaway') return buildGeologyRequest(bundle, $locale);
+		return buildBathymetryRequest(bundle, $locale);
 	}
 
 	function pickAt(clientX: number, clientY: number): TwinPickTarget | null {
@@ -1014,7 +1044,7 @@
 						key: `zone:${candidate.zone}`,
 						kind: 'zone',
 						id: candidate.zone,
-						label: TWIN_ZONE_SPEC[candidate.zone].label_tr,
+						label: twinZoneLabel(candidate.zone, $locale),
 						spritePos: null,
 						firstIndex: -1,
 						left,
@@ -2005,7 +2035,7 @@
 		if (rafHandle) cancelAnimationFrame(rafHandle);
 		rafHandle = 0;
 		contextLost = true;
-		interactionHint = '3B sahne duraklatıldı; görünüm yeniden yükleniyor.';
+		interactionHint = tIn($locale, 'stage.pausedScene');
 	}
 
 	function onContextRestored(): void {
@@ -2321,7 +2351,8 @@
 				return;
 			}
 			renderMode = 'error';
-			errorMessage = '2B yedek tuval bağlamı açılamadı.';
+			errorKey = 'stage.error2dCanvas';
+			errorMessage = '';
 			return;
 		}
 		const width = Math.max(320, canvas.clientWidth);
@@ -2336,7 +2367,8 @@
 		ctx.fillStyle = preset.ui_tokens.bg?.hex ?? '#06171c';
 		ctx.fillRect(0, 0, width, height);
 		const diagram = buildFallbackDiagram(bundle, grids, layout, preset, workshop, {
-			waterDeltaM: effectiveWaterDeltaM()
+			waterDeltaM: effectiveWaterDeltaM(),
+			locale: $locale
 		});
 		let minX = Infinity;
 		let maxX = -Infinity;
@@ -2390,7 +2422,7 @@
 		const item = bundle.entities.items[index];
 		if (!item) return;
 		const workshopEntity = workshop.entities.find((entry) => entry.id === item.canonical_id);
-		onEvidence(buildEntityRequest(bundle, item, workshopEntity));
+		onEvidence(buildEntityRequest(bundle, item, workshopEntity, $locale));
 	}
 
 	function handlePick(event: PointerEvent): void {
@@ -2628,6 +2660,11 @@
 		applyAffordanceHighlight();
 	});
 
+	$effect(() => {
+		void $locale;
+		if (THREE.mod) updateHotspotPins();
+	});
+
 	onMount(() => {
 		onRegisterControls?.({ zoomBy, orbitBy, resetCamera });
 		isMobileViewport = window.innerWidth <= 768;
@@ -2667,8 +2704,13 @@
 					setupFallback();
 				} catch (error) {
 					renderMode = 'error';
-					errorMessage =
-						error instanceof Error ? error.message : 'İkiz sahnesi başlatılamadı.';
+					if (error instanceof Error) {
+						errorMessage = error.message;
+						errorKey = null;
+					} else {
+						errorKey = 'stage.errorScene';
+						errorMessage = '';
+					}
 				}
 			}
 		})();
@@ -2735,7 +2777,7 @@
 			class="twin-canvas-frame"
 			bind:this={frameEl}
 			role="application"
-			aria-label="{bundle.name} eğik görünümlü teraslı kesit dioraması; ok tuşları kaydırır, artı/eksi yakınlaştırır, köşeli parantez sınırlı yörünge döndürür"
+			aria-label={formatMessage('stage.frameAria', $locale, { name: $locale === 'en' ? (bundle.name_en ?? bundle.name) : bundle.name })}
 			tabindex="0"
 			data-testid="twin-stage-frame"
 			data-camera-zoom={cameraTelemetry.zoom.toFixed(2)}
@@ -2766,7 +2808,7 @@
 				id="twin-hotspot-layer"
 				role="group"
 				data-testid="twin-hotspot-layer"
-				aria-label="Tıklanabilir 3B etiketler"
+				aria-label={messages['stage.hotspotsAria']}
 				aria-hidden={hotspotsVisible ? undefined : 'true'}
 			>
 				{#if hotspotsVisible}
@@ -2793,7 +2835,7 @@
 							data-testid={`twin-hotspot-pin-${pin.id}`}
 							data-target-id={pin.id}
 							data-kind={pin.kind}
-							aria-label={`${pin.label} kanıtını aç`}
+							aria-label={formatMessage('stage.openPinEvidence', $locale, { label: pin.label })}
 							onpointerenter={() => activatePinHover(pin)}
 							onpointerleave={() => clearHovered(pin.id)}
 							onfocus={() => activatePinHover(pin)}
@@ -2824,7 +2866,7 @@
 				class="twin-hover-tooltip"
 				data-testid="twin-hover-tooltip"
 				aria-live="polite"
-				aria-label="Seçili varlık önizlemesi"
+				aria-label={messages['stage.tooltipAria']}
 				hidden={!tooltipData}
 				style:left={`${tooltipTarget?.x ?? 0}px`}
 				style:top={`${tooltipTarget?.y ?? 0}px`}
@@ -2860,13 +2902,13 @@
 						</div>
 					</div>
 					<div class="tt-foot">
-						<span class="tt-hint">Seçili 3B nokta</span>
+						<span class="tt-hint">{messages['stage.tooltipHint']}</span>
 						<button
 							type="button"
 							class="tt-cta"
 							data-testid="twin-tooltip-cta"
 							onclick={openTooltipTarget}
-						>Kanıtı aç →</button>
+						>{messages['stage.openEvidence']}</button>
 					</div>
 				{/if}
 			</aside>
@@ -2884,34 +2926,34 @@
 			<div class="twin-overlay twin-overlay--top">
 				{#if archetypeLabel}
 					<span class="twin-chip" data-testid="twin-stage-archetype">
-						<b>Arketip</b> {archetypeLabel}{#if representationLabel} · {representationLabel}{/if}
+						<b>{messages['stage.archetypeChip']}</b> {archetypeLabel}{#if representationLabel} · {representationLabel}{/if}
 					</span>
 				{/if}
 				{#if assembly}
 					{@const SeasonIcon = SEASON_ICONS[assembly.season]}
 					<span class="twin-chip" data-testid="twin-stage-season">
-						<b>Mevsim</b> <SeasonIcon size={12} strokeWidth={1.75} aria-hidden="true" />
-						{assembly.weather.season_label_tr}
+						<b>{messages['stage.seasonChip']}</b> <SeasonIcon size={12} strokeWidth={1.75} aria-hidden="true" />
+						{twinSeasonLabel(stageSeason, $locale)}
 					</span>
 				{/if}
-				<span class="twin-chip"><b>Yükselti aralığı</b> {bundle.contour_interval_m} m</span>
-				<span class="twin-chip"><b>Yükseklik ölçeği</b> ×{layout.verticalExaggeration.toFixed(1)}</span>
-				<span class="twin-chip"><b>Su yüzeyi</b> {Math.round(grids.waterElevationM)} m</span>
+				<span class="twin-chip"><b>{messages['stage.contourInterval']}</b> {bundle.contour_interval_m} m</span>
+				<span class="twin-chip"><b>{messages['stage.heightScale']}</b> ×{layout.verticalExaggeration.toFixed(1)}</span>
+				<span class="twin-chip"><b>{messages['stage.waterSurface']}</b> {Math.round(grids.waterElevationM)} m</span>
 				{#if !hasBathymetry}
-					<span class="twin-chip" data-testid="twin-no-bathymetry-chip"><b>Derinlik</b>: ölçülmüş veri yok</span>
+					<span class="twin-chip" data-testid="twin-no-bathymetry-chip"><b>{messages['stage.depthChip']}</b>: {messages['stage.noBathymetryChip']}</span>
 				{/if}
 			</div>
 			{#if renderMode === 'fallback'}
 				<p class="twin-fallback-note" role="status" data-testid="twin-fallback-note">
-					3B sahne kullanılamıyor — gerçek yükseklik ve derinlik verisinden 2B yedek görünüm gösteriliyor.
+					{messages['stage.fallbackNote']}
 				</p>
 			{/if}
 			{#if renderMode === 'error'}
-				<p class="twin-error" role="alert" data-testid="twin-error">{errorMessage}</p>
+				<p class="twin-error" role="alert" data-testid="twin-error">{displayError}</p>
 			{/if}
 			{#if renderMode === 'webgl'}
 				<p class="twin-overlay-hint nv-mono">
-					Sürükle: kaydır · Shift+sürükle: sınırlı yörünge · Tekerlek: yakınlaştır · Tıkla: kanıt
+					{messages['stage.overlayHint']}
 				</p>
 			{/if}
 		</div>

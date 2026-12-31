@@ -5,6 +5,7 @@
  * every flagship surface on one strictly parsed token source.
  */
 import { writable, get } from 'svelte/store';
+import { tIn } from './i18n/dictionary.ts';
 import {
 	DESIGN_SYSTEM_V4_URL,
 	applyLiquidGlassTheme,
@@ -77,7 +78,7 @@ export function initDesignSystem(fetchImpl: typeof fetch = fetch): Promise<void>
 			designSystemState.update((state) => ({
 				...state,
 				loaded: false,
-				error: error instanceof Error ? error.message : 'Tasarım sistemi yüklenemedi.'
+				error: error instanceof Error ? error.message : tIn('tr', 'twins.loadError')
 			}));
 		});
 	return loadPromise;

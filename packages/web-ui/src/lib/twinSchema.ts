@@ -9,6 +9,7 @@
  */
 
 import { shorelineLabel } from './copy.ts';
+import { formatMessage, tIn, type DictionaryKey, type Locale } from './i18n/dictionary.ts';
 import { inflateZlib } from './inflate.ts';
 
 export const TWIN_SCHEMA_VERSION = 'lake-twin-bundle/1';
@@ -329,24 +330,24 @@ export const TWIN_REPRESENTATION_MODES = {
 } as const;
 export type TwinRepresentationMode = (typeof TWIN_REPRESENTATION_MODES)[TwinArchetype];
 export const TWIN_REPRESENTATION_LABELS_TR: Record<TwinRepresentationMode, string> = {
-	full_basin: 'Tam çanak',
-	delta_wetland_mosaic: 'Delta mozaiği',
-	river_corridor_reach: 'Temsili vadi kesiti',
-	marine_shelf_section: 'Temsili kıyı şelfi kesiti'
+	full_basin: tIn('tr', 'twinRepresentations.full_basin'),
+	delta_wetland_mosaic: tIn('tr', 'twinRepresentations.delta_wetland_mosaic'),
+	river_corridor_reach: tIn('tr', 'twinRepresentations.river_corridor_reach'),
+	marine_shelf_section: tIn('tr', 'twinRepresentations.marine_shelf_section')
 };
 export const TWIN_ARCHETYPE_LABELS_TR: Record<TwinArchetype, string> = {
-	lake: 'Göl',
-	reservoir: 'Baraj Gölü',
-	wetland: 'Sulak Alan / Delta',
-	river: 'Akarsu Koridor Kesiti',
-	sea: 'Deniz Kıyı Şelfi'
+	lake: tIn('tr', 'twinArchetypes.lake'),
+	reservoir: tIn('tr', 'twinArchetypes.reservoir'),
+	wetland: tIn('tr', 'twinArchetypes.wetland'),
+	river: tIn('tr', 'twinArchetypes.river'),
+	sea: tIn('tr', 'twinArchetypes.sea')
 };
 export const TWIN_ARCHETYPE_PLURALS_TR: Record<TwinArchetype, string> = {
-	lake: 'Göller',
-	reservoir: 'Barajlar',
-	wetland: 'Sulak Alanlar',
-	river: 'Akarsular',
-	sea: 'Denizler'
+	lake: tIn('tr', 'twinArchetypePlurals.lake'),
+	reservoir: tIn('tr', 'twinArchetypePlurals.reservoir'),
+	wetland: tIn('tr', 'twinArchetypePlurals.wetland'),
+	river: tIn('tr', 'twinArchetypePlurals.river'),
+	sea: tIn('tr', 'twinArchetypePlurals.sea')
 };
 
 export const TWIN_MAX_GRID_DIM = 128;
@@ -1047,18 +1048,41 @@ const ARCHETYPE_SET = new Set<string>(TWIN_ARCHETYPES);
 
 const DEPTH_DIVERGENCE_DIRECTION_SET = new Set<string>(TWIN_DEPTH_DIVERGENCE_DIRECTIONS);
 
-export function twinRepresentationLabel(mode: TwinRepresentationMode): string {
-	return TWIN_REPRESENTATION_LABELS_TR[mode];
+const TWIN_REPRESENTATION_KEYS: Record<TwinRepresentationMode, DictionaryKey> = {
+	full_basin: 'twinRepresentations.full_basin',
+	delta_wetland_mosaic: 'twinRepresentations.delta_wetland_mosaic',
+	river_corridor_reach: 'twinRepresentations.river_corridor_reach',
+	marine_shelf_section: 'twinRepresentations.marine_shelf_section'
+};
+
+const TWIN_ARCHETYPE_KEYS: Record<TwinArchetype, DictionaryKey> = {
+	lake: 'twinArchetypes.lake',
+	reservoir: 'twinArchetypes.reservoir',
+	wetland: 'twinArchetypes.wetland',
+	river: 'twinArchetypes.river',
+	sea: 'twinArchetypes.sea'
+};
+
+export function twinRepresentationLabel(mode: TwinRepresentationMode, locale: Locale = 'tr'): string {
+	return tIn(locale, TWIN_REPRESENTATION_KEYS[mode]);
 }
 
-export function twinArchetypeLabel(archetype: TwinArchetype | null | undefined): string {
-	return TWIN_ARCHETYPE_LABELS_TR[archetype ?? 'lake'];
+export function twinArchetypeLabel(
+	archetype: TwinArchetype | null | undefined,
+	locale: Locale = 'tr'
+): string {
+	return tIn(locale, TWIN_ARCHETYPE_KEYS[archetype ?? 'lake']);
 }
 
 export function twinRepresentationLabelFor(
-	mode: TwinRepresentationMode | null | undefined
+	mode: TwinRepresentationMode | null | undefined,
+	locale: Locale = 'tr'
 ): string {
-	return TWIN_REPRESENTATION_LABELS_TR[mode ?? 'full_basin'];
+	return tIn(locale, TWIN_REPRESENTATION_KEYS[mode ?? 'full_basin']);
+}
+
+export function twinArchetypePluralLabel(archetype: TwinArchetype, locale: Locale = 'tr'): string {
+	return tIn(locale, `twinArchetypePlurals.${archetype}` as DictionaryKey);
 }
 
 /** Declared Turkish section/reach name from section_metadata (or null). */
@@ -1854,18 +1878,21 @@ const ENTITY_LEGO_GUILD: Record<string, TwinLegoGuild> = {
 	struct_bird_tower: 'geology_landform',
 	struct_hydro_station: 'geology_landform'
 };
-const TEMPORAL_PROPERTY_LABELS_TR: Record<string, string> = {
-	temperature: 'Sıcaklık',
-	ph: 'pH',
-	dissolved_oxygen: 'Çözünmüş oksijen',
-	salinity: 'Tuzluluk',
-	conductivity: 'İletkenlik',
-	chlorophyll_a: 'Klorofil-a',
-	nitrogen: 'Azot',
-	phosphorus: 'Fosfor',
-	turbidity: 'Bulanıklık',
-	flow: 'Akım'
+const TEMPORAL_PROPERTY_KEYS: Record<string, DictionaryKey> = {
+	temperature: 'properties.temperature',
+	ph: 'properties.ph',
+	dissolved_oxygen: 'properties.dissolved_oxygen',
+	salinity: 'properties.salinity',
+	conductivity: 'properties.conductivity',
+	chlorophyll_a: 'properties.chlorophyll_a',
+	nitrogen: 'properties.nitrogen',
+	phosphorus: 'properties.phosphorus',
+	turbidity: 'properties.turbidity',
+	flow: 'properties.flow'
 };
+const TEMPORAL_PROPERTY_LABELS_TR: Record<string, string> = Object.fromEntries(
+	Object.entries(TEMPORAL_PROPERTY_KEYS).map(([token, key]) => [token, tIn('tr', key)])
+);
 
 /**
  * Strictly parse one deterministic Lego recipe at the manifest boundary.
@@ -2302,8 +2329,8 @@ export function parseTwinTemporalApiResponse(
 		undated_observation_count: undated_count,
 		groups,
 		notes: typeof root.notes === 'string' && root.notes.trim()
-			? `${root.notes}. Yalnız gerçek tarihli gözlemler; eksik yıllar boş kalır, model gözlem sayılmaz.`
-			: 'Yalnız gerçek tarihli gözlemler; eksik yıllar boş kalır, model gözlem sayılmaz.'
+			? formatMessage('twinTemporal.parserNotesWithBase', 'tr', { notes: root.notes })
+			: tIn('tr', 'twinTemporal.parserNotes')
 	};
 	// Validate the adapted shape with the same strict parser.
 	return parseTwinTemporal(payload, expectedBodyId, `${path}:adapted`);
@@ -2561,8 +2588,11 @@ export function parseTwinCatalog(raw: unknown): TwinCatalog {
  * Returns:
  *   `OSM kıyısı`, `HydroLAKES kıyısı` or the combined fallback label.
  */
-export function twinShorelineLabel(source: string | null | undefined): string {
-	return shorelineLabel(source);
+export function twinShorelineLabel(
+	source: string | null | undefined,
+	locale: Locale = 'tr'
+): string {
+	return shorelineLabel(source, locale);
 }
 
 /**
@@ -2571,14 +2601,14 @@ export function twinShorelineLabel(source: string | null | undefined): string {
  * Prefers `shoreline.source`; falls back to the shoreline provenance entry's
  * `source_kind`, then to the combined `OSM/HydroLAKES kıyısı` label.
  */
-export function twinShorelineLabelForBundle(bundle: TwinBundle): string {
+export function twinShorelineLabelForBundle(bundle: TwinBundle, locale: Locale = 'tr'): string {
 	const direct = bundle.shoreline.source;
-	if (typeof direct === 'string' && direct.trim()) return twinShorelineLabel(direct);
+	if (typeof direct === 'string' && direct.trim()) return twinShorelineLabel(direct, locale);
 	const provenance = bundle.provenance.find(
 		(entry) => entry.id === 'prov:osm' || entry.layer === 'shoreline'
 	) as { source_kind?: unknown } | undefined;
 	const kind = provenance?.source_kind;
-	return twinShorelineLabel(typeof kind === 'string' ? kind : null);
+	return twinShorelineLabel(typeof kind === 'string' ? kind : null, locale);
 }
 
 /** Locate one lake in catalog order; returns null when the id is not listed. */

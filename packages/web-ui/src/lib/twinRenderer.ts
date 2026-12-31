@@ -10,6 +10,8 @@
  */
 
 import { hasTwinBathymetry } from './twinSchema.ts';
+import { formatInteger } from './i18n/format.ts';
+import { formatMessage, tIn, type Locale } from './i18n/dictionary.ts';
 import type {
 	DecodedTwinGrids,
 	TwinBundle,
@@ -68,8 +70,11 @@ export const TWIN_CONTOUR_LAND_ALPHA = 0.78;
 export const TWIN_CONTOUR_WATER_ALPHA = 0.88;
 export const TWIN_MAX_CONTOUR_LEVELS = 64;
 export const TWIN_MAX_CONTOUR_SEGMENTS = 60000;
-export const TWIN_HONESTY_NOTE =
-	'Şematik kesit — yükseklik ölçeği görsel anlatım içindir; ölçüm noktası değildir. Varlık ikonları sembolik ölçektedir.';
+export const TWIN_HONESTY_NOTE = tIn('tr', 'honesty.sceneNote');
+
+export function twinHonestyNote(locale: Locale = 'tr'): string {
+	return tIn(locale, 'honesty.sceneNote');
+}
 
 export type Rgb = [number, number, number];
 
@@ -560,7 +565,7 @@ export function bathymetryCellRgb(depthM: number, preset: TwinPalettePreset): Rg
 }
 
 /** Select water optics from real HydroIndex chemistry/setting fields only. */
-export function selectWaterOptics(bundle: TwinBundle, preset: TwinPalettePreset): TwinWaterOptics {
+export function selectWaterOptics(bundle: TwinBundle, preset: TwinPalettePreset, locale: Locale = 'tr'): TwinWaterOptics {
 	const chem = bundle.meta.chemistry_summary ?? {};
 	const profile = bundle.meta.lake_profile ?? {};
 	const setting = `${profile.geomorphic_setting ?? ''} ${profile.ecoregion ?? ''}`.toLowerCase();
@@ -596,9 +601,12 @@ export function selectWaterOptics(bundle: TwinBundle, preset: TwinPalettePreset)
 						? 0.5
 						: 0.65;
 	const opacity = lowOpacity + (highOpacity - lowOpacity) * clarity;
-	const phText = phMin != null && phMax != null ? `pH ${phMin}–${phMax}` : 'pH kaydı yok';
-	const salText = salinityMax != null ? `tuzluluk max ${salinityMax}‰` : 'tuzluluk kaydı yok';
-	const phCountText = phCount != null ? ` (${phCount} pH kaydı)` : '';
+	const phText = phMin != null && phMax != null ? `pH ${phMin}–${phMax}` : tIn(locale, 'twinOptics.phMissing');
+	const salText =
+		salinityMax != null
+			? formatMessage('evidence.waterSalinity', locale, { value: salinityMax })
+			: tIn(locale, 'twinOptics.salMissing');
+	const phCountText = phCount != null ? formatMessage('twinOptics.phCount', locale, { count: formatInteger(phCount, locale) }) : '';
 	return {
 		presetKey,
 		presetLabel: presetKey,
@@ -606,17 +614,21 @@ export function selectWaterOptics(bundle: TwinBundle, preset: TwinPalettePreset)
 		opacity: roundTo(clamp(opacity, lowOpacity, highOpacity), 0.01),
 		clarityLabel:
 			archetype === 'sea'
-				? 'deniz suyu'
+				? tIn(locale, 'twinOptics.claritySea')
 				: presetKey === 'oligotrophic_karst'
-					? 'berrak karst suyu'
+					? tIn(locale, 'twinOptics.clarityKarst')
 					: presetKey === 'soda_lake'
-						? 'sodalı, yüksek pH'
+						? tIn(locale, 'twinOptics.claritySoda')
 						: presetKey === 'saline_pan'
-							? 'tuzlu sığ pan'
+							? tIn(locale, 'twinOptics.claritySaline')
 							: presetKey === 'wetland'
-								? 'sulak alan suyu'
-								: 'ılımlı tatlısu',
-		chemistryNote: `${phText}${phCountText} · ${salText} · Secchi/klorofil pakette yok`,
+								? tIn(locale, 'twinOptics.clarityWetland')
+								: tIn(locale, 'twinOptics.clarityFresh'),
+		chemistryNote: formatMessage('twinOptics.chemNote', locale, {
+			ph: phText,
+			count: phCountText,
+			sal: salText
+		}),
 		highSalinity,
 		phMin,
 		phMax,
@@ -1379,12 +1391,13 @@ export function buildFallbackDiagram(
 	layout: TwinLayout,
 	preset: TwinPalettePreset,
 	workshop: TwinWorkshopManifest | null,
-	options: { waterDeltaM: number } = { waterDeltaM: 0 }
+	options: { waterDeltaM: number; locale?: Locale } = { waterDeltaM: 0 }
 ): TwinFallbackDiagram {
 	const { width, height } = grids;
 	const step = Math.max(1, Math.ceil(Math.max(width, height) / 64));
 	const interval = bundle.contour_interval_m;
-	const waterRgb = colorToRgb(selectWaterOptics(bundle, preset).preset.surface);
+	const locale = options.locale ?? 'tr';
+	const waterRgb = colorToRgb(selectWaterOptics(bundle, preset, locale).preset.surface);
 	const cells: TwinFallbackCell[] = [];
 	const project = (x: number, y: number, z: number): [number, number, number] => {
 		const [px, py, pz] = projectPoint(x, y, z);
@@ -1479,7 +1492,7 @@ export function buildFallbackDiagram(
 	}
 	const legend = [
 		...preset.elevation_strata.slice(0, 6).map((s) => ({ label: s.label_tr ?? s.id, color: s.color.hex })),
-		{ label: 'su yüzeyi', color: rgbToHex(waterRgb) }
+		{ label: tIn(locale, 'twinOptics.legendWater'), color: rgbToHex(waterRgb) }
 	];
 	return { cells, entities, legend, width, height };
 }

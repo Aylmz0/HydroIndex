@@ -7,6 +7,7 @@
  */
 
 export * from './dictionary.ts';
+export * from './workspace.ts';
 export * from './entities.ts';
 export * from './format.ts';
 export * from './store.ts';

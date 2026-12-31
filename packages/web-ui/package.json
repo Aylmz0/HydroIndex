@@ -28,7 +28,8 @@
 		"test:i18n": "node --test src/lib/i18n/i18n.test.ts",
 		"test:layout": "node --test src/lib/twinLayoutStore.test.ts",
 		"test:hud": "node --test src/lib/twinBriefingHud.test.ts",
-		"test:seasons": "node --test src/lib/twinSeasons.test.ts"
+		"test:seasons": "node --test src/lib/twinSeasons.test.ts",
+		"verify:i18n": "node scripts/verify-i18n.mjs"
 	},
 	"dependencies": {
 		"@lucide/svelte": "1.96.0",

@@ -289,7 +289,7 @@ export const ENTITY_EN = {
 	},
 	'flora_steppe_shrub': {
 		name: 'Anatolian Steppe Milkvetch',
-		shortDescription: 'Low steppe scrub blanketing wind-swept, arid interior basin shores.'
+		shortDescription: 'Low steppe scrub blanketing wind-swept, arid interior lake shores.'
 	},
 	'flora_riparian_willow': {
 		name: 'Riparian Willow / Poplar',
@@ -380,11 +380,11 @@ export const ENTITY_EN = {
 		shortDescription: 'Oxygen-producing aquatic plants swaying on sunlit shallow lake beds.'
 	},
 	'aqua_littoral_cobble': {
-		name: 'Littoral Cobble and Stone Bed',
+		name: 'Shoreline Cobble and Stone Bed',
 		shortDescription: 'Water-rounded shoreline cobbles and mossy stones forming the shallow bed.'
 	},
 	'aqua_pelagic_shimmer': {
-		name: 'Pelagic Surface Shimmer / Current Trace',
+		name: 'Open-Water Surface Shimmer / Current Trace',
 		shortDescription: 'Soft circular reflections tracing light and gentle currents across open water.'
 	},
 	'aqua_seagrass_posidonia': {
@@ -428,7 +428,7 @@ export const ENTITY_EN = {
 		shortDescription: 'Glittering small marine fish swirling together in clear coastal waters.'
 	},
 	'fauna_pelagic_jellyfish': {
-		name: 'Pelagic Jellyfish',
+		name: 'Open-Water Jellyfish',
 		shortDescription: 'A jellyfish drifting calmly through open water with its translucent bell.'
 	},
 	'fauna_waterfowl_flamingo': {

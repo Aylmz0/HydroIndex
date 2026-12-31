@@ -4,9 +4,9 @@
 	import { DESIGN_ICONS } from '$lib/icons';
 	import {
 		TWIN_ARCHETYPES,
-		TWIN_ARCHETYPE_LABELS_TR,
-		TWIN_ARCHETYPE_PLURALS_TR,
 		loadTwinCatalog,
+		twinArchetypeLabel,
+		twinArchetypePluralLabel,
 		twinRepresentationLabelFor,
 		type TwinArchetype,
 		type TwinCatalog
@@ -22,6 +22,7 @@
 	} from '$lib/twinEvidence';
 	import { parseTwinArchetypeFilter } from '$lib/twinRoutes';
 	import { layerLabel } from '$lib/copy';
+	import { dictionaryFor, formatInteger, formatMessage, locale } from '$lib/i18n';
 
 	/**
 	 * `/ikiz` discovery index: reads the static `/twin/manifest.json` catalog
@@ -31,6 +32,7 @@
 	 * values fail closed to all twins. No runtime API or external network
 	 * calls; links route to `/ikiz/[id]`.
 	 */
+	const messages = $derived(dictionaryFor($locale));
 	let catalog = $state<TwinCatalog | null>(null);
 	let loading = $state(true);
 	let errorMessage = $state('');
@@ -60,10 +62,10 @@
 	);
 	const ARCHETYPE_ICONS = DESIGN_ICONS.archetypes;
 	const filterTabs = $derived([
-		{ id: 'all' as const, label: `Tümü (${catalog?.lakes.length ?? 0})`, icon: Grid2x2 },
+		{ id: 'all' as const, label: `${messages['map.all']} (${formatInteger(catalog?.lakes.length ?? 0, $locale)})`, icon: Grid2x2 },
 		...TWIN_ARCHETYPES.map((archetype) => ({
 			id: archetype,
-			label: `${TWIN_ARCHETYPE_PLURALS_TR[archetype]} (${catalogCounts[archetype]})`,
+			label: `${twinArchetypePluralLabel(archetype, $locale)} (${formatInteger(catalogCounts[archetype], $locale)})`,
 			icon: ARCHETYPE_ICONS[archetype]
 		}))
 	]);
@@ -79,7 +81,7 @@
 		} catch (error) {
 			if (seq !== loadSeq) return;
 			errorMessage =
-				error instanceof Error ? error.message : 'Dijital ikiz kataloğu yüklenemedi.';
+				error instanceof Error ? error.message : messages['lake.catalogError'];
 		} finally {
 			if (seq === loadSeq) loading = false;
 		}
@@ -95,10 +97,10 @@
 </script>
 
 <svelte:head>
-	<title>52 Dijital İkiz — HydroIndex</title>
+	<title>{messages['doc.twins.title']}</title>
 	<meta
 		name="description"
-		content="HydroIndex dijital ikiz kataloğu: göller, barajlar, sulak alanlar, akarsular ve denizler için gerçek DEM, kıyı ve bathimetri verisinden üretilen teraslı kesit dioramaları."
+		content={messages['doc.twins.description']}
 	/>
 </svelte:head>
 
@@ -109,30 +111,29 @@
 >
 	<div class="lg-container">
 		<header class="catalog-header ikiz-hero">
-			<p class="lg-kicker">KATALOG · {catalog?.lakes.length ?? 52} SU KÜTLESİ</p>
-			<h1 class="lg-display" data-testid="twin-catalog-title">52 Dijital İkiz</h1>
+			<p class="lg-kicker">{messages['twins.kicker']} · {formatInteger(catalog?.lakes.length ?? 52, $locale)} {messages['twins.waterBodies']}</p>
+			<h1 class="lg-display" data-testid="twin-catalog-title">{messages['twins.title']}</h1>
 			<p class="catalog-lede">
-				Her ikiz, doğrulanmış batimetri ve kaynak kanıtlarıyla kurulan katmanlı modelidir. Çelişkili
-				ölçümler ayrı rozetle belirtilir.
+				{messages['twins.lede']}
 			</p>
 			{#if catalog}
 				<p class="catalog-count nv-mono" data-testid="twin-catalog-count">
-					{catalog.lakes.length} dijital ikiz · katalog
+					{formatMessage('twins.count', $locale, { count: formatInteger(catalog.lakes.length, $locale) })}
 				</p>
 			{/if}
-			<p class="sr-only">Göller, barajlar, sulak alanlar, akarsular ve denizler için gerçek yükseklik, kıyı ve derinlik verilerinden türetilmiş teraslı kesit dioramaları.</p>
+			<p class="sr-only">{messages['twins.descriptionSr']}</p>
 		</header>
 
 		{#if loading}
 			<p class="catalog-state" role="status" data-testid="twin-catalog-loading">
-				Dijital ikiz kataloğu yükleniyor…
+				{messages['twins.loading']}
 			</p>
 		{:else if errorMessage}
 			<section class="catalog-state-card" role="alert" data-testid="twin-catalog-error">
-				<h2>Katalog yüklenemedi.</h2>
+				<h2>{messages['twins.loadError']}</h2>
 				<p class="nv-mono">{errorMessage}</p>
 				<button type="button" class="lg-pill-primary catalog-retry" onclick={() => void loadCatalog()}>
-					Tekrar dene
+					{messages['home.retry']}
 				</button>
 			</section>
 		{:else if catalog}
@@ -141,7 +142,7 @@
 					<div
 						class="lg-filter-dock lg-surface"
 						role="group"
-						aria-label="Su kütlesi türü filtresi"
+						aria-label={messages['twins.filterAria']}
 						data-testid="twin-catalog-filters"
 					>
 						{#each filterTabs as tab (tab.id)}
@@ -163,21 +164,21 @@
 				</div>
 				<h2 id="twin-catalog-list-h" class="sr-only">
 					{activeFilter === 'all'
-						? 'Tüm dijital ikizler'
-						: TWIN_ARCHETYPE_PLURALS_TR[activeFilter]} ({visibleLakes.length})
+						? messages['twins.allTwins']
+						: twinArchetypePluralLabel(activeFilter, $locale)} ({formatInteger(visibleLakes.length, $locale)})
 				</h2>
 				<ul class="catalog-list ikiz-grid" data-testid="twin-catalog-list">
 					{#each visibleLakes as lake (lake.water_body_id)}
 						{@const archetype = (lake.archetype ?? 'lake') as TwinArchetype}
 						{@const representationLabel =
-							lake.representation_label_tr ?? twinRepresentationLabelFor(lake.representation_mode)}
+							twinRepresentationLabelFor(lake.representation_mode, $locale)}
 						{@const evidenceStatus = catalogEvidenceStatus(lake)}
 						<li>
 							<a
 								class="lg-glass-card lg-surface ikiz-card catalog-card catalog-card--{archetype}"
 								href="/ikiz/{lake.water_body_id}"
 								data-testid="twin-catalog-link-{lake.water_body_id}"
-								aria-label="{lake.name} dijital ikizini aç ({TWIN_ARCHETYPE_LABELS_TR[archetype]}, {representationLabel})"
+								aria-label={formatMessage('twins.openAria', $locale, { name: lake.name, archetype: twinArchetypeLabel(archetype, $locale), representation: representationLabel })}
 							>
 								<span class="lg-sheen" aria-hidden="true"></span>
 								<div class="ikiz-card-main">
@@ -197,12 +198,12 @@
 											{:else}
 												<CircleCheck size={12} strokeWidth={2.1} aria-hidden="true" />
 											{/if}
-											<span>{catalogEvidenceBadgeLabel(lake)}</span>
+											<span>{catalogEvidenceBadgeLabel(lake, $locale)}</span>
 										</span>
 										<span
 											class="lg-mono catalog-card-observations"
 											data-testid="twin-catalog-observations-{lake.water_body_id}"
-											>{catalogObservationCountLabel(lake)}</span
+											>{catalogObservationCountLabel(lake, $locale)}</span
 										>
 									</div>
 									<div class="ikiz-contour catalog-contour">
@@ -226,38 +227,38 @@
 									<h3 class="ikiz-name">{lake.name}</h3>
 									<p class="ikiz-basin">
 										<span class="lg-badge lg-badge--sim catalog-badge catalog-badge--archetype" data-testid="twin-catalog-archetype-{lake.water_body_id}"
-											>{TWIN_ARCHETYPE_LABELS_TR[archetype]}</span
+											>{twinArchetypeLabel(archetype, $locale)}</span
 										>
 										· <span class="lg-mono" data-testid="twin-catalog-representation-{lake.water_body_id}">{representationLabel}</span>
-										· {fmtNumber(lake.entity_count)} varlık işareti
+										· {formatMessage('twins.entityMarkers', $locale, { count: fmtNumber(lake.entity_count) })}
 									</p>
-									<span class="sr-only" data-testid="twin-catalog-entities-{lake.water_body_id}">{fmtNumber(lake.entity_count)} varlık işareti</span>
+									<span class="sr-only" data-testid="twin-catalog-entities-{lake.water_body_id}">{formatMessage('twins.entityMarkers', $locale, { count: fmtNumber(lake.entity_count) })}</span>
 									{#if lake.depth_divergence_flagged && lake.depth_divergence}
 										<p
 											class="catalog-card-divergence lg-conflict-note"
 											data-testid="twin-catalog-divergence-{lake.water_body_id}"
 										>
-											{catalogDepthDivergenceLabel(lake)}
+											{catalogDepthDivergenceLabel(lake, $locale)}
 										</p>
 									{/if}
 									<details class="catalog-card-details">
-										<summary>Kanıt ve katman ayrıntısı</summary>
+										<summary>{messages['twins.detailsSummary']}</summary>
 										<span class="catalog-card-row">
-											<span class="catalog-card-label">Kanıt</span>
-											<span class="catalog-card-value">{catalogProvenanceLabel(lake)}</span>
+											<span class="catalog-card-label">{messages['twins.evidenceLabel']}</span>
+											<span class="catalog-card-value">{catalogProvenanceLabel(lake, $locale)}</span>
 										</span>
 										<span class="catalog-card-row">
-											<span class="catalog-card-label">Katman</span>
-											<span class="catalog-card-value">{lake.provenance_layers.length} coğrafi katman · {lake.provenance_layers.length > 0 ? lake.provenance_layers.map((layer) => layerLabel(layer)).join(' · ') : 'kayıtta yok'}</span>
+											<span class="catalog-card-label">{messages['twins.layersLabel']}</span>
+											<span class="catalog-card-value">{formatMessage('twins.layersValue', $locale, { count: lake.provenance_layers.length, layers: lake.provenance_layers.length > 0 ? lake.provenance_layers.map((layer) => layerLabel(layer, $locale)).join(' · ') : messages['common.missingValue'] })}</span>
 										</span>
 									</details>
 								</div>
 								<div class="ikiz-metrics catalog-summary">
 									<div>
-										<span class="ikiz-kv-label">DERİNLİK</span>
-										<span class="ikiz-kv-val" data-testid="twin-catalog-bathymetry-{lake.water_body_id}">{catalogBathymetryLabel(lake)}</span>
+										<span class="ikiz-kv-label">{messages['twins.depthLabel']}</span>
+										<span class="ikiz-kv-val" data-testid="twin-catalog-bathymetry-{lake.water_body_id}">{catalogBathymetryLabel(lake, $locale)}</span>
 									</div>
-									<span class="ikiz-cta catalog-card-cta" aria-hidden="true"><span>İkizi aç →</span></span>
+									<span class="ikiz-cta catalog-card-cta" aria-hidden="true"><span>{messages['twins.openTwin']}</span></span>
 								</div>
 							</a>
 						</li>

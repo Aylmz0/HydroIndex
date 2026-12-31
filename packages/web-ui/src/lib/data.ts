@@ -21,6 +21,13 @@ import {
 	type EvidenceRow
 } from './entityEvidence.ts';
 import { SANE_RANGES } from './evidence.ts';
+import { formatDecimal, formatInteger } from './i18n/format.ts';
+import {
+	formatMessage,
+	tIn,
+	type DictionaryKey,
+	type Locale
+} from './i18n/dictionary.ts';
 
 export type { EvidenceRow, EntityEvidenceBundle } from './entityEvidence.ts';
 
@@ -298,6 +305,7 @@ export interface ConflictsResponse {
 export interface RepresentativeBody {
 	id: number;
 	name_tr: string;
+	name_en?: string | null;
 	type: string;
 	basin?: string | null;
 	lat?: number | null;
@@ -311,42 +319,95 @@ export interface RepresentativeBody {
 	overflowCount: number;
 }
 
-/** Closed DB type vocabulary → Turkish museum labels (never raw tokens). */
-export const TYPE_LABELS_TR: Record<string, string> = {
-	lake: 'Göl',
-	reservoir: 'Baraj',
-	lagoon: 'Lagün',
-	wetland: 'Sulak Alan',
-	river: 'Akarsu',
-	sea: 'Deniz'
+/** Closed DB type vocabulary → localized museum labels (never raw tokens). */
+const TYPE_KEYS: Record<string, DictionaryKey> = {
+	lake: 'types.lake',
+	reservoir: 'types.reservoir',
+	lagoon: 'types.lagoon',
+	wetland: 'types.wetland',
+	river: 'types.river',
+	sea: 'types.sea'
 };
 
-export function typeLabel(token: string | null | undefined): string {
-	if (!token) return 'Su Kütlesi';
-	return TYPE_LABELS_TR[token] ?? 'Su Kütlesi';
+export const TYPE_LABELS_TR: Record<string, string> = Object.fromEntries(
+	Object.keys(TYPE_KEYS).map((token) => [token, tIn('tr', TYPE_KEYS[token])])
+);
+
+export function basinName(basin: string | null | undefined, locale: Locale = 'tr'): string {
+	const raw = String(basin ?? '').trim();
+	if (!raw) return '';
+	if (locale === 'tr') return raw;
+	return raw
+		.replace(/Kapalı\s+Havzası$/i, 'Endorheic Catchment')
+		.replace(/Havzası$/i, 'Catchment')
+		.replace(/Havza$/i, 'Catchment');
 }
 
-export const PROPERTY_LABELS_TR: Record<string, string> = {
-	ph: 'pH',
-	temperature: 'Su Sıcaklığı',
-	dissolved_oxygen: 'Çözünmüş Oksijen',
-	conductivity: 'İletkenlik',
-	salinity: 'Tuzluluk',
-	depth: 'Derinlik',
-	chlorophyll_a: 'Klorofil-a',
-	secchi_depth: 'Secchi Derinliği',
-	nitrogen: 'Azot',
-	phosphorus: 'Fosfor',
-	turbidity: 'Bulanıklık',
-	flow: 'Akış',
-	alkalinity: 'Alkalilik',
-	hardness: 'Sertlik',
-	area: 'Yüzey Alanı',
-	volume: 'Hacim',
-	length: 'Uzunluk',
-	precipitation: 'Yağış',
-	concentration: 'Konsantrasyon'
+export function waterBodyName(
+	body: { name_tr?: string | null; name_en?: string | null },
+	locale: Locale = 'tr'
+): string {
+	if (locale === 'en' && body.name_en && body.name_en.trim()) return body.name_en;
+	return body.name_tr ?? '';
+}
+
+const HABITAT_ENTITY_KEYS: Record<string, DictionaryKey> = {
+	'env:ph': 'habitatEntity.env.ph',
+	'env:temperature': 'habitatEntity.env.temperature',
+	'env:dissolved_oxygen': 'habitatEntity.env.dissolved_oxygen',
+	'env:conductivity_salinity': 'habitatEntity.env.conductivity_salinity',
+	'feature:island': 'habitatEntity.feature.island',
+	'feature:microbialite': 'habitatEntity.feature.microbialite',
+	'feature:reed_bed': 'habitatEntity.feature.reed_bed',
+	'feature:river_mouth': 'habitatEntity.feature.river_mouth',
+	'trait:endemic_fish': 'habitatEntity.trait.endemic_fish',
+	'trait:microbialite_field': 'habitatEntity.trait.microbialite_field',
+	'trait:no_winter_freeze': 'habitatEntity.trait.no_winter_freeze',
+	'trait:soda_lake': 'habitatEntity.trait.soda_lake'
 };
+
+export function habitatEntityName(
+	entity: { key: string; name_tr?: string | null },
+	locale: Locale = 'tr'
+): string {
+	if (locale === 'en') {
+		const key = HABITAT_ENTITY_KEYS[entity.key];
+		if (key) return tIn(locale, key);
+	}
+	return entity.name_tr ?? entity.key;
+}
+
+export function typeLabel(token: string | null | undefined, locale: Locale = 'tr'): string {
+	if (!token) return tIn(locale, 'types.unknown');
+	const key = TYPE_KEYS[token];
+	return key ? tIn(locale, key) : tIn(locale, 'types.unknown');
+}
+
+const PROPERTY_KEYS: Record<string, DictionaryKey> = {
+	ph: 'properties.ph',
+	temperature: 'properties.temperature',
+	dissolved_oxygen: 'properties.dissolved_oxygen',
+	conductivity: 'properties.conductivity',
+	salinity: 'properties.salinity',
+	depth: 'properties.depth',
+	chlorophyll_a: 'properties.chlorophyll_a',
+	secchi_depth: 'properties.secchi_depth',
+	nitrogen: 'properties.nitrogen',
+	phosphorus: 'properties.phosphorus',
+	turbidity: 'properties.turbidity',
+	flow: 'properties.flow',
+	alkalinity: 'properties.alkalinity',
+	hardness: 'properties.hardness',
+	area: 'properties.area',
+	volume: 'properties.volume',
+	length: 'properties.length',
+	precipitation: 'properties.precipitation',
+	concentration: 'properties.concentration'
+};
+
+export const PROPERTY_LABELS_TR: Record<string, string> = Object.fromEntries(
+	Object.keys(PROPERTY_KEYS).map((token) => [token, tIn('tr', PROPERTY_KEYS[token])])
+);
 
 /** Curated trend/compare properties (issue #50); no water-level key exists in the corpus vocabulary. */
 export const TREND_PROPERTIES = [
@@ -362,13 +423,15 @@ export const TREND_PROPERTIES = [
 	'flow'
 ] as const;
 
-export function propertyLabel(token: string | null | undefined): string {
-	if (!token) return 'Ölçüm';
-	return PROPERTY_LABELS_TR[token] ?? token;
+export function propertyLabel(token: string | null | undefined, locale: Locale = 'tr'): string {
+	if (!token) return tIn(locale, 'properties.unknown');
+	const key = PROPERTY_KEYS[token];
+	return key ? tIn(locale, key) : token;
 }
 
-function fmt(n: number): string {
-	return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+function fmt(n: number, locale: Locale = 'tr'): string {
+	if (Number.isInteger(n)) return formatInteger(n, locale);
+	return formatDecimal(Math.round(n * 100) / 100, locale, { maximumFractionDigits: 2 });
 }
 
 /**
@@ -618,6 +681,7 @@ export async function fetchRepresentativeBody(id: number): Promise<Representativ
 	return {
 		id: detail.water_body.id,
 		name_tr: detail.water_body.name_tr,
+		name_en: detail.water_body.name_en ?? null,
 		type: detail.water_body.type,
 		basin: detail.water_body.basin,
 		lat: detail.water_body.lat,
@@ -643,27 +707,27 @@ export async function fetchConflicts(bodyId: number, limit = 50): Promise<Confli
 }
 
 /** Bounded observation evidence rows for a body (KPI leads, not tables). */
-export async function fetchBodyObservationRows(bodyId: number, limit = 20): Promise<EvidenceRow[]> {
+export async function fetchBodyObservationRows(bodyId: number, limit = 20, locale: Locale = 'tr'): Promise<EvidenceRow[]> {
 	try {
 		const data = await fetchJson<{ items?: Observation[] }>(
 			`/api/v1/water-bodies/${bodyId}/observations?limit=${Math.min(100, Math.max(1, limit))}`
 		);
-		return (data.items ?? []).map(observationToEvidence);
+		return (data.items ?? []).map((item) => observationToEvidence(item, locale));
 	} catch {
 		return [];
 	}
 }
 
 /** Flatten conflict groups into separate evidence rows; values are never merged. */
-export function conflictsToEvidence(response: ConflictsResponse | null): EvidenceRow[] {
+export function conflictsToEvidence(response: ConflictsResponse | null, locale: Locale = 'tr'): EvidenceRow[] {
 	const rows: EvidenceRow[] = [];
 	for (const group of response?.conflicts ?? []) {
 		for (const item of group.values ?? []) {
-			const row = observationToEvidence(item);
+			const row = observationToEvidence(item, locale);
 			if (group.n_distinct_values > 1) {
-				row.value_label = `${row.value_label ?? propertyLabel(item.property_key)}${
+				row.value_label = `${row.value_label ?? propertyLabel(item.property_key, locale)}${
 					group.time_start ? ` · ${group.time_start}` : ''
-				} · çelişkili`;
+				}${tIn(locale, 'evidence.conflictSuffix')}`;
 			}
 			rows.push(row);
 		}
@@ -712,10 +776,10 @@ export async function fetchCatalog(bodyId: number): Promise<Catalog> {
 	return raw;
 }
 
-function mapEnvEvidenceItem(i: EntityEvidenceItem): EvidenceRow {
+function mapEnvEvidenceItem(i: EntityEvidenceItem, locale: Locale = 'tr'): EvidenceRow {
 	const valueText =
 		i.value_si != null
-			? `${PROPERTY_LABELS_TR[i.property_key] ?? i.property_key}: ${fmt(i.value_si)} ${i.unit_si ?? ''}`.trim()
+			? `${propertyLabel(i.property_key, locale)}: ${fmt(i.value_si, locale)} ${i.unit_si ?? ''}`.trim()
 			: undefined;
 	return {
 		paper_id: i.paper_id,
@@ -732,12 +796,12 @@ function mapEnvEvidenceItem(i: EntityEvidenceItem): EvidenceRow {
 		value_si: i.value_si ?? null,
 		unit_si: i.unit_si ?? null,
 		property_key: i.property_key ?? null,
-		highlight: i.highlight ?? (i.value_si != null ? fmt(i.value_si) : undefined),
+		highlight: i.highlight ?? (i.value_si != null ? fmt(i.value_si, locale) : undefined),
 		source: i.source ?? 'DergiPark',
 		source_label: i.source_label ?? 'DergiPark',
 		year_label:
 			i.year_label ??
-			(i.time_start ? `ölçüm yılı ${i.time_start}` : undefined) ??
+			(i.time_start ? formatMessage('evidence.yearLabel', locale, { year: i.time_start }) : undefined) ??
 			(i.bibliography?.year != null ? String(i.bibliography.year) : undefined),
 		pdf_url: i.pdf_url ?? i.bibliography?.pdf_url ?? null,
 		dergipark_url: i.dergipark_url ?? i.bibliography?.dergipark_url ?? null,
@@ -752,7 +816,8 @@ function mapEnvEvidenceItem(i: EntityEvidenceItem): EvidenceRow {
 export async function fetchEntityEvidenceBundle(
 	bodyId: number,
 	entityKey: string,
-	limit = 12
+	limit = 12,
+	locale: Locale = 'tr'
 ): Promise<EntityEvidenceBundle> {
 	const url = `/api/v1/water-bodies/${bodyId}/habitat/entities/${encodeURIComponent(entityKey)}/evidence?limit=${Math.min(50, Math.max(1, limit))}`;
 	let data: EntityEvidenceResponse;
@@ -769,7 +834,7 @@ export async function fetchEntityEvidenceBundle(
 		throw error;
 	}
 	if (Array.isArray(data.items)) {
-		const mappedItems = data.items.slice(0, Math.max(0, Math.min(50, Math.trunc(limit)))).map(mapEnvEvidenceItem);
+		const mappedItems = data.items.slice(0, Math.max(0, Math.min(50, Math.trunc(limit)))).map((item) => mapEnvEvidenceItem(item, locale));
 		const sourceLabels = [...new Set(mappedItems.map((r) => r.source_label).filter((v): v is string => Boolean(v)))];
 		return {
 			entityKey: data.entity_key ?? entityKey,
@@ -792,11 +857,11 @@ export async function fetchEntityEvidenceBundle(
 			snapshotHash: typeof data.data_snapshot_hash === 'string' ? data.data_snapshot_hash : null
 		};
 	}
-	return mapEntityEvidencePayload(data as EntityEvidencePayload, limit);
+	return mapEntityEvidencePayload(data as EntityEvidencePayload, limit, locale);
 }
 
-export async function fetchEntityEvidence(bodyId: number, entityKey: string): Promise<EvidenceRow[]> {
-	const bundle = await fetchEntityEvidenceBundle(bodyId, entityKey, 4);
+export async function fetchEntityEvidence(bodyId: number, entityKey: string, locale: Locale = 'tr'): Promise<EvidenceRow[]> {
+	const bundle = await fetchEntityEvidenceBundle(bodyId, entityKey, 4, locale);
 	if (bundle.isEnv) return bundle.items;
 	return [
 		...bundle.presence,
@@ -806,14 +871,14 @@ export async function fetchEntityEvidence(bodyId: number, entityKey: string): Pr
 	];
 }
 
-const ZONE_POS: Record<string, { x: number; y: number; badge: string }> = {
-	shore_air: { x: 20, y: 30, badge: 'HAVZA / KIYI' },
-	littoral: { x: 30, y: 44, badge: 'KIYI KUŞAĞI' },
-	surface: { x: 46, y: 52, badge: 'YÜZEY' },
-	pelagic: { x: 62, y: 64, badge: 'PELAJİK' },
-	benthic: { x: 74, y: 80, badge: 'DİP / BENTİK' },
-	basin: { x: 78, y: 88, badge: 'HAVZA TABANI' },
-	unproven: { x: 52, y: 48, badge: 'KANITLI ÖĞE' }
+const ZONE_POS: Record<string, { x: number; y: number }> = {
+	shore_air: { x: 20, y: 30 },
+	littoral: { x: 30, y: 44 },
+	surface: { x: 46, y: 52 },
+	pelagic: { x: 62, y: 64 },
+	benthic: { x: 74, y: 80 },
+	basin: { x: 78, y: 88 },
+	unproven: { x: 52, y: 48 }
 };
 
 const PLATES = [
@@ -824,13 +889,13 @@ const PLATES = [
 ];
 
 /** Sane aggregate range for a property, or null when missing/polluted. */
-function saneRange(lake: LakeData, property: string): string {
+function saneRange(lake: LakeData, property: string, locale: Locale = 'tr'): string {
 	const range = SANE_RANGES[property];
 	const agg = lake.aggregates.find((a) => a.property_key === property);
-	if (!agg || agg.min_value == null || agg.max_value == null) return 'kayıtta yok';
-	if (range && (agg.min_value < range[0] || agg.max_value > range[1])) return 'kayıtta yok';
+	if (!agg || agg.min_value == null || agg.max_value == null) return tIn(locale, 'common.missingValue');
+	if (range && (agg.min_value < range[0] || agg.max_value > range[1])) return tIn(locale, 'common.missingValue');
 	const unit = property === 'temperature' ? ' °C' : property === 'dissolved_oxygen' ? ' mg/L' : '';
-	return agg.min_value === agg.max_value ? `${fmt(agg.min_value)}${unit}` : `${fmt(agg.min_value)}–${fmt(agg.max_value)}${unit}`;
+	return agg.min_value === agg.max_value ? `${fmt(agg.min_value, locale)}${unit}` : `${fmt(agg.min_value, locale)}–${fmt(agg.max_value, locale)}${unit}`;
 }
 
 function envProperty(entityKey: string): string | null {
@@ -846,7 +911,21 @@ function envProperty(entityKey: string): string | null {
  * from the lake's deepest-depth evidence (or first observation) so a
  * placard always opens on real data.
  */
-export function buildHotspots(lake: LakeData): Hotspot[] {
+const ZONE_BADGE_KEYS: Record<string, DictionaryKey> = {
+	shore_air: 'hotspot.zoneShoreAir',
+	littoral: 'hotspot.zoneLittoral',
+	surface: 'hotspot.zoneSurface',
+	pelagic: 'hotspot.zonePelagic',
+	benthic: 'hotspot.zoneBenthic',
+	basin: 'hotspot.zoneBasin',
+	unproven: 'hotspot.zoneEvidence'
+};
+
+function localizeZoneBadge(zone: string, locale: Locale): string {
+	return tIn(locale, ZONE_BADGE_KEYS[zone] ?? 'hotspot.zoneEvidence');
+}
+
+export function buildHotspots(lake: LakeData, locale: Locale = 'tr'): Hotspot[] {
 	const seen = new Set<string>();
 	const unique: HabitatEntity[] = [];
 	for (const e of lake.entities) {
@@ -860,25 +939,25 @@ export function buildHotspots(lake: LakeData): Hotspot[] {
 			const pos = ZONE_POS[e.zone] ?? ZONE_POS.unproven;
 			const prop = envProperty(e.key);
 			const metrics: Metric[] = [];
-			if (prop) metrics.push({ label: PROPERTY_LABELS_TR[prop] ?? prop, value: saneRange(lake, prop) });
+			if (prop) metrics.push({ label: propertyLabel(prop, locale), value: saneRange(lake, prop, locale) });
 			metrics.push({
-				label: 'En Derin Ölçüm',
-				value: lake.maxDepthM != null ? `${fmt(lake.maxDepthM)} m` : 'kayıtta yok'
+				label: tIn(locale, 'hotspot.deepest'),
+				value: lake.maxDepthM != null ? `${fmt(lake.maxDepthM, locale)} m` : tIn(locale, 'common.missingValue')
 			});
 			if (e.evidence_count != null)
-				metrics.push({ label: 'Kanıt Satırı', value: String(e.evidence_count) });
+				metrics.push({ label: tIn(locale, 'hotspot.evidenceRows'), value: formatInteger(e.evidence_count, locale) });
 			return {
 				id: `hs-${i}-${e.key.replace(/[^a-z0-9]+/gi, '-')}`,
 				entityKey: e.key,
 				x: Math.min(88, pos.x + (i % 3) * 3),
 				y: Math.min(90, pos.y + (i % 2) * 4),
-				zoneBadge: pos.badge,
-				title: e.name_tr,
+				zoneBadge: localizeZoneBadge(e.zone, locale),
+				title: habitatEntityName(e, locale),
 				latin: e.scientific_name ?? '',
 				plate: PLATES[i % PLATES.length],
 				plateAlt: `${e.name_tr} specimen plate`,
 				metrics,
-				fieldNote: `${lake.body.name_tr} için kanıtlı habitat öğesi (${e.kind}, zon: ${e.zone}). Kanıt satırları placard açılınca API'den canlı çekilir; değerler kaynaklar arası ortalanmaz.`,
+				fieldNote: formatMessage('hotspot.fieldNote', locale, { lake: lake.body.name_tr, kind: e.kind, zone: e.zone }),
 				evidence: [],
 				badgeLabel: e.badge_label ?? '',
 				isPlaceholder: Boolean(e.is_placeholder),
@@ -900,7 +979,7 @@ export function buildHotspots(lake: LakeData): Hotspot[] {
 			evidence_link: obs.evidence_link,
 			value_label:
 				obs.value_si != null
-					? `${PROPERTY_LABELS_TR[obs.property_key] ?? obs.property_key}: ${fmt(obs.value_si)} ${obs.unit_si ?? ''}`.trim()
+					? `${propertyLabel(obs.property_key, locale)}: ${fmt(obs.value_si, locale)} ${obs.unit_si ?? ''}`.trim()
 					: undefined
 		});
 	return [
@@ -909,17 +988,17 @@ export function buildHotspots(lake: LakeData): Hotspot[] {
 			entityKey: null,
 			x: 52,
 			y: 52,
-			zoneBadge: 'KANIT',
-			title: obs ? (PROPERTY_LABELS_TR[obs.property_key] ?? obs.property_key) : 'Kanıt Ölçümü',
+			zoneBadge: tIn(locale, 'hotspot.zoneEvidence'),
+			title: obs ? propertyLabel(obs.property_key, locale) : tIn(locale, 'hotspot.evidenceMeasurement'),
 			latin: obs?.property_key ?? '',
 			plate: PLATES[0],
-			plateAlt: 'Kanıt specimen plate',
+			plateAlt: tIn(locale, 'hotspot.plateAlt'),
 			metrics: [
-				{ label: 'En Derin Ölçüm', value: lake.maxDepthM != null ? `${fmt(lake.maxDepthM)} m` : 'kayıtta yok' },
-				{ label: 'pH Aralığı', value: saneRange(lake, 'ph') },
-				{ label: 'Gözlem', value: String(lake.observationCount) }
+				{ label: tIn(locale, 'hotspot.deepest'), value: lake.maxDepthM != null ? `${fmt(lake.maxDepthM, locale)} m` : tIn(locale, 'common.missingValue') },
+				{ label: tIn(locale, 'hotspot.phRange'), value: saneRange(lake, 'ph', locale) },
+				{ label: tIn(locale, 'hotspot.observation'), value: formatInteger(lake.observationCount, locale) }
 			],
-			fieldNote: `${lake.body.name_tr} için habitat öğesi kayıtta yok; bu placard gölün kanıtlı ölçüm satırını gösterir.`,
+			fieldNote: formatMessage('hotspot.fallbackNote', locale, { lake: lake.body.name_tr }),
 			evidence: ev,
 			badgeLabel: '',
 			isPlaceholder: false
@@ -981,30 +1060,30 @@ export async function fetchAtlasCompare(bodies: number[], property: string): Pro
 }
 
 /** Evidence rows for a body+property, for drawer lists (KPI/compare clicks). */
-export async function fetchObservationRows(bodyId: number, property: string, limit = 20): Promise<EvidenceRow[]> {
+export async function fetchObservationRows(bodyId: number, property: string, limit = 20, locale: Locale = 'tr'): Promise<EvidenceRow[]> {
 	try {
 		const data = await fetchJson<{ items?: Observation[] }>(
 			`/api/v1/water-bodies/${bodyId}/observations?property=${encodeURIComponent(property)}&limit=${limit}`
 		);
-		return (data.items ?? []).map(observationToEvidence);
+		return (data.items ?? []).map((item) => observationToEvidence(item, locale));
 	} catch {
 		return [];
 	}
 }
 
 /** Evidence rows across the atlas (bounded) for KPI / catalogue drawers. */
-export async function fetchGlobalEvidence(limit = 20, property = ''): Promise<EvidenceRow[]> {
+export async function fetchGlobalEvidence(limit = 20, property = '', locale: Locale = 'tr'): Promise<EvidenceRow[]> {
 	try {
 		const params = new URLSearchParams({ limit: String(limit) });
 		if (property) params.set('property', property);
 		const data = await fetchJson<{ items?: Observation[] }>(`/api/v1/observations?${params.toString()}`);
-		return (data.items ?? []).map(observationToEvidence);
+		return (data.items ?? []).map((item) => observationToEvidence(item, locale));
 	} catch {
 		return [];
 	}
 }
 
-export function observationToEvidence(i: Observation): EvidenceRow {
+export function observationToEvidence(i: Observation, locale: Locale = 'tr'): EvidenceRow {
 	return {
 		paper_id: i.paper_id,
 		measurement_id: i.id,
@@ -1019,20 +1098,20 @@ export function observationToEvidence(i: Observation): EvidenceRow {
 		pdf_present: i.pdf_present ?? undefined,
 		value_label:
 			i.value_si != null
-				? `${propertyLabel(i.property_key)}: ${fmt(i.value_si)} ${i.unit_si ?? ''}`.trim()
+				? `${propertyLabel(i.property_key, locale)}: ${fmt(i.value_si, locale)} ${i.unit_si ?? ''}`.trim()
 				: undefined,
 		value_si: i.value_si ?? null,
 		unit_si: i.unit_si ?? null,
 		property_key: i.property_key ?? null,
-		highlight: i.value_si != null ? fmt(i.value_si) : undefined,
+		highlight: i.value_si != null ? fmt(i.value_si, locale) : undefined,
 		source: 'DergiPark',
 		source_label: 'DergiPark',
-		year_label: i.time_start ? `ölçüm yılı ${i.time_start}` : undefined
+		year_label: i.time_start ? formatMessage('evidence.yearLabel', locale, { year: i.time_start }) : undefined
 	};
 }
 
 /** Convert a temporal chart point into an evidence row (concrete chain fields only). */
-export function temporalPointToEvidence(p: TemporalPoint): EvidenceRow {
+export function temporalPointToEvidence(p: TemporalPoint, locale: Locale = 'tr'): EvidenceRow {
 	return {
 		paper_id: p.paper_id,
 		measurement_id: p.id,
@@ -1045,23 +1124,23 @@ export function temporalPointToEvidence(p: TemporalPoint): EvidenceRow {
 		pdf_url: p.pdf_url ?? null,
 		dergipark_url: p.dergipark_url ?? null,
 		pdf_present: p.pdf_present ?? undefined,
-		value_label: `${propertyLabel(p.property_key)}: ${fmt(p.value_si)} ${p.unit_si ?? ''}`.trim(),
+		value_label: `${propertyLabel(p.property_key, locale)}: ${fmt(p.value_si, locale)} ${p.unit_si ?? ''}`.trim(),
 		value_si: p.value_si,
 		unit_si: p.unit_si ?? null,
 		property_key: p.property_key ?? null,
-		highlight: fmt(p.value_si),
+		highlight: fmt(p.value_si, locale),
 		source: 'DergiPark',
 		source_label: 'DergiPark',
-		year_label: `ölçüm yılı ${p.year}`
+		year_label: formatMessage('evidence.yearLabel', locale, { year: p.year })
 	};
 }
 
 /** Convert a depth-profile point into an evidence row (keeps proven depth link separate). */
-export function depthPointToEvidence(p: DepthPoint): EvidenceRow {
+export function depthPointToEvidence(p: DepthPoint, locale: Locale = 'tr'): EvidenceRow {
 	return {
-		...temporalPointToEvidence(p),
-		year_label: p.time_start ? `ölçüm yılı ${p.time_start}` : undefined,
-		value_label: `${propertyLabel(p.property_key)}: ${fmt(p.value_si)} ${p.unit_si ?? ''} @ ${fmt(p.depth_m)} m`.trim()
+		...temporalPointToEvidence(p, locale),
+		year_label: p.time_start ? formatMessage('evidence.yearLabel', locale, { year: p.time_start }) : undefined,
+		value_label: `${propertyLabel(p.property_key, locale)}: ${fmt(p.value_si, locale)} ${p.unit_si ?? ''} @ ${fmt(p.depth_m, locale)} m`.trim()
 	};
 }
 

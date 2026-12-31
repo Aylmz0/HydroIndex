@@ -2,7 +2,8 @@
 	import { onMount } from 'svelte';
 	import { MapPin, Search } from '@lucide/svelte';
 	import { fetchWaterBodies, type WaterBody } from '$lib/data';
-	import { typeLabel } from '$lib/data';
+	import { basinName, typeLabel, waterBodyName } from '$lib/data';
+	import { dictionaryFor, locale } from '$lib/i18n';
 	import { loadTwinIdSet, waterBodyDefaultHref } from '$lib/twinRoutes';
 
 	/**
@@ -22,6 +23,7 @@
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let seq = 0;
 
+	const messages = $derived(dictionaryFor($locale));
 	const listboxId = 'wb-picker-listbox';
 	const activeId = $derived(
 		activeIndex >= 0 && activeIndex < items.length ? `wb-option-${items[activeIndex].id}` : undefined
@@ -125,7 +127,7 @@
 	<form
 		class="picker-form"
 		role="search"
-		aria-label="Su kütlesi hızlı arama"
+		aria-label={messages['picker.searchAria']}
 		onsubmit={(event) => {
 			event.preventDefault();
 			const chosen = activeIndex >= 0 ? items[activeIndex] : items[0];
@@ -133,7 +135,7 @@
 			else if (status === 'idle') void runSearch(query);
 		}}
 	>
-		<label class="sr-only" for="wb-picker-input">Su kütlesi ara</label>
+		<label class="sr-only" for="wb-picker-input">{messages['picker.label']}</label>
 		<input
 			id="wb-picker-input"
 			bind:this={inputEl}
@@ -142,8 +144,8 @@
 			role="combobox"
 			autocomplete="off"
 			spellcheck="false"
-			placeholder="Su kütlesi ara…"
-			aria-label="Su kütlesi ara"
+			placeholder={messages['picker.placeholder']}
+			aria-label={messages['picker.label']}
 			aria-expanded={open}
 			aria-controls={listboxId}
 			aria-autocomplete="list"
@@ -160,21 +162,21 @@
 	{#if open}
 		<div class="picker-pop" data-testid="wb-picker-pop">
 			{#if status === 'loading'}
-				<p class="picker-status" role="status">Su kütleleri aranıyor…</p>
+				<p class="picker-status" role="status">{messages['picker.loading']}</p>
 			{:else if status === 'error'}
 				<p class="picker-status picker-error" role="alert">
-					Arama yapılamadı — tekrar dene.
+					{messages['picker.error']}
 					<button
 						type="button"
 						class="picker-retry"
 						data-testid="wb-picker-retry"
 						onclick={() => void runSearch(query)}
-					>Tekrar dene</button>
+					>{messages['home.retry']}</button>
 				</p>
 			{:else if status === 'empty'}
-				<p class="picker-status" role="status">Sonuç yok</p>
+				<p class="picker-status" role="status">{messages['picker.empty']}</p>
 			{/if}
-			<ul id={listboxId} class="picker-list" role="listbox" aria-label="Su kütlesi sonuçları" tabindex="0">
+			<ul id={listboxId} class="picker-list" role="listbox" aria-label={messages['picker.resultsAria']} tabindex="0">
 				{#each items as body, i (body.id)}
 					<li role="presentation" class:active={i === activeIndex}>
 						<button
@@ -189,9 +191,9 @@
 						>
 							<span class="option-name">
 								<MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
-								{body.name_tr}
+								{waterBodyName(body, $locale)}
 							</span>
-							<span class="option-meta">{typeLabel(body.type)}{body.basin ? ` · ${body.basin}` : ''}</span>
+							<span class="option-meta">{typeLabel(body.type, $locale)}{body.basin ? ` · ${basinName(body.basin, $locale)}` : ''}</span>
 						</button>
 					</li>
 				{/each}

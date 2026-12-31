@@ -3,11 +3,11 @@
 	import { ArrowLeft, CircleCheck } from '@lucide/svelte';
 	import { DESIGN_ICONS } from '$lib/icons';
 	import {
+		propertyLabel,
 		cachedArticleLinks,
 		fetchEntityEvidenceBundle,
 		fetchProvenance,
 		observationToEvidence,
-		propertyLabel,
 		resolveArticleLinks,
 		type ArticleLinks,
 		type DrawerRequest,
@@ -30,6 +30,14 @@
 	} from '$lib/evidence';
 	import TechnicalDetails from '$lib/TechnicalDetails.svelte';
 	import { entityKindLabel, entityZoneLabel, extractionMethodLabel } from '$lib/copy';
+	import {
+		dictionaryFor,
+		formatDecimal,
+		formatMessage,
+		locale,
+		tIn,
+		type DictionaryKey
+	} from '$lib/i18n';
 
 	/**
 	 * Nocturne Vitrine Evidence Drawer (G2-6): right-side glass panel
@@ -45,6 +53,7 @@
 	 */
 	let { request, onClose }: { request: DrawerRequest | null; onClose: () => void } = $props();
 
+	const messages = $derived(dictionaryFor($locale));
 	const TriangleExclamationPoint = DESIGN_ICONS.evidence_drawer.contradiction;
 	const X = DESIGN_ICONS.navigation.close;
 	const MAX_GROUPS_RENDER = 20;
@@ -76,7 +85,7 @@
 	let provSeq = 0;
 	let entitySeq = 0;
 
-	const title = $derived(request?.title ?? 'Kanıt');
+	const title = $derived(request?.title ?? messages['drawer.titleFallback']);
 	const hasConflict = $derived(
 		request?.kind === 'conflicts' ||
 			(request?.kind === 'rows' && request.conflict === true) ||
@@ -84,10 +93,10 @@
 	);
 	const statusBadge = $derived(
 		hasConflict
-			? { modifier: 'contradiction', label: 'Çelişki' }
-			: request?.kind === 'rows' && /senaryo|bağlam|model/i.test(request.title ?? '')
-				? { modifier: 'simulated', label: 'Model / Bağlam' }
-				: { modifier: 'observed', label: 'Gözlem' }
+			? { modifier: 'contradiction', label: messages['drawer.statusConflict'] }
+			: request?.kind === 'rows' && /senaryo|bağlam|model|scenario|context|model/i.test(request.title ?? '')
+				? { modifier: 'simulated', label: messages['drawer.statusSimulated'] }
+				: { modifier: 'observed', label: messages['drawer.statusObserved'] }
 	);
 
 	function lockScroll(): void {
@@ -174,7 +183,7 @@
 			entityFailed = false;
 			entityEmpty = false;
 			entityBundle = null;
-			fetchEntityEvidenceBundle(req.bodyId, req.entityKey, 12)
+			fetchEntityEvidenceBundle(req.bodyId, req.entityKey, 12, $locale)
 				.then((bundle) => {
 					if (alive && seq === entitySeq) entityBundle = bundle;
 				})
@@ -282,9 +291,11 @@
 	}
 
 	function fmt(value: number | string | null | undefined): string {
-		if (value == null || value === '') return 'kayıtta yok';
+		if (value == null || value === '') return messages['common.missingValue'];
 		if (typeof value === 'string') return value;
-		return Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
+		return Number.isInteger(value)
+			? formatDecimal(value, $locale, { maximumFractionDigits: 0 })
+			: formatDecimal(value, $locale, { maximumFractionDigits: 2 });
 	}
 
 	function rowKey(row: EvidenceRow, index: number): string {
@@ -296,13 +307,13 @@
 	const mainRow = $derived.by<EvidenceRow | null>(() => {
 		const m = measurement;
 		if (!m) return null;
-		const row = observationToEvidence(m as Observation);
+		const row = observationToEvidence(m as Observation, $locale);
 		return {
 			...row,
 			title: provenance?.article?.title ?? row.title,
 			year_label:
 				provenance?.article?.year != null
-					? `yayın yılı ${provenance.article.year}`
+					? formatMessage('kpi.papersRowYear', $locale, { year: provenance.article.year })
 					: row.year_label,
 			doi: provenance?.article?.doi ?? row.doi,
 			doi_url: row.doi_url ?? provenance?.article?.doi_url ?? null,
@@ -311,7 +322,7 @@
 		};
 	});
 	const peerRows = $derived.by<EvidenceRow[]>(() =>
-		(provenance?.peers ?? []).map((peer) => observationToEvidence(peer as Observation))
+		(provenance?.peers ?? []).map((peer) => observationToEvidence(peer as Observation, $locale))
 	);
 	const allGroupRows = $derived.by<EvidenceRow[]>(() =>
 		mainRow ? [mainRow, ...peerRows] : peerRows
@@ -368,7 +379,7 @@
 	const conflictGroups = $derived.by(() => {
 		if (!request || request.kind !== 'conflicts') return [];
 		return request.groups.slice(0, MAX_GROUPS_RENDER).map((group, groupIndex) => {
-			const rows = (group.values ?? []).map((item) => observationToEvidence(item));
+			const rows = (group.values ?? []).map((item) => observationToEvidence(item, $locale));
 			const statusRows = withConflictStatus(rows);
 			return {
 				group,
@@ -442,7 +453,7 @@
 	{@const resolvedRow = withResolvedLinks(row)}
 	{@const pdfHref = evidencePdfHref(resolvedRow)}
 	{@const articleHref = evidenceArticleHref(resolvedRow)}
-	{@const articleLabel = evidenceArticleLinkLabel(resolvedRow)}
+	{@const articleLabel = evidenceArticleLinkLabel(resolvedRow, $locale)}
 	{@const doiHref = parseEvidenceHref(resolvedRow.doi_url)}
 	{@const sourceLabel = evidenceSourceLabel(row)}
 	<article
@@ -461,13 +472,12 @@
 				<span class="ev-value">{row.value_label}</span>
 			{/if}
 			{#if status === 'conflict'}
-				<span class="relation-badge relation-badge--conflict" role="img" aria-label="çelişkili kaynak"
-					><TriangleExclamationPoint size={12} strokeWidth={1.9} aria-hidden="true" /> çelişkili
-					kaynak</span
+				<span class="relation-badge relation-badge--conflict" role="img" aria-label={messages['drawer.relationConflict']}
+					><TriangleExclamationPoint size={12} strokeWidth={1.9} aria-hidden="true" /> {messages['drawer.relationConflict']}</span
 				>
 			{:else if status === 'compatible'}
-				<span class="relation-badge relation-badge--compatible" role="img" aria-label="uyumlu kaynak"
-					><CircleCheck size={12} strokeWidth={1.9} aria-hidden="true" /> uyumlu kaynak</span
+				<span class="relation-badge relation-badge--compatible" role="img" aria-label={messages['drawer.relationCompatible']}
+					><CircleCheck size={12} strokeWidth={1.9} aria-hidden="true" /> {messages['drawer.relationCompatible']}</span
 				>
 			{/if}
 		</header>
@@ -480,42 +490,42 @@
 			{#if row.provenance_note}
 				<dl class="nv-meta-grid ev-meta">
 					<div>
-						<dt>Kaynak türü</dt>
+						<dt>{messages['drawer.sourceType']}</dt>
 						<dd>{sourceLabel}</dd>
 					</div>
 					<div>
-						<dt>Teknik kayıt</dt>
+						<dt>{messages['drawer.technicalRecord']}</dt>
 						<dd class="nv-mono" data-testid="provenance-note">{row.provenance_note}</dd>
 					</div>
 				</dl>
 			{:else}
 				<dl class="nv-meta-grid ev-meta">
 					<div>
-						<dt>Makale</dt>
-						<dd class="nv-mono" data-testid="evidence-paper-id">{row.paper_id ?? 'Kayıtta yok'}</dd>
+						<dt>{messages['drawer.colArticle']}</dt>
+						<dd class="nv-mono" data-testid="evidence-paper-id">{row.paper_id ?? messages['common.notInRecord']}</dd>
 					</div>
 					<div>
-						<dt>Sayfa</dt>
-						<dd class="nv-mono" data-testid="evidence-page-no">{row.page_no ?? 'Kayıtta yok'}</dd>
+						<dt>{messages['drawer.colPage']}</dt>
+						<dd class="nv-mono" data-testid="evidence-page-no">{row.page_no ?? messages['common.notInRecord']}</dd>
 					</div>
 					<div>
-						<dt>Çıkarım yöntemi</dt>
+						<dt>{messages['drawer.colMethod']}</dt>
 						<dd
 							class="nv-mono"
 							data-testid="evidence-extraction-method"
 							data-raw-method={row.extraction_method ?? ''}
-							>{row.extraction_method ? extractionMethodLabel(row.extraction_method) : 'Kayıtta yok'}</dd
+							>{row.extraction_method ? extractionMethodLabel(row.extraction_method, $locale) : messages['common.notInRecord']}</dd
 						>
 					</div>
 					{#if row.year_label}
 						<div>
-							<dt>Yıl</dt>
+							<dt>{messages['drawer.colYear']}</dt>
 							<dd class="nv-mono">{row.year_label}</dd>
 						</div>
 					{/if}
 					{#if row.confidence != null}
 						<div>
-							<dt>Güven</dt>
+							<dt>{messages['drawer.colConfidence']}</dt>
 							<dd class="nv-mono">{fmt(row.confidence)}</dd>
 						</div>
 					{/if}
@@ -530,7 +540,7 @@
 				</dl>
 				{#if row.quote_span}
 					{@const parts = highlightParts(row.quote_span, row.highlight)}
-					<p class="quote-field-label nv-mono">Alıntı</p>
+					<p class="quote-field-label nv-mono">{messages['drawer.colQuote']}</p>
 					{#if parts}
 						<blockquote class="nv-quote ev-quote">
 							“{parts[0]}<mark>{parts[1]}</mark>{parts[2]}”
@@ -539,7 +549,7 @@
 						<blockquote class="nv-quote ev-quote">“{row.quote_span}”</blockquote>
 					{/if}
 				{:else}
-					<p class="ev-missing">Alıntı kayıtta yok.</p>
+					<p class="ev-missing">{messages['drawer.quoteMissing']}</p>
 				{/if}
 			{/if}
 		</TechnicalDetails>
@@ -552,10 +562,10 @@
 					data-testid="evidence-pdf-link"
 					target={isExternalEvidenceHref(pdfHref) ? '_blank' : undefined}
 					rel={isExternalEvidenceHref(pdfHref) ? 'noopener noreferrer' : undefined}
-					>Makaleyi gör</a
+					>{messages['drawer.viewArticle']}</a
 				>
 			{:else if row.paper_id != null}
-				<span class="ev-missing">Makale dosyası kayıtta yok</span>
+				<span class="ev-missing">{messages['drawer.articleFileMissing']}</span>
 			{/if}
 			{#if articleHref}
 				<a
@@ -572,7 +582,7 @@
 					type="button"
 					class="ev-action ev-action--button"
 					onclick={() => openMeasurement(row.measurement_id as number)}
-					>Tam kanıt zincirini aç</button
+					>{messages['drawer.openFullChain']}</button
 				>
 			{/if}
 		</div>
@@ -583,15 +593,15 @@
 	<section class="nv-contradiction" aria-label={label} data-testid="contradiction-box">
 		<header class="nv-contradiction__head">
 			<span class="contradiction-title"
-				><span class="glyph-icon" role="img" aria-label="çelişkili kaynak"
+				><span class="glyph-icon" role="img" aria-label={messages['drawer.relationConflict']}
 					><TriangleExclamationPoint size={13} strokeWidth={1.9} aria-hidden="true" /></span
 				> {label}</span
 			>
 			<span class="contradiction-summary" data-testid="conflict-summary"
-				>{summary.total} kaynak · {summary.compatible} uyumlu · {summary.conflict} çelişkili</span
+				>{formatMessage('drawer.contradictionSummary', $locale, { total: summary.total, compatible: summary.compatible, conflict: summary.conflict })}</span
 			>
 		</header>
-		<p>Değerler ortalanmaz veya birleştirilmez; her kaynak kendi alıntı, sayfa ve yöntemiyle ayrı satırdır.</p>
+		<p>{messages['drawer.contradictionNote']}</p>
 		<div class="peer-grid">
 			{#each statuses as item, i (rowKey(item.row, i))}
 				{#if item.status === 'conflict'}
@@ -601,7 +611,7 @@
 		</div>
 		{#if rows.length > statuses.length}
 			<p class="nv-contradiction__more">
-				İlk {statuses.length} kaynak satırı gösteriliyor; toplam {rows.length} satır.
+				{formatMessage('drawer.showingFirstRows', $locale, { shown: statuses.length, total: rows.length })}
 			</p>
 		{/if}
 	</section>
@@ -612,7 +622,7 @@
 		type="button"
 		class="nv-drawer-scrim evidence-scrim"
 		tabindex="-1"
-		aria-label="Kanıt panelini kapat"
+		aria-label={messages['drawer.closeScrimAria']}
 		data-testid="evidence-scrim"
 		onclick={close}
 	></button>
@@ -628,10 +638,10 @@
 		<header class="nv-drawer__head drawer-head">
 			<span class="drawer-handle" aria-hidden="true"></span>
 			<div class="drawer-head__copy">
-				<p class="nv-caps drawer-kicker">Kanıt Zinciri</p>
+				<p class="nv-caps drawer-kicker">{messages['drawer.kicker']}</p>
 				<span class="lg-badge lg-badge--{statusBadge.modifier}" data-testid="evidence-status-badge">{statusBadge.label}</span>
 				<p class="nv-drawer__sub drawer-chain">
-					Kaynak, sayfa, alıntı ve yöntem tek yerde
+					{messages['drawer.subtitle']}
 				</p>
 				{#if request.kind === 'rows' && request.sprite}
 					<div class="drawer-specimen-head" data-testid="drawer-specimen-head">
@@ -655,7 +665,7 @@
 				type="button"
 				class="close-btn"
 				bind:this={closeBtn}
-				aria-label="Kanıt panelini kapat (Esc)"
+				aria-label={messages['drawer.closeAria']}
 				data-testid="evidence-drawer-close"
 				onclick={close}><X size={20} strokeWidth={1.75} aria-hidden="true" /></button
 			>
@@ -664,27 +674,27 @@
 		<div class="drawer-scroll lg-drawer-body" bind:this={scrollEl} data-testid="evidence-drawer-scroll">
 			{#if activeId != null && request.kind !== 'measurement'}
 				<button type="button" class="back-btn" onclick={backToList} data-testid="drawer-back">
-					<ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" /> Listeye dön
+					<ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" /> {messages['drawer.backToList']}
 				</button>
 			{/if}
 
 			{#if activeId != null}
 				<p class="nv-caps drawer-section-kicker">
 					{request.kind === 'entity' && request.entityKind
-						? entityKindLabel(request.entityKind)
-						: 'Kanıt Kaydı'}
+						? entityKindLabel(request.entityKind, $locale)
+						: messages['drawer.kickerEvidenceRecord']}
 				</p>
 			{:else if request.kind === 'entity'}
 				<p class="nv-caps drawer-section-kicker">
-					{entityKindLabel(request.entityKind)}{#if request.entityZone}
-						· {entityZoneLabel(request.entityZone)}{/if}
+					{entityKindLabel(request.entityKind, $locale)}{#if request.entityZone}
+						· {entityZoneLabel(request.entityZone, $locale)}{/if}
 				</p>
 			{:else if request.kind === 'conflicts'}
-				<p class="nv-caps drawer-section-kicker">Çelişkili Kaynak Grupları</p>
+				<p class="nv-caps drawer-section-kicker">{messages['drawer.kickerConflicts']}</p>
 			{:else if request.kind === 'rows' && request.conflict}
-				<p class="nv-caps drawer-section-kicker">Çelişkili Kaynaklar</p>
+				<p class="nv-caps drawer-section-kicker">{messages['drawer.kickerConflictSources']}</p>
 			{:else}
-				<p class="nv-caps drawer-section-kicker">Kanıt Satırları</p>
+				<p class="nv-caps drawer-section-kicker">{messages['drawer.kickerRows']}</p>
 			{/if}
 
 			<h2 id="evidence-drawer-title" class="nv-drawer__title" tabindex="-1" bind:this={headingEl}>
@@ -693,11 +703,11 @@
 
 			{#if activeId != null}
 				{#if loading}
-					<p class="drawer-state" role="status">Kanıt satırı yükleniyor…</p>
+					<p class="drawer-state" role="status">{messages['drawer.loadingRow']}</p>
 				{:else if failed}
 					<div class="drawer-error" role="alert">
-						<p>Kanıt satırı yüklenemedi. Değer uydurulmaz; tekrar deneyin.</p>
-						<button type="button" class="ev-action ev-action--button" onclick={retry}>Tekrar dene</button>
+						<p>{messages['drawer.rowFailed']}</p>
+						<button type="button" class="ev-action ev-action--button" onclick={retry}>{messages['drawer.retry']}</button>
 					</div>
 				{:else if mainRow}
 					<div class="main-card">
@@ -705,10 +715,14 @@
 					</div>
 
 					{#if provenance?.depth_evidence}
-						<section class="depth-link" aria-label="Örnekleme derinliği bağlantısı">
-							<p class="nv-caps">Örnekleme Derinliği Bağlantısı</p>
+						<section class="depth-link" aria-label={messages['drawer.depthLinkAria']}>
+							<p class="nv-caps">{messages['drawer.depthLinkTitle']}</p>
 							<p class="nv-mono depth-link__value">
-								{fmt(provenance.depth_evidence.value_si)} {provenance.depth_evidence.unit_si ?? 'm'} · sayfa {provenance.depth_evidence.page_no ?? '—'}
+								{formatMessage('drawer.depthLinkLine', $locale, {
+									value: fmt(provenance.depth_evidence.value_si),
+									unit: provenance.depth_evidence.unit_si ?? 'm',
+									page: provenance.depth_evidence.page_no ?? '—'
+								})}
 							</p>
 							{#if provenance.depth_evidence.quote_span}
 								<blockquote class="nv-quote ev-quote">“{provenance.depth_evidence.quote_span}”</blockquote>
@@ -718,18 +732,18 @@
 
 					{#if allGroupRows.length > 1}
 						{#if conflictCards.length > 0}
-							<section class="nv-contradiction" aria-label="Çelişkili kaynaklar" data-testid="contradiction-box">
+							<section class="nv-contradiction" aria-label={messages['drawer.kickerConflictSources']} data-testid="contradiction-box">
 								<header class="nv-contradiction__head">
 									<span class="contradiction-title"
-										><span class="glyph-icon" role="img" aria-label="çelişkili kaynak"
+										><span class="glyph-icon" role="img" aria-label={messages['drawer.relationConflict']}
 											><TriangleExclamationPoint size={13} strokeWidth={1.9} aria-hidden="true" /></span
-										> ÇELİŞKİLİ KAYNAKLAR</span
+										> {messages['drawer.conflictSourcesUpper']}</span
 									>
 									<span class="contradiction-summary" data-testid="conflict-summary"
-										>{groupSummary.total} kaynak · {groupSummary.compatible} uyumlu · {groupSummary.conflict} çelişkili</span
+										>{formatMessage('drawer.contradictionSummary', $locale, { total: groupSummary.total, compatible: groupSummary.compatible, conflict: groupSummary.conflict })}</span
 									>
 								</header>
-								<p>Değerler ortalanmaz veya birleştirilmez; her kaynak kendi alıntı, sayfa ve yöntemiyle ayrı satırdır.</p>
+								<p>{messages['drawer.contradictionNote']}</p>
 								<div class="peer-grid">
 									{#each groupStatusRows as item, i (rowKey(item.row, i))}
 										{#if item.status === 'conflict'}
@@ -739,15 +753,15 @@
 								</div>
 								{#if provenance?.peers_truncated}
 									<p class="nv-contradiction__more">
-										İlk 20 kaynak satırı gösteriliyor (liste sınırı); sayaç listelenen satırları sayar.
+										{messages['drawer.peersTruncated']}
 									</p>
 								{/if}
 							</section>
 						{/if}
 
 						{#if compatiblePeers.length > 0}
-							<section class="peer-section" aria-label="Uyumlu kaynaklar" data-testid="compatible-sources">
-								<h3 class="nv-caps">Uyumlu kaynaklar</h3>
+							<section class="peer-section" aria-label={messages['drawer.compatibleSources']} data-testid="compatible-sources">
+								<h3 class="nv-caps">{messages['drawer.compatibleSources']}</h3>
 								<div class="row-list">
 									{#each compatiblePeers as row, i (rowKey(row, i))}
 										{@render rowCard(row, 'compatible')}
@@ -757,41 +771,41 @@
 						{/if}
 					{:else}
 						<p class="drawer-note" data-testid="no-peers-note">
-							Bu grupta başka kaynak satırı yok; tek kaynak kendi kanıtıyla durur.
+							{messages['drawer.noPeers']}
 						</p>
 					{/if}
 
 					{#if provenance?.data_snapshot_hash}
-						<p class="drawer-snapshot nv-mono">Veri sürümü {provenance.data_snapshot_hash}</p>
+						<p class="drawer-snapshot nv-mono">{formatMessage('drawer.snapshot', $locale, { hash: provenance.data_snapshot_hash })}</p>
 					{/if}
 				{:else}
-					<p class="drawer-state" role="status">Kanıt satırı kayıtta yok.</p>
+					<p class="drawer-state" role="status">{messages['drawer.rowMissing']}</p>
 				{/if}
 			{:else if request.kind === 'entity'}
 				{#if entityLoading}
-					<p class="drawer-state" role="status">Kanıt satırları yükleniyor…</p>
+					<p class="drawer-state" role="status">{messages['drawer.entityLoading']}</p>
 				{:else if entityFailed}
 					<div class="drawer-error" role="alert">
-						<p>Kanıt satırları yüklenemedi. Değer veya satır uydurulmaz; tekrar deneyin.</p>
-						<button type="button" class="ev-action ev-action--button" onclick={retry}>Tekrar dene</button>
+						<p>{messages['drawer.entityFailed']}</p>
+						<button type="button" class="ev-action ev-action--button" onclick={retry}>{messages['drawer.retry']}</button>
 					</div>
 				{:else if entityEmpty || (entityBundle && !entityHasAnyRows)}
 					<p class="drawer-empty" data-testid="drawer-empty">
-						Bu öğe için kanıt satırı kayıtta yok. Kanıtsız satır üretilmez.
+						{messages['drawer.entityEmpty']}
 					</p>
 					{#if request.note}<p class="drawer-note">{request.note}</p>{/if}
 				{:else if entityBundle}
 					{#if request.note}<p class="drawer-note">{request.note}</p>{/if}
 					{#if entityBundle.sourceLabels.length > 0}
 						<p class="source-line nv-mono">
-							Kaynak: {entityBundle.sourceLabels.join(' · ')}
+							{formatMessage('drawer.sourceLine', $locale, { sources: entityBundle.sourceLabels.join(' · ') })}
 						</p>
 					{/if}
 
 					{#if entityBundle.isEnv}
 						{#if !entityHasMultipleProperties && entityBundle.conflictCount != null && entityBundle.conflictCount > 0}
 							<p class="drawer-warning nv-mono">
-								Kayıtta bu varlık için {entityBundle.sourceCount ?? '—'} makale kaynağı ve {entityBundle.conflictCount} farklı değer bildiriliyor; değerler ortalanmaz.
+								{formatMessage('drawer.envConflictWarning', $locale, { sources: entityBundle.sourceCount ?? '—', conflicts: entityBundle.conflictCount })}
 							</p>
 						{/if}
 						{#each entityPropertyGroups as group (group.key)}
@@ -799,11 +813,11 @@
 								class="env-property-section"
 								data-testid="env-property-section"
 								data-property={group.propertyKey ?? ''}
-								aria-label={`${propertyLabel(group.propertyKey)}${group.unitSi ? ` (${group.unitSi})` : ''} kanıt satırları`}
+								aria-label={formatMessage('drawer.propertySectionAria', $locale, { property: propertyLabel(group.propertyKey, $locale), unit: group.unitSi ? formatMessage('drawer.propertySuffix', $locale, { unit: group.unitSi }) : '' })}
 							>
 								{#if entityHasMultipleProperties}
 									<h3 class="nv-caps env-property-title">
-										{propertyLabel(group.propertyKey)}{#if group.unitSi} ({group.unitSi}){/if}
+										{propertyLabel(group.propertyKey, $locale)}{#if group.unitSi} ({group.unitSi}){/if}
 									</h3>
 								{/if}
 								{#if group.summary.conflict > 0}
@@ -811,11 +825,11 @@
 										group.rows,
 										group.summary,
 										group.statusRows,
-										'ÇELİŞKİLİ KAYNAKLAR'
+										messages['drawer.conflictSourcesUpper']
 									)}
 									{#if group.statusRows.some((item) => item.status === 'compatible')}
-										<section class="peer-section" aria-label="Uyumlu kaynaklar" data-testid="compatible-sources">
-											<h3 class="nv-caps">Uyumlu kaynaklar</h3>
+										<section class="peer-section" aria-label={messages['drawer.compatibleSources']} data-testid="compatible-sources">
+											<h3 class="nv-caps">{messages['drawer.compatibleSources']}</h3>
 											<div class="row-list">
 												{#each group.statusRows.filter((item) => item.status === 'compatible') as item, i (rowKey(item.row, i))}
 													{@render rowCard(item.row, 'compatible')}
@@ -826,10 +840,10 @@
 								{:else}
 									{#if entityHasMultipleProperties}
 										<p class="env-property-summary nv-mono" data-testid="property-summary">
-											{group.summary.total} kaynak · {group.summary.compatible} uyumlu · {group.summary.conflict} çelişkili
+											{formatMessage('drawer.propertySummary', $locale, { total: group.summary.total, compatible: group.summary.compatible, conflict: group.summary.conflict })}
 										</p>
 									{/if}
-									<div class="row-list" aria-label="Çevre ölçüm kanıt satırları">
+									<div class="row-list" aria-label={messages['drawer.envRowsAria']}>
 										{#each group.rows as row, i (rowKey(row, i))}
 											{@render rowCard(row, undefined)}
 										{/each}
@@ -839,8 +853,8 @@
 						{/each}
 					{:else}
 						{#if entityBundle.presence.length > 0}
-							<section class="evidence-section" aria-label="Kanıtlanan varlık satırları">
-								<h3 class="nv-caps">Kanıtlanan satırlar</h3>
+							<section class="evidence-section" aria-label={messages['drawer.presenceSectionAria']}>
+								<h3 class="nv-caps">{messages['drawer.presenceTitle']}</h3>
 								<div class="row-list">
 									{#each entityBundle.presence as row, i (rowKey(row, i))}
 										{@render rowCard(row, undefined)}
@@ -850,10 +864,10 @@
 						{/if}
 
 						{#if entityBundle.occurrences.length > 0}
-							<section class="evidence-section" aria-label="GBIF gözlem kayıtları" data-testid="gbif-occurrences">
-								<h3 class="nv-caps">GBIF gözlem kayıtları</h3>
+							<section class="evidence-section" aria-label={messages['drawer.gbifAria']} data-testid="gbif-occurrences">
+								<h3 class="nv-caps">{messages['drawer.gbifTitle']}</h3>
 								<p class="panel-note">
-									GBIF lisanslı gözlemdir; makale alıntısı değildir. Sayfa/alıntı alanları kayıtta yoksa uydurulmaz.
+									{messages['drawer.gbifNote']}
 								</p>
 								<div class="row-list">
 									{#each entityBundle.occurrences as row, i (rowKey(row, i))}
@@ -866,12 +880,12 @@
 						{#if entityBundle.otherMentions.length > 0}
 							<section
 								class="nv-separated-panel"
-								aria-label="Yokluk ve laboratuvar kayıtları"
+								aria-label={messages['drawer.absenceAria']}
 								data-testid="absence-lab-panel"
 							>
-								<h3 class="nv-caps">Yokluk / laboratuvar kayıtları</h3>
+								<h3 class="nv-caps">{messages['drawer.absenceTitle']}</h3>
 								<p class="panel-note">
-									Değer veya ölçüm değildir; yalnız bu ayrı kayıt panelinde gösterilir, değerlerle birleştirilmez.
+									{messages['drawer.absenceNote']}
 								</p>
 								<div class="row-list">
 									{#each entityBundle.otherMentions as row, i (rowKey(row, i))}
@@ -884,12 +898,12 @@
 						{#if entityBundle.weakLinks.length > 0}
 							<section
 								class="nv-separated-panel"
-								aria-label="Zayıf aynı-makale bağlantıları"
+								aria-label={messages['drawer.weakAria']}
 								data-testid="weak-links-panel"
 							>
-								<h3 class="nv-caps">Zayıf aynı-makale bağlantıları</h3>
+								<h3 class="nv-caps">{messages['drawer.weakTitle']}</h3>
 								<p class="panel-note">
-									Aynı sayfa bağı kurulu değildir; kanıt değeri zayıftır ve yalnız bu ayrı panelde durur.
+									{messages['drawer.weakNote']}
 								</p>
 								<div class="row-list">
 									{#each entityBundle.weakLinks as row, i (rowKey(row, i))}
@@ -902,55 +916,54 @@
 
 					{#if entityBundle.truncated}
 						<p class="drawer-note" data-testid="drawer-truncated">
-							İlk satırlar gösteriliyor{#if entityBundle.remainingCount != null};
-								{entityBundle.remainingCount} satır daha var{/if} (liste sınırı).
+							{messages['drawer.truncated'].replace('{remaining}', entityBundle.remainingCount != null ? formatMessage('drawer.truncatedRemaining', $locale, { count: entityBundle.remainingCount }) : '')}
 						</p>
 					{/if}
 					{#if entityBundle.snapshotHash}
-						<p class="drawer-snapshot nv-mono">Veri sürümü {entityBundle.snapshotHash}</p>
+						<p class="drawer-snapshot nv-mono">{formatMessage('drawer.snapshot', $locale, { hash: entityBundle.snapshotHash })}</p>
 					{/if}
 				{/if}
 			{:else if request.kind === 'conflicts'}
 				{#if request.note}<p class="drawer-note">{request.note}</p>{/if}
 				{#if conflictsTruncated}
 					<p class="drawer-warning nv-mono" data-testid="conflicts-capped-note">
-						Toplam {conflictsTotalGroups} çelişkili gruptan liste sınırıyla ilk {conflictsReturnedGroups} grup alındı; bu panelde ilk {conflictGroupsRendered} grup gösteriliyor.
+						{formatMessage('drawer.conflictsCapped', $locale, { total: conflictsTotalGroups, returned: conflictsReturnedGroups, shown: conflictGroupsRendered })}
 					</p>
 				{:else if conflictGroupsRendered < conflictsReturnedGroups}
 					<p class="drawer-note" data-testid="conflicts-render-cap">
-						{conflictsReturnedGroups} grubun ilk {conflictGroupsRendered} tanesi gösteriliyor (panel sınırı).
+						{formatMessage('drawer.conflictsRenderCap', $locale, { returned: conflictsReturnedGroups, shown: conflictGroupsRendered })}
 					</p>
 				{/if}
 
 				{#if conflictGroups.length === 0}
 					<p class="drawer-empty" data-testid="drawer-empty">
-						Bu su kütlesi için çelişkili değer grubu kaydı yok. Değer uydurulmaz.
+						{messages['drawer.conflictsEmpty']}
 					</p>
 				{:else}
 					{#each conflictGroups as entry (entry.groupIndex)}
 						{@const groupRows = entry.rows}
 						<section
 							class="nv-contradiction conflict-group"
-							aria-label="{propertyLabel(entry.group.property_key)} çelişkili kaynak grubu"
+							aria-label={formatMessage('drawer.conflictGroupAria', $locale, { property: propertyLabel(entry.group.property_key, $locale) })}
 							data-testid="conflict-group-{entry.groupIndex}"
 						>
 							<header class="nv-contradiction__head">
 								<span class="contradiction-title">
-									<span class="glyph-icon" role="img" aria-label="çelişkili kaynak"
+									<span class="glyph-icon" role="img" aria-label={messages['drawer.relationConflict']}
 										><TriangleExclamationPoint size={13} strokeWidth={1.9} aria-hidden="true" /></span
 									>
-									{propertyLabel(entry.group.property_key)}{#if entry.group.unit_si}
+									{propertyLabel(entry.group.property_key, $locale)}{#if entry.group.unit_si}
 										· {entry.group.unit_si}{/if}{#if entry.group.time_start}
 										· {entry.group.time_start}{/if}
 								</span>
 								<span class="contradiction-summary" data-testid="conflict-summary">
-									{entry.summary.total} kaynak · {entry.summary.compatible} uyumlu · {entry.summary.conflict} çelişkili
+									{formatMessage('drawer.contradictionSummary', $locale, { total: entry.summary.total, compatible: entry.summary.compatible, conflict: entry.summary.conflict })}
 								</span>
 							</header>
-							<p>Değerler ortalanmaz veya birleştirilmez; her kaynak kendi alıntı, sayfa ve yöntemiyle ayrı satırdır.</p>
+							<p>{messages['drawer.contradictionNote']}</p>
 							{#if entry.group.n_rows > groupRows.length}
 								<p class="nv-contradiction__more">
-									Kayıtta bu grupta {entry.group.n_rows} kaynak satırı bildiriliyor; {groupRows.length} satır listelendi.
+									{formatMessage('drawer.conflictGroupRows', $locale, { total: entry.group.n_rows, shown: groupRows.length })}
 								</p>
 							{/if}
 							<div class="peer-grid">
@@ -960,7 +973,7 @@
 							</div>
 							{#if groupRows.length > entry.statusRows.length}
 								<p class="nv-contradiction__more">
-									İlk {entry.statusRows.length} kaynak satırı gösteriliyor; toplam {groupRows.length} satır.
+									{formatMessage('drawer.moreRowsFirst', $locale, { shown: entry.statusRows.length, total: groupRows.length })}
 								</p>
 							{/if}
 						</section>
@@ -970,13 +983,13 @@
 				{#if request.note}<p class="drawer-note">{request.note}</p>{/if}
 				{#if request.rows.length === 0}
 					<p class="drawer-empty" data-testid="drawer-empty">
-						Bu seçim için kanıt satırı kayıtta yok. Kanıtsız satır üretilmez.
+						{messages['drawer.rowsEmpty']}
 					</p>
 				{:else if request.conflict}
-					{@render conflictRowsBlock(request.rows, rowsConflictSummary, rowsConflictStatus, 'ÇELİŞKİLİ KAYNAKLAR')}
+					{@render conflictRowsBlock(request.rows, rowsConflictSummary, rowsConflictStatus, messages['drawer.conflictSourcesUpper'])}
 					{#if rowsConflictStatus.some((item) => item.status === 'compatible')}
-						<section class="peer-section" aria-label="Uyumlu kaynaklar" data-testid="compatible-sources">
-							<h3 class="nv-caps">Uyumlu kaynaklar</h3>
+						<section class="peer-section" aria-label={messages['drawer.compatibleSources']} data-testid="compatible-sources">
+							<h3 class="nv-caps">{messages['drawer.compatibleSources']}</h3>
 							<div class="row-list">
 								{#each rowsConflictStatus.filter((item) => item.status === 'compatible') as item, i (rowKey(item.row, i))}
 									{@render rowCard(item.row, 'compatible')}
@@ -985,7 +998,7 @@
 						</section>
 					{/if}
 				{:else}
-					<div class="row-list" aria-label="Kanıt satırları">
+					<div class="row-list" aria-label={messages['drawer.rowsAria']}>
 						{#each request.rows as row, i (rowKey(row, i))}
 							{@render rowCard(row, undefined)}
 						{/each}
@@ -1001,7 +1014,7 @@
 						<h3 class="nv-caps">{section.label}</h3>
 						{#if section.note}<p class="panel-note">{section.note}</p>{/if}
 						{#if section.rows.length === 0}
-							<p class="drawer-note">Bu panelde kayıt yok.</p>
+							<p class="drawer-note">{messages['drawer.sectionEmpty']}</p>
 						{:else}
 							<div class="row-list">
 								{#each section.rows as row, i (rowKey(row, i))}
@@ -1012,7 +1025,7 @@
 					</section>
 				{/each}
 			{:else}
-				<p class="drawer-state" role="status">Kanıt kaydı hazırlanıyor…</p>
+				<p class="drawer-state" role="status">{messages['drawer.preparing']}</p>
 			{/if}
 		</div>
 	</div>

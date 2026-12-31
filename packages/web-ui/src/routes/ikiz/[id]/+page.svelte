@@ -46,6 +46,7 @@
 	import TwinDioramaStage from '$lib/TwinDioramaStage.svelte';
 	import {
 		cachedArticleLinks,
+		propertyLabel,
 		resolveArticleLinks,
 		type ArticleLinks,
 		type DrawerRequest
@@ -56,14 +57,11 @@
 		isExternalEvidenceHref
 	} from '$lib/evidence';
 	import {
-		TWIN_HONESTY_NOTE,
 		computeTwinLayout,
 		defaultPresetName
 	} from '$lib/twinRenderer';
 	import {
-		TWIN_AMBIENT_HONESTY_NOTE,
 		TWIN_SEASONS,
-		TWIN_SEASON_HONESTY_NOTE,
 		assembleTwin,
 		buildFallbackRecipe,
 		parseTwinSeason,
@@ -91,6 +89,7 @@
 		TWIN_ZONE_SPEC,
 		twinEntitySourceCount,
 		twinSpritePosition,
+		twinZoneLabel,
 		twinZoneSourceCount,
 		type TwinZoneId
 	} from '$lib/twinAffordance';
@@ -130,13 +129,18 @@
 		type TwinSceneAnchor
 	} from '$lib/twinBriefingHud';
 	import {
+		WORKSPACE_UI,
+		dictionaryFor,
 		entityName,
 		formatDecimal,
 		formatInteger,
+		formatMessage,
 		locale,
 		provenanceKindLabel as provenanceKindLabelI18n,
 		seasonLabel,
-		type CanonicalEntityId
+		tIn,
+		type CanonicalEntityId,
+		type DictionaryKey
 	} from '$lib/i18n';
 	import {
 		atlasSeasonToken,
@@ -213,446 +217,6 @@
 	};
 	const ContradictionIcon = DESIGN_ICONS.evidence_drawer.contradiction;
 
-	const WORKSPACE_UI = {
-		tr: {
-			modes: { twin: '3B İkiz', life: 'Katmanlı Yaşam', timeline: 'Yıllara Göre Değişim', sources: 'Kaynaklar' },
-			modesShort: { twin: '3B İkiz', life: 'Yaşam', timeline: 'Yıllar', sources: 'Kaynak' },
-			viewsAria: 'Çalışma alanı görünümleri',
-			briefingAria: 'Bilimsel dosya',
-			atelierAria: 'Varlık atölyesi',
-			backDossier: 'Bilimsel dosya',
-			observation: 'Gözlem',
-			hide: 'Gizle',
-			show: 'Göster',
-			hidePanelAria: 'Paneli gizle',
-			showPanelAria: 'Paneli göster',
-			opacity: 'opaklık',
-			entitiesTitle: 'Varlık işaretçileri',
-			entitiesNote: 'Yalnız paketteki gerçek uygunluk/oluşum kayıtları çizilir; kanıt kapısı olmadan görünmez.',
-			entitiesGroupAria: 'Varlık varlıkları ve kanıt kapıları',
-			entityMarker: 'işaretçi',
-			openEvidence: 'kanıtı aç',
-			opticsTitle: 'Su optiği ve kesit',
-			opticsNote: 'Optik ton/berraklık paketteki gerçek pH ve tuzluluk sınırlarından türetilir; eksik Secchi/klorofil uydurulmaz.',
-			opticsBathyTail: 'Su yüzeyi yarı saydamdır, derinlik çanağı kesitle açılır.',
-			opticsNoBathyTail: 'Ölçülmüş derinlik verisi yok: kesit çanağı, kesit derinliği ve su seviyesi senaryosu gösterilmez; düz su yüzeyi çizilir.',
-			scaleTitle: 'Ölçek ve lejant',
-			scaleHorizontal: 'Yatay ölçek',
-			scaleHeight: 'Yükseklik',
-			scaleDepth: 'Derinlik',
-			heightScale: 'yükseklik ölçeği',
-			aboveWater: 'su üstü',
-			intervalWord: 'aralık',
-			depthModeled: 'modellenmiş derinlik haritası',
-			depthMarine: 'deniz tabanı derinlik haritası (raster kaynak)',
-			depthData: 'derinlik verisi',
-			noDepth: 'ölçülmüş derinlik verisi yok',
-			legendSurface: 'su yüzeyi',
-			legendCutaway: 'jeolojik kesit duvarı',
-			sceneControlsTitle: 'Sahne kontrolleri',
-			seasonAria: 'Mevsim seçici',
-			pickerAria: 'Dijital ikiz kataloğu',
-			pickerPlaceholder: 'Bir dijital ikiz seç…',
-			pickerSelect: 'Dijital ikiz seç',
-			catalogBackAria: 'Tüm dijital ikizler',
-			prevTwinAria: 'Önceki dijital ikiz',
-			nextTwinAria: 'Sonraki dijital ikiz',
-			prevNone: 'Önceki ikiz yok',
-			nextNone: 'Sonraki ikiz yok',
-			moveUp: 'Yukarı',
-			moveDown: 'Aşağı',
-			mobileSheetAria: 'Mobil panel',
-			article: 'Makale',
-			page: 'Sayfa',
-			confidence: 'Güven',
-			dataLoading: 'Dijital ikiz paketi yükleniyor…',
-			hudBtn: 'Brifing HUD',
-			swapBtn: '⇆ Yer Değiştir',
-			resetBtn: 'Yerleşimi Sıfırla',
-			collapseLeft: '« Daralt',
-			collapseRight: 'Daralt »',
-			briefingTitle: 'Bilimsel dosya',
-			atelierTitle: 'Varlık Atölyesi',
-			lakeSub: 'Sodalı Göl · Van Gölü Havzası',
-			pickerLbl: 'Su kütlesi seç',
-			secTelemetry: 'Temel Ölçümler',
-			secControls: 'Sahne ve Kesit Ayarları',
-			secSeason: 'Mevsim Durumu · Görsel Bağlam',
-			secEntities: 'Sahnede Yerleşik Varlıklar',
-			secLayers: 'Katman Kanıtları · 4 Bölge',
-			obs: 'Ölçüm',
-			mod: 'Model',
-			con: 'Çelişkili',
-			evidenced: 'Kanıtlı',
-			ambient: 'Ortam',
-			sourcesWord: 'kaynak',
-			maxDepth: 'Maks. Derinlik',
-			obsDepth: 'Gözlem Derinliği',
-			area: 'Yüzey Alanı',
-			volume: 'Hacim',
-			elev: 'Yüzey Rakımı',
-			waterLevel: 'Su seviyesi',
-			slicePlane: 'Kesit düzlemi',
-			sliceOpen: 'Açık',
-			paletteLbl: 'Görünüm paleti',
-			reliefNote: 'Derinlik ölçeği görünürlük için ×4,2 vurgulanmıştır. Çelişen kaynaklar ortalanmaz.',
-			missingFauna: 'Bu gölde konumlu su içi gözlem kaydı henüz yok; kanıt olmadan tür eklenmez.',
-			openDossier: 'Bilimsel dosyaya git →',
-			chainBtn: 'Kanıt Zinciri',
-			backTo3d: '← 3B İkize Dön',
-			webglPaused: '3B sahne duraklatıldı · GPU tasarrufu açık',
-			visualContext: 'Görsel bağlam · ölçüm değildir',
-			seasons: { spring: 'İlkbahar', summer: 'Yaz', autumn: 'Sonbahar', winter: 'Kış' },
-			seasonCues: {
-				spring: 'Yağmur ve yüzey halkaları',
-				summer: 'Turkuaz yansıma · buharlaşma',
-				autumn: 'Altın örtü · V-göç sürüsü',
-				winter: 'Kar örtüsü · Sığ kıyı buz şeridi'
-			},
-			seasonDescs: {
-				spring: 'İlkbahar görünümü hafif yağmur çizgilerini, kıyı çiçeklerini ve su halkalarını simgeler; ölçüm değildir.',
-				summer: 'Yaz görünümü yüksek güneş açısını, turkuaz parıltıyı ve hafif buharlaşmayı simgeler; ölçüm değildir.',
-				autumn: 'Sonbahar görünümü altın-kızıl yaprak örtüsünü ve V düzeninde göç eden kuş sürülerini simgeler; ölçüm değildir.',
-				winter: 'Kış görünümü kar örtüsünü, kar yağışını ve sığ kıyı buz şeridini simgeler; ölçüm değildir.'
-			},
-			mobileBtns: { briefing: 'Brifing', season: 'Mevsim', atelier: 'Atölye' },
-			layerLabels: {
-				water_surface: 'Su yüzeyi',
-				terrain_contour: 'Arazi ve yükseklik',
-				geological_cutaway: 'Jeolojik kesit',
-				bathymetry_slice: 'Derinlik ve kesit'
-			},
-			guildShort: {
-				flora_shore: 'Kıyı',
-				geology_landform: 'Jeoloji',
-				aquatic_benthic: 'Sucul',
-				fauna_underwater: 'Fauna',
-				fauna_birds_riparian: 'Kuş Yaşamı',
-				climate_atmosphere: 'İklim'
-			},
-			guildTitles: {
-				flora_shore: 'Kıyı Florası',
-				geology_landform: 'Jeoloji ve Yer Şekli',
-				aquatic_benthic: 'Sucul ve Dip Yaşamı',
-				fauna_underwater: 'Su Altı Faunası',
-				fauna_birds_riparian: 'Kuşlar ve Kıyı Yaşamı',
-				climate_atmosphere: 'İklim ve Atmosfer'
-			},
-			guildDescriptions: {
-				flora_shore: 'Kıyı sazlığı, tuzcul bitkiler ve yüksek yamaçlarda Anadolu karaçamı ile Toros sediri.',
-				geology_landform: 'Sualtı mikrobiyalit kuleleri, volkanik bazalt kayalıkları ve termal kaynak çıkışları.',
-				aquatic_benthic: 'Sığ kıyı çakıl kuşağı, makrofit örtüsü ve yüksek pH sodalı su kolonu geçişi.',
-				fauna_underwater: '',
-				fauna_birds_riparian: 'Allı Turna kıyı gözlemleri ve mevsimsel göç koridoru görsel bağlamı.',
-				climate_atmosphere: 'İlkbahar yağmuru, yaz buharlaşması, sonbahar göçü ve kış kar örtüsü ölçüm değildir.'
-			},
-			controls: {
-				scenario: 'Keşif senaryosu — su seviyesi',
-				scenarioNote: 'keşif senaryosu (gözlem/tahmin değildir): alan',
-				area: 'km² (kayıp',
-				volume: 'km³ (kayıp',
-				maxDrawdown: 'seviye–alan–hacim eğrisinin sonuna ulaşıldı',
-				cutawayOpen: 'Kesit derinlik düzlemini aç',
-				cutawayDepth: 'Kesit derinliği',
-				palette: 'Palet',
-				cameraGroup: 'Kamera denetimleri',
-				zoomIn: 'Yakınlaştır +',
-				zoomOut: 'Uzaklaştır −',
-				orbitLeft: 'Döndür ↺',
-				orbitRight: 'Döndür ↻',
-				resetView: 'Görünümü sıfırla',
-				motionStart: 'Hareketi başlat',
-				motionPause: 'Hareketi duraklat',
-				hotspots: 'Etiketler',
-				noBathy: 'Ölçülmüş derinlik verisi yok',
-				noBathyNote: 'düz su yüzeyi gösterilir; kesit çanağı, kesit derinlik düzlemi ve su seviyesi senaryosu devre dışıdır.'
-			},
-			hud: {
-				measured: 'Ölçüm',
-				modeled: 'Model',
-				interval: 'aralık',
-				separateRows: 'ayrı kaynak satırı',
-				reliefFactor: '×4,2'
-			},
-			layerSubs: {
-				water_surface: 'Yüzey alanı ve kimya',
-				terrain_contour: 'Kıyı çizgisi ve yükseklik',
-				geological_cutaway: 'Tabaka yapısı ve bazalt',
-				bathymetry_slice: 'Derinlik ve kesit'
-			},
-			life: {
-				note: 'Kanıtlı kayıtlar ve ortam bağlamı',
-				ambientOnly: 'Yalnız ortam bağlamı',
-				empty: 'Bu su kütlesi için tarihli yayınlanabilir gözlem kaydı yok. Boş yıllar uydurulmaz; model veya simülasyon gözlem olarak gösterilmez.'
-			},
-			timeline: {
-				loading: 'Gözlem yılları yükleniyor…',
-				error: 'Zaman serisi yüklenemedi',
-				errorTail: 'Eksik yıllar gösterilmez ve uydurulmaz.',
-				year: 'Yıl',
-				prev: 'Önceki gözlem yılı',
-				next: 'Sonraki gözlem yılı',
-				summary: 'Gerçek gözlem yılları',
-				yearLabel: 'yıl',
-				gap: 'boşluk',
-				rows: 'tarihli satır',
-				source: 'kaynak',
-				localService: 'yerel servis',
-				localRecord: 'yerel kayıt',
-				gaps: 'Gözlem olmayan yıllar',
-				conflict: 'çelişkili — değerler ayrı',
-				limited: 'bu grupta',
-				limitedTail: 'satır gösteriliyor',
-				details: 'Alıntı ve çıkarım ayrıntıları',
-				quote: 'Alıntı',
-				method: 'Çıkarım yöntemi',
-				kicker: 'ÖLÇÜM & ÇELİŞKİLİ'
-			},
-			sources: {
-				kicker: 'KANIT KATEGORİLERİ · AYRI TUTULUR',
-				title: 'Kaynak türleri ve lisanslar',
-				contradiction: 'Çelişkili derinlik kaynaklarını aç',
-				categories: 'Dört kaynak kategorisi',
-				records: 'kayıt',
-				separate: 'Ayrı kaynak kategorisi',
-				noRecord: 'Bu pakette kayıt yok',
-				policyTitle: 'Örneklem ve çelişki politikası',
-				policy: 'Çelişen gözlemler ayrı satırlarda durur; asla ortalanmaz veya birleştirilmez.',
-				chainTitle: 'Kanıt zinciri',
-				layersTitle: 'Katman kayıtları',
-				quoteTitle: 'Alıntı',
-				methodTitle: 'Çıkarım yöntemi',
-				dataset: 'Veri kümesi',
-				license: 'Lisans',
-				attribution: 'Atıf',
-				noRows: 'Bu pakette makale alıntılı kanıt satırı yok.',
-				noQuote: 'kayıtta yok.',
-				missingField: 'Kayıtta yok'
-			},
-			technical: 'Teknik & Kanıt Detayları',
-			reducedMotionNotice: 'Azaltılmış hareket tercihi açık: sahne varsayılan olarak sabit kalır.',
-			close: 'Kapat'
-		},
-		en: {
-			modes: { twin: '3D Twin', life: 'Layered Life', timeline: 'Timeline', sources: 'Sources' },
-			modesShort: { twin: '3D Twin', life: 'Life', timeline: 'Timeline', sources: 'Sources' },
-			viewsAria: 'Workspace views',
-			briefingAria: 'Scientific dossier',
-			atelierAria: 'Asset workshop',
-			backDossier: 'Scientific dossier',
-			observation: 'Observation',
-			hide: 'Hide',
-			show: 'Show',
-			hidePanelAria: 'Hide panel',
-			showPanelAria: 'Show panel',
-			opacity: 'opacity',
-			entitiesTitle: 'Entity markers',
-			entitiesNote: 'Only real suitability/occurrence records in the package are drawn; without an evidence gate they stay hidden.',
-			entitiesGroupAria: 'Entity assets and evidence gates',
-			entityMarker: 'markers',
-			openEvidence: 'open evidence',
-			opticsTitle: 'Water optics & section',
-			opticsNote: 'Optical tone/clarity is derived from the package’s real pH and salinity bounds; missing Secchi/chlorophyll is never invented.',
-			opticsBathyTail: 'The water surface is translucent; the depth bowl opens with the section.',
-			opticsNoBathyTail: 'No measured depth data: section bowl, section depth and water-level scenario are hidden; a flat water surface is drawn.',
-			scaleTitle: 'Scale & legend',
-			scaleHorizontal: 'Horizontal scale',
-			scaleHeight: 'Elevation',
-			scaleDepth: 'Depth',
-			heightScale: 'height scale',
-			aboveWater: 'above water',
-			intervalWord: 'interval',
-			depthModeled: 'modeled depth map',
-			depthMarine: 'seafloor depth map (raster source)',
-			depthData: 'depth data',
-			noDepth: 'no measured depth data',
-			legendSurface: 'water surface',
-			legendCutaway: 'geological section wall',
-			sceneControlsTitle: 'Scene controls',
-			seasonAria: 'Season selector',
-			pickerAria: 'Digital twin catalogue',
-			pickerPlaceholder: 'Choose a digital twin…',
-			pickerSelect: 'Choose digital twin',
-			catalogBackAria: 'All digital twins',
-			prevTwinAria: 'Previous digital twin',
-			nextTwinAria: 'Next digital twin',
-			prevNone: 'No previous twin',
-			nextNone: 'No next twin',
-			moveUp: 'Move up',
-			moveDown: 'Move down',
-			mobileSheetAria: 'Mobile panel',
-			article: 'Article',
-			page: 'Page',
-			confidence: 'Confidence',
-			dataLoading: 'Loading digital twin package…',
-			hudBtn: 'Briefing HUD',
-			swapBtn: '⇆ Swap Panels',
-			resetBtn: 'Reset Layout',
-			collapseLeft: '« Collapse',
-			collapseRight: 'Collapse »',
-			briefingTitle: 'Scientific dossier',
-			atelierTitle: 'Asset Workshop',
-			lakeSub: 'Soda Lake · Lake Van region',
-			pickerLbl: 'Select lake',
-			secTelemetry: 'Core Telemetry',
-			secControls: 'Scene & Section Controls',
-			secSeason: 'Season State · Visual Context',
-			secEntities: 'Placed Lake Assets',
-			secLayers: 'Layer Evidence · 4 Zones',
-			obs: 'Measured',
-			mod: 'Modeled',
-			con: 'Conflict',
-			evidenced: 'Evidenced',
-			ambient: 'Ambient',
-			sourcesWord: 'sources',
-			maxDepth: 'Max Depth',
-			obsDepth: 'Observed Depth',
-			area: 'Surface Area',
-			volume: 'Volume',
-			elev: 'Elevation',
-			waterLevel: 'Water level',
-			slicePlane: 'Section plane',
-			sliceOpen: 'On',
-			paletteLbl: 'Visual palette',
-			reliefNote: 'Depth relief scaled ×4.2 for clarity. Conflicting sources are never averaged.',
-			missingFauna: 'No georeferenced underwater records for this lake yet; unverified species are never placed.',
-			openDossier: 'Go to scientific dossier →',
-			chainBtn: 'Evidence Chain',
-			backTo3d: '← Back to 3D Twin',
-			webglPaused: '3D scene paused · GPU saver active',
-			visualContext: 'Visual context · not measured',
-			seasons: { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' },
-			seasonCues: {
-				spring: 'Rain & surface ripples',
-				summer: 'Turquoise shimmer · mist',
-				autumn: 'Golden foliage · V-flocks',
-				winter: 'Snow cover · shore ice rim'
-			},
-			seasonDescs: {
-				spring: 'Spring mood depicts gentle rain streaks, blooming shore flora, and surface ripples; not measured.',
-				summer: 'Summer mood depicts high sunlight, turquoise specular sheen, and faint evaporation mist; not measured.',
-				autumn: 'Autumn mood depicts ochre-amber foliage and migrating bird V-flocks; not measured.',
-				winter: 'Winter mood depicts alpine snow cover, snowfall, and a frozen shallow-shore ice rim; not measured.'
-			},
-			mobileBtns: { briefing: 'Briefing', season: 'Season', atelier: 'Assets' },
-			layerLabels: {
-				water_surface: 'Water surface',
-				terrain_contour: 'Terrain & elevation',
-				geological_cutaway: 'Geological cutaway',
-				bathymetry_slice: 'Depth & section'
-			},
-			guildShort: {
-				flora_shore: 'Shore',
-				geology_landform: 'Geology',
-				aquatic_benthic: 'Aquatic',
-				fauna_underwater: 'Fauna',
-				fauna_birds_riparian: 'Avifauna',
-				climate_atmosphere: 'Climate'
-			},
-			guildTitles: {
-				flora_shore: 'Shore Flora',
-				geology_landform: 'Geology & Landforms',
-				aquatic_benthic: 'Aquatic & Bottom Life',
-				fauna_underwater: 'Underwater Fauna',
-				fauna_birds_riparian: 'Birds & Riparian Life',
-				climate_atmosphere: 'Climate & Atmosphere'
-			},
-			guildDescriptions: {
-				flora_shore: 'Shore reedbeds, halophytes, and upland Anatolian black pine with Taurus cedar.',
-				geology_landform: 'Submerged microbialite towers, volcanic basalt ridges, and thermal vents.',
-				aquatic_benthic: 'Shallow shore cobbles, macrophyte beds, and high-pH soda water column.',
-				fauna_underwater: '',
-				fauna_birds_riparian: 'Greater flamingo shore records and seasonal migratory corridor context.',
-				climate_atmosphere: 'Spring rain, summer mist, autumn flocks, and winter snow cover are not measured.'
-			},
-			controls: {
-				scenario: 'Exploration scenario — water level',
-				scenarioNote: 'exploration scenario (not observation/forecast): area',
-				area: 'km² (loss',
-				volume: 'km³ (loss',
-				maxDrawdown: 'reached end of level–area–volume curve',
-				cutawayOpen: 'Open section depth plane',
-				cutawayDepth: 'Section depth',
-				palette: 'Palette',
-				cameraGroup: 'Camera controls',
-				zoomIn: 'Zoom in +',
-				zoomOut: 'Zoom out −',
-				orbitLeft: 'Orbit ↺',
-				orbitRight: 'Orbit ↻',
-				resetView: 'Reset view',
-				motionStart: 'Start motion',
-				motionPause: 'Pause motion',
-				hotspots: 'Labels',
-				noBathy: 'No measured depth data',
-				noBathyNote: 'flat water surface is shown; section bowl, section depth plane and water-level scenario are disabled.'
-			},
-			hud: {
-				measured: 'Measured',
-				modeled: 'Modeled',
-				interval: 'interval',
-				separateRows: 'separate source rows',
-				reliefFactor: '×4.2'
-			},
-			layerSubs: {
-				water_surface: 'Surface area and chemistry',
-				terrain_contour: 'Shoreline and elevation',
-				geological_cutaway: 'Strata and basalt',
-				bathymetry_slice: 'Depth and section'
-			},
-			life: {
-				note: 'Evidenced records and ambient context',
-				ambientOnly: 'Ambient context only',
-				empty: 'No dated publishable observation record for this lake. Empty years are never invented; models or simulations are never shown as observations.'
-			},
-			timeline: {
-				loading: 'Loading observation years…',
-				error: 'Timeline could not be loaded',
-				errorTail: 'Missing years are not shown or invented.',
-				year: 'Year',
-				prev: 'Previous observation year',
-				next: 'Next observation year',
-				summary: 'Real observation years',
-				yearLabel: 'years',
-				gap: 'gaps',
-				rows: 'dated rows',
-				source: 'source',
-				localService: 'local service',
-				localRecord: 'local record',
-				gaps: 'Years without observation',
-				conflict: 'conflicting — values kept separate',
-				limited: 'in this group',
-				limitedTail: 'rows shown',
-				details: 'Quote and extraction details',
-				quote: 'Quote',
-				method: 'Extraction method',
-				kicker: 'MEASURED & CONFLICTING'
-			},
-			sources: {
-				kicker: 'EVIDENCE CATEGORIES · KEPT SEPARATE',
-				title: 'Source types and licenses',
-				contradiction: 'Open conflicting depth sources',
-				categories: 'Four source categories',
-				records: 'records',
-				separate: 'Separate source category',
-				noRecord: 'No record in this package',
-				policyTitle: 'Sampling and conflict policy',
-				policy: 'Conflicting observations stay in separate rows; they are never averaged or merged.',
-				chainTitle: 'Evidence chain',
-				layersTitle: 'Layer records',
-				quoteTitle: 'Quote',
-				methodTitle: 'Extraction method',
-				dataset: 'Dataset',
-				license: 'License',
-				attribution: 'Attribution',
-				noRows: 'No article-quoted evidence row in this package.',
-				noQuote: 'not in record.',
-				missingField: 'Not in record'
-			},
-			technical: 'Technical & Evidence Details',
-			reducedMotionNotice: 'Reduced motion is active: the scene stays still by default.',
-			close: 'Close'
-		}
-	} as const;
 
 	let season = $state<TwinSeason>('spring');
 	const CurrentSeasonIcon = $derived(SEASON_ICONS[season]);
@@ -716,26 +280,27 @@
 		});
 	}
 
+	const messages = $derived(dictionaryFor($locale));
 	const lakeName = $derived(
 		$locale === 'en'
-			? (bundle?.name_en ?? bundle?.name ?? `Water body ${bodyId}`)
-			: (bundle?.name_tr ?? bundle?.name ?? `Su kütlesi ${bodyId}`)
+			? (bundle?.name_en ?? bundle?.name ?? formatMessage('lake.waterBodyFallback', $locale, { id: bodyId }))
+			: (bundle?.name_tr ?? bundle?.name ?? formatMessage('lake.waterBodyFallback', $locale, { id: bodyId }))
 	);
 	const archetype = $derived<TwinArchetype>(bundle?.archetype ?? 'lake');
 	const ArchetypeIcon = $derived(DESIGN_ICONS.archetypes[archetype]);
-	const archetypeLabel = $derived(twinArchetypeLabel(archetype));
-	const representationLabel = $derived(
-		bundle?.representation_label_tr ?? twinRepresentationLabelFor(bundle?.representation_mode)
-	);
+	const archetypeLabel = $derived(twinArchetypeLabel(archetype, $locale));
+	const seasonProfile = $derived(resolveSeasonProfile(season));
+	const seasonCue = $derived($locale === 'en' ? seasonProfile.cue_en : seasonProfile.cue_tr);
+	const representationLabel = $derived(twinRepresentationLabelFor(bundle?.representation_mode, $locale));
 	const sectionName = $derived(twinSectionName(bundle?.section_metadata));
 	const shorelineLabel = $derived(
-		bundle ? shorelineText(bundle.shoreline.source) : shorelineText(null)
+		bundle ? shorelineText(bundle.shoreline.source, $locale) : shorelineText(null, $locale)
 	);
 	const neighbors = $derived(
 		catalog ? catalogNeighbors(catalog, bodyId) : { index: -1, prev: null, next: null }
 	);
 	const badges = $derived.by<TwinProvenanceBadge[]>(() =>
-		bundle ? provenanceBadges(bundle) : []
+		bundle ? provenanceBadges(bundle, $locale) : []
 	);
 	const conflict = $derived.by(() => (bundle ? contradictionSummary(bundle) : null));
 	const geometryCount = $derived(
@@ -749,7 +314,7 @@
 				)
 			: 0
 	);
-	const depthDivergence = $derived.by(() => (bundle ? bundleDepthDivergenceLabel(bundle) : null));
+	const depthDivergence = $derived.by(() => (bundle ? bundleDepthDivergenceLabel(bundle, $locale) : null));
 	const bathymetryFlag = $derived.by(() => {
 		const b = bundle;
 		if (!b) return '';
@@ -760,12 +325,12 @@
 			dataset: b.bathymetry.dataset,
 			sourceLicense: b.bathymetry.source_license,
 			sourceAttribution: b.bathymetry.source_attribution
-		});
+		}, $locale);
 	});
 	const inlineEvidenceRows = $derived.by(() => {
 		if (!bundle) return [];
-		const maxRow = maxDepthEvidenceRow(bundle);
-		const candidates = [...(maxRow ? [maxRow] : []), ...contradictionRows(bundle)];
+		const maxRow = maxDepthEvidenceRow(bundle, $locale);
+		const candidates = [...(maxRow ? [maxRow] : []), ...contradictionRows(bundle, $locale)];
 		const seen = new Set<string>();
 		return candidates
 			.filter((row) => {
@@ -783,7 +348,8 @@
 			? assembleTwin(recipe, bundle, grids, layout, {
 					season,
 					year: selectedYear,
-					temporal
+					temporal,
+					locale: $locale
 				})
 			: null
 	);
@@ -793,7 +359,6 @@
 	const ui = $derived(WORKSPACE_UI[$locale]);
 	const seasonToken = $derived(atlasSeasonToken(season));
 	const seasonHonesty = $derived(seasonHonestyBadge($locale));
-	const seasonProfile = $derived(resolveSeasonProfile(season));
 	function seasonLabelFor(option: TwinSeason): string {
 		return seasonLabel(atlasSeasonToken(option), $locale);
 	}
@@ -825,12 +390,12 @@
 		palettes ? resolvePalettePreset(palettes, activePresetName) : null
 	);
 	const activeOptics = $derived(
-		bundle && activePreset ? selectWaterOptics(bundle, activePreset) : null
+		bundle && activePreset ? selectWaterOptics(bundle, activePreset, $locale) : null
 	);
 	const staticLegend = $derived(
 		activePreset
 			? activePreset.elevation_strata.slice(0, 6).map((stratum) => ({
-					label: stratum.label_tr ?? 'Yükseklik basamağı',
+					label: stratum.label_tr ?? messages['twin.elevationStep'],
 					color: stratum.color.hex
 				}))
 			: []
@@ -847,7 +412,7 @@
 	);
 	const waterMeshSummary = $derived(
 		activeOptics
-			? `${waterPresetLabel(activeOptics.presetKey)} · ${ui.opacity} ${activeOptics.opacity.toFixed(2)} · ${activeOptics.chemistryNote}${hasBathymetry ? '' : ` · ${ui.noDepth}`}`
+			? `${waterPresetLabel(activeOptics.presetKey, $locale)} · ${ui.opacity} ${activeOptics.opacity.toFixed(2)} · ${activeOptics.chemistryNote}${hasBathymetry ? '' : ` · ${ui.noDepth}`}`
 			: ''
 	);
 	const scenarioBounds = $derived(
@@ -1098,7 +663,7 @@
 				getWorkshopAssets(),
 				getCatalog().catch((error) => {
 					catalogError =
-						error instanceof Error ? error.message : 'Dijital ikiz kataloğu yüklenemedi.';
+						error instanceof Error ? error.message : tIn($locale, 'twin.catalogFailed');
 					return null;
 				})
 			]);
@@ -1137,7 +702,7 @@
 			errorMessage =
 				error instanceof Error
 					? error.message
-					: 'Dijital ikiz paketi yüklenemedi.';
+					: tIn($locale, 'twin.packageLoadError');
 			loading = false;
 			temporalLoading = false;
 		}
@@ -1165,7 +730,7 @@
 			temporalError =
 				error instanceof Error
 					? error.message
-					: 'Gözlem zaman serisi yüklenemedi.';
+					: tIn($locale, 'twin.temporalLoadError');
 		} finally {
 			if (seq === temporalSeq) temporalLoading = false;
 		}
@@ -1457,7 +1022,7 @@
 		const item = bundle.entities.items[index];
 		const workshopEntity = workshop?.entities.find((entry) => entry.id === item.canonical_id);
 		selectedStageId = id;
-		openDrawer(buildEntityRequest(bundle, item, workshopEntity));
+		openDrawer(buildEntityRequest(bundle, item, workshopEntity, $locale));
 	}
 
 	function openZoneById(zone: TwinZoneId): void {
@@ -1465,12 +1030,12 @@
 		selectedStageId = zone;
 		const request =
 			zone === 'water_surface'
-				? buildWaterRequest(bundle)
+				? buildWaterRequest(bundle, $locale)
 				: zone === 'terrain_contour'
-					? buildTerrainRequest(bundle)
+					? buildTerrainRequest(bundle, $locale)
 					: zone === 'geological_cutaway'
-						? buildGeologyRequest(bundle)
-						: buildBathymetryRequest(bundle);
+						? buildGeologyRequest(bundle, $locale)
+						: buildBathymetryRequest(bundle, $locale);
 		openDrawer(request);
 	}
 
@@ -1573,7 +1138,8 @@
 
 	$effect(() => {
 		if (typeof document !== 'undefined' && bundle) {
-			document.title = `${bundle.name} — Dijital İkiz Kesit Dioraması — HydroIndex`;
+			const name = $locale === 'en' ? (bundle.name_en ?? bundle.name) : bundle.name;
+			document.title = formatMessage('doc.twin.title', $locale, { name });
 		}
 	});
 
@@ -1603,10 +1169,10 @@
 </script>
 
 <svelte:head>
-	<title>{lakeName} — Dijital İkiz Kesit Dioraması — HydroIndex</title>
+	<title>{formatMessage('doc.twin.title', $locale, { name: lakeName })}</title>
 	<meta
 		name="description"
-		content="{lakeName} ({archetypeLabel} · {representationLabel}) için gerçek yükseklik, kıyı ve derinlik verisinden türetilen teraslı kesit dioraması; kanıt zinciri ve kaynak lisanslarıyla."
+		content={formatMessage('doc.twin.description', $locale, { name: lakeName, archetype: archetypeLabel, representation: representationLabel })}
 	/>
 </svelte:head>
 
@@ -1621,10 +1187,10 @@
 						<p><strong>{ui.page}:</strong> {row.page_no ?? ui.sources.missingField}</p>
 						<p>
 							<strong>{ui.sources.methodTitle}:</strong>
-							{row.extraction_method ? extractionMethodLabel(row.extraction_method) : ui.sources.missingField}
+							{row.extraction_method ? extractionMethodLabel(row.extraction_method, $locale) : ui.sources.missingField}
 						</p>
 						{#if row.confidence != null}
-							<p><strong>{ui.confidence}:</strong> {fmtNumber(row.confidence)}</p>
+							<p><strong>{ui.confidence}:</strong> {fmtNumber(row.confidence, 2, $locale)}</p>
 						{/if}
 						{#if row.quote_span}
 							<p><strong>{ui.sources.quoteTitle}:</strong></p>
@@ -1644,14 +1210,14 @@
 			{#each bundle.provenance as entry (entry.id)}
 				<li>
 					<p class="layer-head">
-						<span class="nv-mono">{provenanceKindLabel(entry.kind)}</span> ·
-						<strong>{layerLabel(entry.layer)}</strong>
+						<span class="nv-mono">{provenanceKindLabel(entry.kind, $locale)}</span> ·
+						<strong>{layerLabel(entry.layer, $locale)}</strong>
 					</p>
 					<p class="layer-meta">{ui.sources.dataset}: {entry.dataset}</p>
 					<p class="layer-meta nv-mono">
 						{ui.sources.license}: {entry.license}
 						{#if entry.resolution_m != null}
-							· {fmtNumber(entry.resolution_m)} m
+							· {fmtNumber(entry.resolution_m, 2, $locale)} m
 						{/if}
 						· sha256 {entry.sha256.slice(0, 12)}…
 					</p>
@@ -1784,16 +1350,16 @@
 			<span class="lg-badge lg-badge--obs twin-chip--representation" data-testid="twin-representation-label">{representationLabel}</span>
 			{#if sectionName && bundle.section_metadata}
 				<span class="lg-badge lg-badge--sim twin-chip--section" data-testid="twin-section-metadata">
-					{sectionName} · {fmtNumber(bundle.section_metadata.span_km)} km · {bundle.section_metadata.declaration_tr}
+					{sectionName} · {fmtNumber(bundle.section_metadata.span_km, 2, $locale)} km · {formatMessage('twin.sectionDeclaration', $locale, { representation: representationLabel })}
 				</span>
 			{/if}
-			<span class="sr-only">Kaynak {source === 'api' ? 'canlı servis' : 'statik paket'} · çözünürlük {fmtNumber(bundle.dx_m)} m</span>
+			<span class="sr-only">{formatMessage('twin.sourceLine', $locale, { source: source === 'api' ? messages['twin.sourceApi'] : messages['twin.sourceStatic'], resolution: fmtNumber(bundle.dx_m, 2, $locale) })}</span>
 		</div>
 	{/if}
 	<nav class="twin-switcher" aria-label={ui.pickerAria} data-testid="twin-switcher">
 		{#if catalogError}
 			<p class="twin-switcher-error" role="alert" data-testid="twin-switcher-error">
-				Katalog yüklenemedi: {catalogError}
+				{formatMessage('twin.catalogLoadError', $locale, { error: catalogError })}
 			</p>
 		{:else if catalog}
 			<div class="twin-switcher-row">
@@ -1860,8 +1426,8 @@
 		{/if}
 	</nav>
 	<p class="hud-disclaimer" data-testid="twin-honesty-note">
-		{TWIN_HONESTY_NOTE} {bathymetryFlag}
-		<strong>keşif senaryosu</strong> gözlem veya tahmin değildir.
+		{messages['honesty.sceneNote']} {bathymetryFlag}
+		<strong>{messages['twin.explorationStrong']}</strong> {messages['twin.explorationTail']}
 	</p>
 	{#if depthDivergence}
 		<p
@@ -1870,7 +1436,7 @@
 			data-testid="twin-depth-divergence-banner"
 			data-divergence-ratio={bundle?.bathymetry.depth_divergence?.ratio ?? ''}
 		>
-			<strong>Kaynak ayrımı</strong>
+			<strong>{messages['twin.sourceDivergenceTitle']}</strong>
 			{depthDivergence}
 		</p>
 	{/if}
@@ -1946,7 +1512,7 @@
 				data-testid="twin-preset-select"
 			>
 				{#each presetOptions as option (option)}
-					<option value={option}>{paletteLabel(option)}</option>
+					<option value={option}>{paletteLabel(option, $locale)}</option>
 				{/each}
 			</select>
 			{#if isMobileViewport}
@@ -2147,19 +1713,18 @@
 				<p class="twin-state" role="status" data-testid="twin-loading">{ui.dataLoading}</p>
 			{:else if !hasStageData && notFound}
 				<section class="twin-state-card lg-surface" role="status" data-testid="twin-not-found">
-					<h2>Bu su kütlesi için dijital ikiz paketi kayıtta yok (404).</h2>
+					<h2>{messages['twin.notFoundTitle']}</h2>
 					<p>
-						Su kütlesi <span class="nv-mono">{bodyId}</span> için yayınlanmış bir dijital ikiz paketi
-						bulunamadı. Panoramaya dönebilirsiniz.
+						{formatMessage('twin.notFoundBody', $locale, { id: bodyId })}
 					</p>
-					<a class="lg-pill-glass" href="/sular/{bodyId}">Panoramaya dön</a>
+					<a class="lg-pill-glass" href="/sular/{bodyId}">{messages['twin.backToPanorama']}</a>
 				</section>
 			{:else if !hasStageData && errorMessage}
 				<section class="twin-state-card lg-surface" role="alert" data-testid="twin-error-card">
-					<h2>Dijital ikiz yüklenemedi.</h2>
-					<p class="nv-mono">{errorMessage || 'Paket doğrulanamadı.'}</p>
-					<button type="button" class="lg-pill-primary" onclick={() => void loadAll()}>Tekrar dene</button>
-					<a class="lg-pill-glass" href="/sular/{bodyId}">Panoramaya dön</a>
+					<h2>{messages['twin.loadErrorTitle']}</h2>
+					<p class="nv-mono">{errorMessage || messages['twin.packageInvalid']}</p>
+					<button type="button" class="lg-pill-primary" onclick={() => void loadAll()}>{messages['home.retry']}</button>
+					<a class="lg-pill-glass" href="/sular/{bodyId}">{messages['twin.backToPanorama']}</a>
 				</section>
 			{:else if bundle && grids && workshop && palettes}
 				{#if loading}
@@ -2410,7 +1975,7 @@
 							</article>
 						{/each}
 					</div>
-					<p class="twin-note" data-testid="twin-ambient-honesty">{TWIN_AMBIENT_HONESTY_NOTE}</p>
+					<p class="twin-note" data-testid="twin-ambient-honesty">{messages['honesty.ambientNote']}</p>
 				{:else}
 					<p class="twin-note" role="status">{ui.dataLoading}</p>
 				{/if}
@@ -2428,7 +1993,7 @@
 						</p>
 					{:else if !temporal || timeline.observed_years.length === 0}
 						<p class="twin-note" role="status" data-testid="twin-temporal-empty">{ui.life.empty}</p>
-						<p class="twin-note" data-testid="twin-temporal-notes">{temporal?.notes ?? ui.life.empty}</p>
+						<p class="twin-note" data-testid="twin-temporal-notes">{$locale === 'en' ? messages['twin.temporalNotesFallback'] : (temporal?.notes ?? ui.life.empty)}</p>
 					{:else}
 						<p class="nv-mono twin-temporal-meta" data-testid="twin-temporal-summary">
 							{ui.timeline.summary}: {timeline.observed_years.length} {ui.timeline.yearLabel} · {timeline.year_min}–{timeline.year_max} ·
@@ -2473,7 +2038,7 @@
 								{#each assembly.temporal.groups as group (group.property_key + '|' + group.unit_si)}
 									<li data-testid={`twin-temporal-group-${group.property_key}`}>
 										<p class="twin-temporal-group-head">
-											<strong>{group.label_tr}</strong>
+											<strong>{propertyLabel(group.property_key, $locale)}</strong>
 											<span class="nv-mono">{group.unit_si || '—'}</span>
 											{#if group.conflict_count > 0}
 												<span class="twin-conflict-badge" data-testid={`twin-temporal-conflict-${group.property_key}`}>{ui.timeline.conflict}</span>
@@ -2522,7 +2087,7 @@
 												{#each group.points as point (point.measurement_id)}
 													<li data-testid={`twin-temporal-quote-${point.measurement_id}`}>
 														<p class="twin-temporal-quote"><strong>{ui.timeline.quote}:</strong> “{point.quote_span}”</p>
-														<p class="twin-temporal-quote"><strong>{ui.timeline.method}:</strong> {extractionMethodLabel(point.extraction_method)}</p>
+														<p class="twin-temporal-quote"><strong>{ui.timeline.method}:</strong> {extractionMethodLabel(point.extraction_method, $locale)}</p>
 													</li>
 												{/each}
 											</ul>
@@ -2531,7 +2096,7 @@
 								{/each}
 							</ul>
 						{/if}
-						<p class="twin-note" data-testid="twin-temporal-notes">{temporal.notes}</p>
+						<p class="twin-note" data-testid="twin-temporal-notes">{$locale === 'en' ? messages['twin.temporalNotesFallback'] : temporal.notes}</p>
 					{/if}
 					{:else}
 						<p class="twin-note" role="status">{ui.dataLoading}</p>
@@ -2548,7 +2113,7 @@
 							<button
 								type="button"
 								class="twin-contradiction lg-badge lg-badge--con"
-								onclick={() => bundle && openDrawer(buildContradictionRequest(bundle))}
+								onclick={() => bundle && openDrawer(buildContradictionRequest(bundle, $locale))}
 								data-testid="twin-contradiction-badge"
 								aria-label={`${ui.sources.contradiction}: ${conflict.total} · ${conflict.compatible} · ${conflict.conflict}`}
 							>
@@ -2579,7 +2144,7 @@
 								{bundle.contradictions.length} {ui.timeline.conflict}
 							</p>
 							<p class="twin-note nv-mono" data-testid="twin-contour-note">
-								Yükselti aralığı {fmtNumber(bundle.contour_interval_m)} m · palet {paletteLabel(defaultPresetName(palettes))}.
+								{formatMessage('twin.contourPaletteNote', $locale, { interval: fmtNumber(bundle.contour_interval_m, 2, $locale), palette: paletteLabel(defaultPresetName(palettes), $locale) })}
 							</p>
 						</article>
 						<TechnicalDetails testid="twin-technical-details" summary={ui.technical}>
@@ -2673,7 +2238,7 @@
 			</div>
 			<span class="sd-sep" aria-hidden="true"></span>
 			<div class="slice-readout" aria-hidden="true">
-				<span>Kesit %50</span>
+				<span>{messages['twin.slice50']}</span>
 				<span class="slice-track"><span class="slice-fill"></span><span class="slice-thumb"></span></span>
 				<span>0–{Math.round((bundle.bathymetry.max_depth_m ?? 0) / 2)} m</span>
 			</div>
@@ -2692,9 +2257,9 @@
 				{ui.chainBtn}
 			</button>
 			<span class="sr-only" data-testid="twin-season-state">
-				{seasonLabelFor(season)} · {seasonProfile.cue_tr} · {seasonProfile.particles.count} parçacık · {seasonProfile.birds.flock_count * seasonProfile.birds.birds_per_flock} kuş
+				{formatMessage('twin.seasonStateSr', $locale, { season: seasonLabelFor(season), cue: seasonCue, particles: seasonProfile.particles.count, birds: seasonProfile.birds.flock_count * seasonProfile.birds.birds_per_flock })}
 			</span>
-			<span class="sr-only" data-testid="twin-season-honesty">{TWIN_SEASON_HONESTY_NOTE}</span>
+			<span class="sr-only" data-testid="twin-season-honesty">{messages['honesty.seasonNote']}</span>
 		{/if}
 	</footer>
 

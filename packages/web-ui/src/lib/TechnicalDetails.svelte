@@ -1,8 +1,6 @@
 <script lang="ts">
-	import {
-		TECHNICAL_DETAILS_TITLE,
-		technicalDetailsInitialState
-	} from '$lib/copy';
+	import { technicalDetailsInitialState } from '$lib/copy';
+	import { dictionaryFor, locale } from '$lib/i18n';
 	import { ChevronDown } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 
@@ -13,9 +11,10 @@
 	 * aria-expanded mirrors the open state. Content is rendered only while open,
 	 * so the collapsed DOM contains no raw technical tokens.
 	 */
+	const messages = $derived(dictionaryFor($locale));
 	let {
 		children,
-		summary = TECHNICAL_DETAILS_TITLE,
+		summary,
 		testid = 'technical-details'
 	}: {
 		children: Snippet;
@@ -28,7 +27,7 @@
 
 <details class="tech-details" data-testid={testid} bind:open>
 	<summary class="tech-summary" aria-expanded={open}>
-		<span>{summary}</span>
+		<span>{summary ?? messages['technical.title']}</span>
 		<span class="tech-chevron" class:open aria-hidden="true">
 			<ChevronDown size={16} strokeWidth={1.75} />
 		</span>

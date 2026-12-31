@@ -6,6 +6,7 @@
 		fetchLake,
 		propertyLabel,
 		typeLabel,
+		basinName,
 		type DrawerRequest,
 		type EvidenceRow,
 		type LakeData
@@ -13,6 +14,7 @@
 	import { evidenceArticleHref, evidencePdfHref, isExternalEvidenceHref } from '$lib/evidence';
 	import TechnicalDetails from '$lib/TechnicalDetails.svelte';
 	import { extractionMethodLabel } from '$lib/copy';
+	import { dictionaryFor, formatDecimal, formatMessage, locale } from '$lib/i18n';
 	import type { Catalog } from '$lib/catalog';
 	import EvidenceDrawer from '$lib/EvidenceDrawer.svelte';
 	import LakeKpiStrip from '$lib/LakeKpiStrip.svelte';
@@ -25,6 +27,7 @@
 			? Number(window.location.pathname.match(/\/sular\/(\d+)/)?.[1] ?? '1')
 			: 1;
 
+	const messages = $derived(dictionaryFor($locale));
 	let lake = $state<LakeData | null>(null);
 	let catalog = $state<Catalog | null>(null);
 	let catalogError = $state(false);
@@ -35,10 +38,14 @@
 	let twinIds = $state<ReadonlySet<number> | null>(null);
 	const hasTwin = $derived(twinIds?.has(bodyId) ?? false);
 
-	const lakeName = $derived(lake?.body.name_tr ?? `Su kütlesi ${bodyId}`);
+	const lakeName = $derived(
+		lake
+			? ($locale === 'en' && lake.body.name_en ? lake.body.name_en : lake.body.name_tr)
+			: formatMessage('lake.waterBodyFallback', $locale, { id: bodyId })
+	);
 	const snapshotHash = $derived(lake?.snapshotHash ?? '');
 	const heroKicker = $derived(
-		`${lake?.body.type ? typeLabel(lake.body.type).toLocaleUpperCase('tr-TR') : 'SU KÜTLESİ'}${lake?.body.basin ? ` · ${lake.body.basin.toLocaleUpperCase('tr-TR')}` : ''}`
+		`${lake?.body.type ? typeLabel(lake.body.type, $locale).toLocaleUpperCase($locale === 'en' ? 'en-US' : 'tr-TR') : messages['lake.heroKickerFallback']}${lake?.body.basin ? ` · ${basinName(lake.body.basin, $locale).toLocaleUpperCase($locale === 'en' ? 'en-US' : 'tr-TR')}` : ''}`
 	);
 	const techEvidenceRows = $derived.by<EvidenceRow[]>(() => {
 		if (!lake) return [];
@@ -53,8 +60,8 @@
 				confidence: obs.confidence ?? undefined,
 				value_label:
 					obs.value_si != null
-						? `${propertyLabel(obs.property_key)}: ${obs.value_si} ${obs.unit_si ?? ''}`.trim()
-						: propertyLabel(obs.property_key)
+						? `${propertyLabel(obs.property_key, $locale)}: ${obs.value_si} ${obs.unit_si ?? ''}`.trim()
+						: propertyLabel(obs.property_key, $locale)
 			});
 		}
 		return rows;
@@ -68,7 +75,7 @@
 			maxDepthCorroborated: lake?.maxDepthCorroborated ?? false,
 			maxDepthEvidenceCount: lake?.maxDepthEvidenceCount ?? null,
 			maxDepthEvidence: lake?.maxDepthEvidence
-		})
+		}, $locale)
 	);
 	const depthEvidence = $derived.by(() => {
 		const ev = lake?.maxDepthEvidence ?? axis.evidence;
@@ -86,8 +93,8 @@
 		const href = evidenceArticleHref(evRecord) ?? evidencePdfHref(evRecord) ?? null;
 		const label = [
 			evRecord.value_label,
-			evRecord.page_no != null ? `Sayfa ${evRecord.page_no}` : null,
-			evRecord.extraction_method ? extractionMethodLabel(evRecord.extraction_method) : null
+			evRecord.page_no != null ? formatMessage('lake.pageInline', $locale, { page: evRecord.page_no }) : null,
+			evRecord.extraction_method ? extractionMethodLabel(evRecord.extraction_method, $locale) : null
 		]
 			.filter(Boolean)
 			.join(' · ');
@@ -128,7 +135,7 @@
 </script>
 
 <svelte:head>
-	<title>{lakeName} — Veri, grafikler ve habitat rehberi — HydroIndex</title>
+	<title>{formatMessage('doc.lake.title', $locale, { name: lakeName })}</title>
 </svelte:head>
 
 <main
@@ -145,11 +152,11 @@
 	{#if loadError}
 		<div class="load-error" role="alert" data-testid="load-error">
 			{#if notFound}
-				<p>Bu su kütlesi kayıtta yok (404). <a href="/harita">Haritaya dön</a></p>
+				<p>{messages['lake.load404']} <a href="/harita">{messages['lake.backToMap']}</a></p>
 			{:else}
-				<p>Veri yüklenemedi — tekrar dene.</p>
+				<p>{messages['lake.loadFailed']}</p>
 				<button type="button" class="retry-btn lg-pill-primary" data-testid="load-retry" onclick={() => void loadAll()}>
-					Tekrar dene
+					{messages['lake.retry']}
 				</button>
 			{/if}
 		</div>
@@ -160,20 +167,20 @@
 			<div class="hero-left">
 				<a class="hero-crumb" href="/harita">
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-					<span>Harita · {lake?.body.basin ?? 'Türkiye'}</span>
+					<span>{formatMessage('lake.crumb', $locale, { watershed: lake?.body.basin ? basinName(lake.body.basin, $locale) : messages['lake.crumbFallback'] })}</span>
 				</a>
 				<h1 id="lake-hero-title" class="hero-title lg-display" data-testid="lake-title">{lakeName}</h1>
 				<p class="hero-summary" data-testid="lake-summary">
-					{lake?.body.basin ? `${lake.body.basin} · ` : ''}{#if lake}
-						{typeLabel(lake.body.type)}
+					{lake?.body.basin ? `${basinName(lake.body.basin, $locale)} · ` : ''}{#if lake}
+						{typeLabel(lake.body.type, $locale)}
 					{:else}
-						Su kütlesi
+						{messages['lake.typeFallback']}
 					{/if}{#if axis.mode === 'flow_cross_section'}
-						· Akış kesiti (yüzde bantları)
+						· {messages['lake.flowSummary']}
 					{:else if axis.nominal}
-						· Derinlik kaydı yok (gösterim ekseni)
+						· {messages['lake.nominalSummary']}
 					{:else if axis.maxDepthM != null}
-						· Kanıtlı en derin {Math.round(axis.maxDepthM * 10) / 10} m
+						· {formatMessage('lake.depthSummary', $locale, { depth: formatDecimal(Math.round(axis.maxDepthM * 10) / 10, $locale, { maximumFractionDigits: 1 }) })}
 					{/if}
 				</p>
 				<div class="hero-pills">
@@ -198,7 +205,7 @@
 							target={isExternalEvidenceHref(depthEvidence.href) ? '_blank' : undefined}
 							rel={isExternalEvidenceHref(depthEvidence.href) ? 'noopener noreferrer' : undefined}
 						>
-							Kanıt: {depthEvidence.label || 'en derin ölçüm'}
+							{formatMessage('lake.heroEvidence', $locale, { label: depthEvidence.label || messages['lake.heroEvidenceFallback'] })}
 						</a>
 					</p>
 				{/if}
@@ -209,21 +216,21 @@
 						class="lg-pill-primary hero-action"
 						href="/ikiz/{bodyId}"
 						data-testid="scene-twin-link"
-						aria-label="{lakeName} dijital ikizini aç"
+						aria-label={formatMessage('lake.openTwinAria', $locale, { name: lakeName })}
 					>
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-						<span>Dijital ikizi aç →</span>
+						<span>{messages['lake.openTwin']}</span>
 					</a>
 				{/if}
 				<a
 					class="lg-pill-glass hero-action"
 					href="/karsilastir?ids={bodyId}"
 					data-testid="hero-compare-link"
-					aria-label="{lakeName} su kütlesini karşılaştırma görünümüne taşı"
+					aria-label={formatMessage('lake.compareAria', $locale, { name: lakeName })}
 				>
 					<span class="lg-sheen" aria-hidden="true"></span>
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg>
-					<span>Karşılaştır →</span>
+					<span>{messages['lake.compare']}</span>
 				</a>
 				<button
 					type="button"
@@ -231,21 +238,21 @@
 					onclick={() =>
 						openDrawer({
 							kind: 'rows',
-							title: `${lakeName} · Kanıt Zinciri`,
+							title: formatMessage('lake.evidenceChainTitle', $locale, { name: lakeName }),
 							rows: techEvidenceRows,
-							note: 'Değerler ortalanmaz veya birleştirilmez; her kaynak kendi alıntı, sayfa ve yöntemiyle ayrı satırdır.'
+							note: messages['lake.evidenceChainNote']
 						})}
 				>
 					<span class="lg-sheen" aria-hidden="true"></span>
-					<span>Kanıt Zinciri ({techEvidenceRows.length})</span>
+					<span>{formatMessage('lake.evidenceChain', $locale, { count: techEvidenceRows.length })}</span>
 				</button>
 				<a class="lg-pill-glass hero-action" href="#veri" data-testid="veri-jump-link">
 					<span class="lg-sheen" aria-hidden="true"></span>
-					<span>Veri ve kanıt ↓</span>
+					<span>{messages['lake.dataJump']}</span>
 				</a>
 			</div>
 			{#if !lake && !loadError}
-				<p class="hero-loading" role="status">Su kütlesi verisi yükleniyor…</p>
+				<p class="hero-loading" role="status">{messages['lake.loading']}</p>
 			{/if}
 		</section>
 
@@ -259,9 +266,9 @@
 				<div class="data-inner">
 					<header class="data-head">
 						<div>
-							<p class="lg-kicker">VERİ, GRAFİKLER VE HABİTAT REHBERİ</p>
+							<p class="lg-kicker">{messages['lake.dataKicker']}</p>
 							<h2 id="lake-data-h" class="lg-display" data-testid="lake-data-heading">
-								Veri, grafikler ve habitat rehberi
+								{messages['lake.dataHeading']}
 							</h2>
 						</div>
 						<p class="data-actions">
@@ -269,32 +276,29 @@
 								class="lg-pill-glass compare-link"
 								href="/karsilastir?ids={bodyId}"
 								data-testid="compare-link"
-								aria-label="{lakeName} su kütlesini karşılaştırma görünümüne taşır"
-							><span class="lg-sheen" aria-hidden="true"></span><span>Karşılaştır →</span></a
+								aria-label={formatMessage('lake.compareAriaFull', $locale, { name: lakeName })}
+							><span class="lg-sheen" aria-hidden="true"></span><span>{messages['lake.compare']}</span></a
 							>
 							{#if hasTwin}
 								<a
 									class="lg-pill-glass compare-link twin-link"
 									href="/ikiz/{bodyId}"
 									data-testid="twin-link"
-									aria-label="{lakeName} dijital ikiz teraslı kesit dioramasını açar"
-								><span class="lg-sheen" aria-hidden="true"></span><span>Dijital ikizi aç →</span></a
+									aria-label={formatMessage('lake.twinLinkAria', $locale, { name: lakeName })}
+								><span class="lg-sheen" aria-hidden="true"></span><span>{messages['lake.openTwin']}</span></a
 								>
 							{/if}
 						</p>
 					</header>
 					<p class="data-lede sr-only">
-						{lakeName} için kanıtlı göstergeler, etkileşimli zamansal/derinlik grafikleri ve
-						katman filtreli Canlı &amp; Habitat Rehberi. Her sayı kanıt çekmecesine açılır;
-						çelişen kaynaklar ortalanmaz, eksik değerler dürüstçe boş kalır.
+						{formatMessage('lake.dataLede', $locale, { name: lakeName })}
 					</p>
 					{#if snapshotHash}
-						<p class="snapshot sr-only">Veri sürümü {snapshotHash}</p>
+						<p class="snapshot sr-only">{formatMessage('lake.snapshot', $locale, { hash: snapshotHash })}</p>
 					{/if}
 					{#if catalogError}
 						<p class="empty-note" role="status" data-testid="catalog-error">
-							Habitat kataloğu yüklenemedi; aşağıdaki varlık listesi habitat kataloğundan
-							gelir.
+							{messages['lake.catalogError']}
 						</p>
 					{/if}
 
@@ -312,41 +316,41 @@
 						/>
 
 						<TechnicalDetails testid="lake-technical-details">
-							<h3 class="tech-heading">Kanıt zinciri</h3>
+							<h3 class="tech-heading">{messages['lake.chartTitle']}</h3>
 							{#if techEvidenceRows.length > 0}
 								<div class="tech-evidence-list" data-testid="lake-technical-evidence">
 									{#each techEvidenceRows as row, i (i)}
 										<article class="mini-evidence" data-testid="lake-technical-evidence-row">
-											<p><strong>Makale:</strong> {row.paper_id ?? 'Kayıtta yok'}</p>
-											<p><strong>Sayfa:</strong> {row.page_no ?? 'Kayıtta yok'}</p>
+											<p><strong>{messages['lake.paper']}</strong> {row.paper_id ?? messages['common.notInRecord']}</p>
+											<p><strong>{messages['lake.page']}</strong> {row.page_no ?? messages['common.notInRecord']}</p>
 											<p>
-												<strong>Çıkarım yöntemi:</strong>
-												{row.extraction_method ? extractionMethodLabel(row.extraction_method) : 'Kayıtta yok'}
+												<strong>{messages['lake.method']}</strong>
+												{row.extraction_method ? extractionMethodLabel(row.extraction_method, $locale) : messages['common.notInRecord']}
 											</p>
 											{#if row.confidence != null}
-												<p><strong>Güven:</strong> {row.confidence}</p>
+												<p><strong>{messages['lake.confidence']}</strong> {row.confidence}</p>
 											{/if}
 											{#if row.value_label}
 												<p>{row.value_label}</p>
 											{/if}
 											{#if row.quote_span}
-												<p><strong>Alıntı:</strong></p>
+												<p><strong>{messages['lake.quote']}</strong></p>
 												<blockquote>“{row.quote_span}”</blockquote>
 											{:else}
-												<p><strong>Alıntı:</strong> kayıtta yok.</p>
+												<p>{messages['lake.quoteMissing']}</p>
 											{/if}
 										</article>
 									{/each}
 								</div>
 							{:else}
-								<p>Bu su kütlesi için kanıt satırı kayıtta yok.</p>
+								<p>{messages['lake.noRows']}</p>
 							{/if}
 						</TechnicalDetails>
 					</div>
 				</div>
 			{:else if !loadError}
 				<div class="data-inner">
-					<p class="data-loading" role="status">Su kütlesi verisi yükleniyor…</p>
+					<p class="data-loading" role="status">{messages['lake.loading']}</p>
 				</div>
 			{/if}
 		</section>
