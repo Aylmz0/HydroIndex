@@ -17,7 +17,9 @@ import {
 	TWIN_MAX_ZOOM,
 	TWIN_MIN_ZOOM,
 	TWIN_WORLD_SPAN,
+	bathymetryCellRgb,
 	bathymetryIntervalM,
+	bathymetryStratumIndex,
 	buildCutawayBuffers,
 	buildDepthSliceBuffers,
 	buildEntityBuffers,
@@ -26,6 +28,7 @@ import {
 	buildTwinSceneBuffers,
 	buildWaterBuffers,
 	clamp,
+	colorToRgb,
 	composeMatrix,
 	computeTwinLayout,
 	defaultPresetName,
@@ -35,6 +38,7 @@ import {
 	marchingSquaresSegments,
 	parseHexColor,
 	resolvePalettePreset,
+	rgbToLinear,
 	rotationMatrixY,
 	scenarioMetrics,
 	scenarioSliderBounds,
@@ -901,5 +905,64 @@ test('EN geology drawer localizes section metadata, declaration and representati
 			assert.ok(!note.includes('Delta mozaiği'), `lake ${id} no Turkish delta label`);
 			assert.ok(!note.includes('Tam çanak'), `lake ${id} no Turkish full-basin label`);
 		}
+	}
+});
+
+
+test('Karadeniz (#31) front abyssal bathymetry is recolored to sea token without geometry changes', async () => {
+	const bundle = parseTwinBundle(readJson('twin/lake-31.json'));
+	const grids = await decodeTwinGrids(bundle);
+	const layout = computeTwinLayout(bundle, grids);
+	const buffers = buildTerrainBuffers(bundle, grids, layout, preset);
+	const seaRgb = rgbToLinear(colorToRgb(selectWaterOptics(bundle, preset).preset.cutaway_glass));
+	const frontRow = Math.floor(grids.height * 0.64);
+	let recolored = 0;
+	let abyssalUntouched = 0;
+	for (let row = 0; row < grids.height; row += 1) {
+		for (let col = 0; col < grids.width; col += 1) {
+			const idx = row * grids.width + col;
+			if (grids.shoreMask[idx] <= 0) continue;
+			const depth = grids.depthsM[idx];
+			if (
+				bathymetryStratumIndex(depth, preset) !==
+				preset.bathymetry_strata.length - 1
+			) {
+				continue;
+			}
+			const actual = [
+				buffers.colors[idx * 4],
+				buffers.colors[idx * 4 + 1],
+				buffers.colors[idx * 4 + 2]
+			];
+			if (row >= frontRow) {
+				assert.ok(actual.every((value, channel) => Math.abs(value - seaRgb[channel]) < 1e-6));
+				recolored += 1;
+			} else {
+				const oldRgb = rgbToLinear(bathymetryCellRgb(depth, preset));
+				assert.ok(actual.every((value, channel) => Math.abs(value - oldRgb[channel]) < 1e-6));
+				abyssalUntouched += 1;
+			}
+		}
+	}
+	assert.ok(recolored > 0, 'Karadeniz front abyssal cells recolored');
+	assert.ok(abyssalUntouched > 0, 'northern abyssal cells unchanged');
+	assert.equal(buffers.positions.length, grids.width * grids.height * 3);
+	assert.equal(buffers.indices.length, (grids.width - 1) * (grids.height - 1) * 6);
+	const cutaway = buildCutawayBuffers(bundle, grids, layout, preset);
+	assert.equal(cutaway.positions.length / 3, (2 * (grids.width + grids.height)) * 5);
+
+	const other = parseTwinBundle(readJson('twin/lake-32.json'));
+	const otherGrids = await decodeTwinGrids(other);
+	const otherLayout = computeTwinLayout(other, otherGrids);
+	const otherBuffers = buildTerrainBuffers(other, otherGrids, otherLayout, preset);
+	for (let idx = 0; idx < otherGrids.width * otherGrids.height; idx += 1) {
+		if (otherGrids.shoreMask[idx] <= 0) continue;
+		const expected = rgbToLinear(bathymetryCellRgb(otherGrids.depthsM[idx], preset));
+		const actual = [
+			otherBuffers.colors[idx * 4],
+			otherBuffers.colors[idx * 4 + 1],
+			otherBuffers.colors[idx * 4 + 2]
+		];
+		assert.ok(actual.every((value, channel) => Math.abs(value - expected[channel]) < 1e-6));
 	}
 });
