@@ -28,25 +28,35 @@ import {
 	type TwinTemporalPoint
 } from './twinSchema.ts';
 import { TWIN_LEGO_GUILDS, TWIN_LEGO_RECIPE_SCHEMA } from './twinSchema.ts';
+import { formatMessage, tIn, type DictionaryKey, type Locale } from './i18n/dictionary.ts';
 
 export const TWIN_SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 export type TwinSeason = (typeof TWIN_SEASONS)[number];
-export const TWIN_SEASON_LABELS_TR: Record<TwinSeason, string> = {
-	spring: 'İlkbahar',
-	summer: 'Yaz',
-	autumn: 'Sonbahar',
-	winter: 'Kış'
+const TWIN_SEASON_KEYS: Record<TwinSeason, DictionaryKey> = {
+	spring: 'seasons.ilkbahar',
+	summer: 'seasons.yaz',
+	autumn: 'seasons.sonbahar',
+	winter: 'seasons.kis'
 };
+
+export const TWIN_SEASON_LABELS_TR: Record<TwinSeason, string> = {
+	spring: tIn('tr', 'seasons.ilkbahar'),
+	summer: tIn('tr', 'seasons.yaz'),
+	autumn: tIn('tr', 'seasons.sonbahar'),
+	winter: tIn('tr', 'seasons.kis')
+};
+
+export function twinSeasonLabel(season: TwinSeason, locale: Locale = 'tr'): string {
+	return tIn(locale, TWIN_SEASON_KEYS[season]);
+}
 export const TWIN_SEASON_QUERY_VALUES: Record<TwinSeason, string> = {
 	spring: 'ilkbahar',
 	summer: 'yaz',
 	autumn: 'sonbahar',
 	winter: 'kis'
 };
-export const TWIN_SEASON_HONESTY_NOTE =
-	'Mevsim ve iklim görünümü görsel durumdur; gözlem, ölçüm veya model çıktısı değildir.';
-export const TWIN_AMBIENT_HONESTY_NOTE =
-	'Ortam dokusu (kuşlar, su altı hareketi, kıyı bitki örtüsü) kanıtsız görsel bağlamdır; yalnız kanıtlı varlıklar gözlem veya tür kaydı taşır.';
+export const TWIN_SEASON_HONESTY_NOTE = tIn('tr', 'honesty.seasonNote');
+export const TWIN_AMBIENT_HONESTY_NOTE = tIn('tr', 'honesty.ambientNote');
 export const TWIN_MAX_AMBIENT_TOTAL = 84;
 export const TWIN_MAX_BIRDS = 12;
 export const TWIN_MAX_EVIDENCED_IDS = 56;
@@ -198,14 +208,27 @@ export interface TwinAssembly {
 	evidenced_count: number;
 }
 
-export const TWIN_LEGO_GUILD_LABELS_TR: Record<TwinLegoGuild, string> = {
-	flora_shore: 'Kıyı florası',
-	geology_landform: 'Jeoloji & yer şekli',
-	aquatic_benthic: 'Sucul & bentik',
-	fauna_underwater: 'Su altı faunası',
-	fauna_birds_riparian: 'Kuşlar & kıyı yaşamı',
-	climate_atmosphere: 'İklim & atmosfer'
+const TWIN_GUILD_KEYS: Record<TwinLegoGuild, DictionaryKey> = {
+	flora_shore: 'guilds.flora_shore',
+	geology_landform: 'guilds.geology_landform',
+	aquatic_benthic: 'guilds.aquatic_benthic',
+	fauna_underwater: 'guilds.fauna_underwater',
+	fauna_birds_riparian: 'guilds.fauna_birds_riparian',
+	climate_atmosphere: 'guilds.climate_atmosphere'
 };
+
+export const TWIN_LEGO_GUILD_LABELS_TR: Record<TwinLegoGuild, string> = {
+	flora_shore: tIn('tr', 'guilds.flora_shore'),
+	geology_landform: tIn('tr', 'guilds.geology_landform'),
+	aquatic_benthic: tIn('tr', 'guilds.aquatic_benthic'),
+	fauna_underwater: tIn('tr', 'guilds.fauna_underwater'),
+	fauna_birds_riparian: tIn('tr', 'guilds.fauna_birds_riparian'),
+	climate_atmosphere: tIn('tr', 'guilds.climate_atmosphere')
+};
+
+export function twinGuildLabel(guild: TwinLegoGuild, locale: Locale = 'tr'): string {
+	return tIn(locale, TWIN_GUILD_KEYS[guild]);
+}
 
 /** Parse a `?mevsim=` query value into a known season (fail-closed null). */
 export function parseTwinSeason(value: string | null | undefined): TwinSeason | null {
@@ -276,10 +299,10 @@ const SEASON_ATMOSPHERE: Record<
 	TwinSeason,
 	{ sky: string; haze: number; evap: number; snow: number; bird: number; label_tr: string }
 > = {
-	spring: { sky: '#7fb7a6', haze: 0.25, evap: 0.55, snow: 0.0, bird: 1.0, label_tr: 'İlkbahar' },
-	summer: { sky: '#8fc9d6', haze: 0.15, evap: 1.0, snow: 0.0, bird: 0.8, label_tr: 'Yaz' },
-	autumn: { sky: '#c39a6b', haze: 0.35, evap: 0.45, snow: 0.05, bird: 0.65, label_tr: 'Sonbahar' },
-	winter: { sky: '#7e95aa', haze: 0.5, evap: 0.2, snow: 0.55, bird: 0.35, label_tr: 'Kış' }
+	spring: { sky: '#7fb7a6', haze: 0.25, evap: 0.55, snow: 0.0, bird: 1.0, label_tr: tIn('tr', 'seasons.ilkbahar') },
+	summer: { sky: '#8fc9d6', haze: 0.15, evap: 1.0, snow: 0.0, bird: 0.8, label_tr: tIn('tr', 'seasons.yaz') },
+	autumn: { sky: '#c39a6b', haze: 0.35, evap: 0.45, snow: 0.05, bird: 0.65, label_tr: tIn('tr', 'seasons.sonbahar') },
+	winter: { sky: '#7e95aa', haze: 0.5, evap: 0.2, snow: 0.55, bird: 0.35, label_tr: tIn('tr', 'seasons.kis') }
 };
 
 /** Deterministic visual season/climate state (never an observation). */
@@ -344,7 +367,8 @@ export function temporalTimeline(temporal: TwinTemporal | null): {
  */
 export function temporalFrame(
 	temporal: TwinTemporal | null,
-	requestedYear: number | null
+	requestedYear: number | null,
+	locale: Locale = 'tr'
 ): TwinTemporalFrame {
 	const timeline = temporalTimeline(temporal);
 	const emptyBase = {
@@ -366,8 +390,7 @@ export function temporalFrame(
 	if (!temporal || timeline.observed_years.length === 0) {
 		return {
 			...emptyBase,
-			message:
-				'Bu su kütlesi için tarihli gözlem kaydı yok. Eksik yıllar uydurulmaz; gösterilecek zaman serisi boştur.'
+			message: tIn(locale, 'twinTemporal.noDated')
 		};
 	}
 	const selected =
@@ -384,7 +407,7 @@ export function temporalFrame(
 			has_data: true,
 			selected_year: selected,
 			observed: false,
-			message: `${selected} yılı için gözlem kaydı yok (boşluk). En yakın gözlem yılı: ${nearest}.`
+			message: formatMessage('twinTemporal.gapMessage', locale, { year: selected ?? '', nearest })
 		};
 	}
 	const groups: TwinTemporalGroupFrame[] = [];
@@ -404,7 +427,10 @@ export function temporalFrame(
 			conflict_count: conflicts
 		});
 	}
-	const gapText = timeline.gap_count > 0 ? ` ${timeline.gap_count} yıl boşluk (gözlem yok).` : '';
+	const gapText =
+		timeline.gap_count > 0
+			? formatMessage('twinTemporal.gapSuffix', locale, { count: timeline.gap_count })
+			: '';
 	return {
 		...emptyBase,
 		has_data: true,
@@ -412,7 +438,11 @@ export function temporalFrame(
 		observed: true,
 		groups,
 		conflict_count: conflictCount,
-		message: `${selected} yılında ${groups.reduce((sum, group) => sum + group.points.length, 0)} gerçek gözlem satırı; çelişen değerler ortalanmaz.${gapText}`
+		message: formatMessage('twinTemporal.frameMessage', locale, {
+			year: selected,
+			count: groups.reduce((sum, group) => sum + group.points.length, 0),
+			gap: gapText
+		})
 	};
 }
 
@@ -590,7 +620,7 @@ export function assembleTwin(
 	bundle: TwinBundle,
 	grids: DecodedTwinGrids,
 	layout: TwinLayout,
-	options: { season: TwinSeason; year?: number | null; temporal?: TwinTemporal | null }
+	options: { season: TwinSeason; year?: number | null; temporal?: TwinTemporal | null; locale?: Locale }
 ): TwinAssembly {
 	const season = options.season;
 	const weather = seasonWeather(recipe.climate, season);
@@ -631,7 +661,7 @@ export function assembleTwin(
 		if (guild === 'climate_atmosphere') {
 			guildCoverage.push({
 				guild,
-				label_tr: TWIN_LEGO_GUILD_LABELS_TR[guild],
+				label_tr: twinGuildLabel(guild, options.locale ?? 'tr'),
 				evidenced_ids: [],
 				evidenced_count: 0,
 				ambient_pieces: pieces,
@@ -764,7 +794,7 @@ export function assembleTwin(
 		}
 		guildCoverage.push({
 			guild,
-			label_tr: TWIN_LEGO_GUILD_LABELS_TR[guild],
+			label_tr: twinGuildLabel(guild, options.locale ?? 'tr'),
 			evidenced_ids: evidencedIds,
 			evidenced_count: inBundle,
 			ambient_pieces: pieces,
@@ -772,7 +802,7 @@ export function assembleTwin(
 		});
 	}
 	const totalAmbient = ambient.length + birds.length;
-	const temporal = temporalFrame(options.temporal ?? null, options.year ?? null);
+	const temporal = temporalFrame(options.temporal ?? null, options.year ?? null, options.locale ?? 'tr');
 	return {
 		seed: recipe.seed,
 		season,

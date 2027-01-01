@@ -40,8 +40,10 @@ import {
 	entityTranslation,
 	formatDecimal,
 	formatInteger,
+	formatMessage,
 	formatPercent,
 	formatUnit,
+	WORKSPACE_UI,
 	guildLabel,
 	habitatLayerLabel,
 	habitatZoneLabel,
@@ -64,6 +66,7 @@ import {
 	type LocaleStorage
 } from './index.ts';
 import { LocaleStorageError, LOCALE_STORAGE_KEY } from './store.ts';
+import { findBannedJargon } from '../copy.ts';
 
 const staticDir = new URL('../../../static/', import.meta.url);
 const atlas = JSON.parse(
@@ -304,6 +307,55 @@ test('formatters fail loud on non-finite values, invalid options and unknown uni
 	assert.throws(() => formatUnit(1, 'm', 'tr', { minimumFractionDigits: 3, maximumFractionDigits: 1 }), RangeError);
 	assert.throws(() => formatUnit(1, 'furlong' as never, 'en'), RangeError);
 	assert.throws(() => formatInteger(1, 'de' as Locale), UnknownLocaleError);
+});
+
+
+test('formatMessage interpolates placeholders and fails loud on missing parameters', () => {
+	assert.equal(formatMessage('home.evidenceBadge', 'tr', { count: 3 }), 'Gözlem · 3 kaynak');
+	assert.equal(formatMessage('home.evidenceBadge', 'en', { count: 3 }), 'Observation · 3 sources');
+	assert.equal(
+		formatMessage('bathymetry.modeledWithDepth', 'tr', { depth: '13,5' }),
+		'Modellenmiş derinlik haritası (en fazla 13,5 m)'
+	);
+	assert.throws(() => formatMessage('home.evidenceBadge', 'en', {}), RangeError);
+	assert.throws(() => formatMessage('nav.missing' as DictionaryKey, 'en'), UnknownI18nKeyError);
+});
+
+test('all dictionary values are non-empty, pass the banned-jargon gate in both locales', () => {
+	for (const localeName of LOCALES) {
+		const dictionary = dictionaryFor(localeName);
+		for (const [key, value] of Object.entries(dictionary)) {
+			assert.ok(value.trim().length > 0, `${localeName}.${key} empty`);
+			assert.deepEqual(findBannedJargon(value), [], `${localeName}.${key} banned jargon: ${value}`);
+		}
+	}
+});
+
+test('workspace shell messages keep full TR/EN nested parity, zero empty strings and clean copy', () => {
+	const flatten = (value: unknown, prefix = ''): Record<string, string> => {
+		const out: Record<string, string> = {};
+		for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+			const path = prefix ? `${prefix}.${key}` : key;
+			if (typeof child === 'string') out[path] = child;
+			else Object.assign(out, flatten(child, path));
+		}
+		return out;
+	};
+	const tr = flatten(WORKSPACE_UI.tr);
+	const en = flatten(WORKSPACE_UI.en);
+	assert.deepEqual(Object.keys(en).sort(), Object.keys(tr).sort());
+	assert.ok(Object.keys(tr).length >= 200);
+	for (const [key, value] of Object.entries(tr)) {
+		assert.ok(value.trim().length > 0, `workspace.tr.${key} empty`);
+		assert.deepEqual(findBannedJargon(value), [], `workspace.tr.${key} banned jargon`);
+	}
+	for (const [key, value] of Object.entries(en)) {
+		assert.ok(value.trim().length > 0, `workspace.en.${key} empty`);
+		assert.deepEqual(findBannedJargon(value), [], `workspace.en.${key} banned jargon`);
+	}
+	assert.equal(WORKSPACE_UI.tr.entitiesTitle, 'Varlık İşaretleri');
+	assert.equal(WORKSPACE_UI.en.entitiesTitle, 'Entity markers');
+	assert.equal(WORKSPACE_UI.en.sources.noRecord, 'No record in this package');
 });
 
 test('GlobalNav source contract: accessible TR|EN toggle, 44px targets, intact 5-link nav + picker row', () => {

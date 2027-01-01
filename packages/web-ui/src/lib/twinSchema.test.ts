@@ -18,6 +18,8 @@ import {
 	parseTwinBundle,
 	parseTwinCatalog,
 	parseWorkshopManifest,
+	twinRepresentationLabelFor,
+	twinSectionName,
 	twinShorelineLabel,
 	twinShorelineLabelForBundle,
 	TWIN_BATHYMETRY_STATUSES,
@@ -828,4 +830,41 @@ test('loadTwinBundle rejects a bundle whose water_body_id differs from the reque
 		return new Response('missing', { status: 404 });
 	}) as unknown as typeof fetch;
 	await assert.rejects(() => loadTwinBundle(5, mismatchedApi), /does not match requested body 5/);
+});
+
+
+test('all section metadata names resolve to typed English labels and representation labels localize', () => {
+	const manifest = parseTwinCatalog(readJson('twin/manifest.json'));
+	let sectioned = 0;
+	for (const lake of manifest.lakes) {
+		const bundle = parseTwinBundle(readJson(`twin/${lake.file}`));
+		if (!bundle.section_metadata) continue;
+		sectioned += 1;
+		const trName = twinSectionName(bundle.section_metadata, 'tr');
+		const enName = twinSectionName(bundle.section_metadata, 'en');
+		assert.ok(trName);
+		assert.equal(trName, bundle.section_metadata.name_tr);
+		assert.ok(enName);
+		assert.notEqual(enName, trName);
+		assert.notEqual(enName, 'Representative section', `lake ${lake.id} has an explicit EN section translation`);
+		assert.equal(twinSectionName(bundle.section_metadata, 'tr'), trName);
+	}
+	assert.equal(sectioned, 22);
+	assert.equal(
+		twinSectionName(parseTwinBundle(readJson('twin/lake-32.json')).section_metadata, 'en'),
+		'Mediterranean — Antalya/Finike cliff-sea shelf section'
+	);
+	assert.equal(
+		twinSectionName(parseTwinBundle(readJson('twin/lake-42.json')).section_metadata, 'en'),
+		'Kızılırmak Delta — Bafra lagoon and wetland mosaic'
+	);
+	const sea = parseTwinBundle(readJson('twin/lake-32.json'));
+	assert.equal(twinRepresentationLabelFor(sea.representation_mode, 'en'), 'Representative Coastal Shelf Section');
+	assert.equal(twinRepresentationLabelFor(sea.representation_mode, 'tr'), 'Temsili kıyı şelfi kesiti');
+	const delta = parseTwinBundle(readJson('twin/lake-42.json'));
+	assert.equal(twinRepresentationLabelFor(delta.representation_mode, 'en'), 'Delta Mosaic');
+	const river = parseTwinBundle(readJson('twin/lake-67.json'));
+	assert.equal(twinRepresentationLabelFor(river.representation_mode, 'en'), 'Representative River Reach');
+	const reservoir = parseTwinBundle(readJson('twin/lake-35.json'));
+	assert.equal(twinRepresentationLabelFor(reservoir.representation_mode, 'en'), 'Full Lake Area');
 });

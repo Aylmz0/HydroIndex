@@ -13,6 +13,7 @@ import {
 	buildWaterRequest
 } from './twinEvidence.ts';
 import type { TwinBundle, TwinWorkshopEntity } from './twinSchema.ts';
+import { tIn, type DictionaryKey, type Locale } from './i18n/dictionary.ts';
 
 export const TWIN_ZONE_IDS = [
 	'water_surface',
@@ -35,9 +36,9 @@ export interface TwinZoneSpec {
 
 export const TWIN_ZONE_SPEC: Record<TwinZoneId, TwinZoneSpec> = {
 	water_surface: {
-		label_tr: 'Su yüzeyi',
+		label_tr: tIn('tr', 'affordance.zone.water_surface'),
 		layer_button_id: 'layer-water',
-		tooltip_badge_tr: 'Katman · Su yüzeyi',
+		tooltip_badge_tr: tIn('tr', 'affordance.tooltip.water_surface'),
 		hover_tint_light: '#7CE4F0',
 		hover_tint_dark: '#58BEC0',
 		emissive_intensity_idle: 0.0,
@@ -45,9 +46,9 @@ export const TWIN_ZONE_SPEC: Record<TwinZoneId, TwinZoneSpec> = {
 		transition_ms: 180
 	},
 	terrain_contour: {
-		label_tr: 'Arazi',
+		label_tr: tIn('tr', 'affordance.zone.terrain_contour'),
 		layer_button_id: 'layer-terrain',
-		tooltip_badge_tr: 'Katman · Arazi',
+		tooltip_badge_tr: tIn('tr', 'affordance.tooltip.terrain_contour'),
 		hover_tint_light: '#B8F5FA',
 		hover_tint_dark: '#7CE4F0',
 		emissive_intensity_idle: 0.0,
@@ -55,9 +56,9 @@ export const TWIN_ZONE_SPEC: Record<TwinZoneId, TwinZoneSpec> = {
 		transition_ms: 180
 	},
 	geological_cutaway: {
-		label_tr: 'Jeolojik kesit',
+		label_tr: tIn('tr', 'affordance.zone.geological_cutaway'),
 		layer_button_id: 'layer-cutaway',
-		tooltip_badge_tr: 'Katman · Jeolojik kesit',
+		tooltip_badge_tr: tIn('tr', 'affordance.tooltip.geological_cutaway'),
 		hover_tint_light: '#E2C59B',
 		hover_tint_dark: '#E2C59B',
 		emissive_intensity_idle: 0.0,
@@ -65,9 +66,9 @@ export const TWIN_ZONE_SPEC: Record<TwinZoneId, TwinZoneSpec> = {
 		transition_ms: 180
 	},
 	bathymetry_slice: {
-		label_tr: 'Derinlik ve kesit',
+		label_tr: tIn('tr', 'affordance.zone.bathymetry_slice'),
 		layer_button_id: 'layer-slice',
-		tooltip_badge_tr: 'Katman · Derinlik ve kesit',
+		tooltip_badge_tr: tIn('tr', 'affordance.tooltip.bathymetry_slice'),
 		hover_tint_light: '#7CE4F0',
 		hover_tint_dark: '#7CE4F0',
 		emissive_intensity_idle: 0.0,
@@ -89,11 +90,33 @@ export const TWIN_HALO_SPEC = {
 } as const;
 
 export const TWIN_GESTURE_COPY = {
-	desktop: 'Tıkla: kanıtı aç · Sürükle: gez · Shift+Sürükle: döndür',
-	touch: 'Dokun: kanıtı aç · Sürükle: gez · İki parmak: yakınlaştır',
-	toggle_label: 'Etiketler',
-	action_label: 'Kanıtı aç →'
+	desktop: tIn('tr', 'affordance.gesture.desktop'),
+	touch: tIn('tr', 'affordance.gesture.touch'),
+	toggle_label: tIn('tr', 'affordance.gesture.toggle'),
+	action_label: tIn('tr', 'affordance.gesture.action')
 } as const;
+
+export function twinZoneLabel(zone: TwinZoneId, locale: Locale = 'tr'): string {
+	return tIn(locale, `affordance.zone.${zone}` as DictionaryKey);
+}
+
+export function twinZoneTooltip(zone: TwinZoneId, locale: Locale = 'tr'): string {
+	return tIn(locale, `affordance.tooltip.${zone}` as DictionaryKey);
+}
+
+export function twinGestureCopy(locale: Locale = 'tr'): {
+	desktop: string;
+	touch: string;
+	toggle_label: string;
+	action_label: string;
+} {
+	return {
+		desktop: tIn(locale, 'affordance.gesture.desktop'),
+		touch: tIn(locale, 'affordance.gesture.touch'),
+		toggle_label: tIn(locale, 'affordance.gesture.toggle'),
+		action_label: tIn(locale, 'affordance.gesture.action')
+	};
+}
 
 /** CSS background-position for one v4 workshop entity, or null for legacy rows. */
 export function twinSpritePosition(

@@ -9,6 +9,8 @@
 	import '../app.css';
 	import GlobalNav from '$lib/GlobalNav.svelte';
 	import { initDesignSystem } from '$lib/designSystemStore';
+	import { dictionaryFor, locale } from '$lib/i18n';
+	const messages = $derived(dictionaryFor($locale));
 	let { children } = $props();
 	let backdropEl = $state<HTMLDivElement | null>(null);
 
@@ -50,7 +52,7 @@
 		style="left:calc(60% - 4px);top:calc(42% - 4px);width:21px;height:21px;animation-delay:-5s;"
 	></div>
 </div>
-<a class="skip-link" href="#icerik">İçeriğe geç</a>
+<a class="skip-link" href="#icerik">{messages['layout.skip']}</a>
 <GlobalNav />
 <div id="icerik" class="app-shell" tabindex="-1">
 	{@render children()}

@@ -2202,7 +2202,7 @@ async function testTwinWorkspaceE4(browser) {
 		'e4 right Varlık Atölyesi restores live old header/content/rows/CTA/glass',
 		panelAudit.oldRight.title === 'Varlık Atölyesi' &&
 			panelAudit.oldRight.hasHide &&
-			panelAudit.oldRight.cards.some((c) => /Varlık işaretçileri · \d+/.test(c ?? '')) &&
+			panelAudit.oldRight.cards.some((c) => /Varlık İşaretleri · \d+/.test(c ?? '')) &&
 			panelAudit.oldRight.cards.some((c) => /Su optiği ve kesit/.test(c ?? '')) &&
 			panelAudit.oldRight.cards.some((c) => /Ölçek ve lejant/.test(c ?? '')) &&
 			panelAudit.oldRight.entities >= 4 &&
@@ -3777,6 +3777,82 @@ async function testTwinSeasonsE5(browser) {
 	await narrowCtx.close();
 }
 
+
+async function testLocaleSwitching(browser) {
+	for (const spec of [
+		{ path: '/', label: 'i18n-home', wait: () => document.querySelector('[data-testid="home-title"]') && document.querySelectorAll('[data-testid^="home-card-"]').length >= 3, tr: 'kanıtlı atlası', en: 'evidenced atlas' },
+		{ path: '/sular/1', label: 'i18n-lake', wait: () => Boolean(document.querySelector('[data-testid="lake-title"]') && document.querySelector('[data-testid="kpi-strip"]')), tr: 'Veri ve kanıt', en: 'Data and evidence' }
+	]) {
+		const { ctx, page, state } = await openRoute(browser, { path: spec.path, mobile: false, label: spec.label });
+		await waitFor(page, spec.wait, 30000, `${spec.label} ready`);
+		await page.waitForTimeout(250);
+		const tr = await page.evaluate(() => ({
+			lang: document.documentElement.lang,
+			stored: localStorage.getItem('hydroindex.locale'),
+			text: document.body.innerText,
+			toggle: (() => { const r = document.querySelector('[data-testid="locale-toggle"]')?.getBoundingClientRect(); return { w: r?.width ?? 0, h: r?.height ?? 0, pressed: document.querySelector('[data-testid="locale-toggle"]')?.getAttribute('aria-pressed') }; })()
+		}));
+		check(
+			`${spec.label} TR default lang=tr, switcher >=44px, Turkish copy, zero banned jargon`,
+			tr.lang === 'tr' &&
+				tr.stored === null &&
+				tr.toggle.w >= 44 &&
+				tr.toggle.h >= 44 &&
+				tr.toggle.pressed === 'false' &&
+				tr.text.includes(spec.tr) &&
+				findBannedVisitorJargon(`${tr.text}\n${(await collectVisibleCopy(page, 'body')).attrs.join('\n')}`).length === 0,
+			JSON.stringify({ lang: tr.lang, stored: tr.stored, toggle: tr.toggle })
+		);
+		await page.click('[data-testid="locale-toggle"]');
+		await waitFor(page, () => document.documentElement.lang === 'en', 5000, `${spec.label} EN lang`);
+		await page.waitForTimeout(250);
+		const en = await page.evaluate(() => ({
+			lang: document.documentElement.lang,
+			stored: localStorage.getItem('hydroindex.locale'),
+			text: document.body.innerText,
+			pressed: document.querySelector('[data-testid="locale-toggle"]')?.getAttribute('aria-pressed')
+		}));
+		const enCopy = await collectVisibleCopy(page, 'body');
+		check(
+			`${spec.label} EN switch updates lang/localStorage/copy + zero banned jargon`,
+			en.lang === 'en' &&
+				en.stored === 'en' &&
+				en.pressed === 'true' &&
+				en.text.includes(spec.en) &&
+				findBannedVisitorJargon(`${enCopy.text}\n${enCopy.attrs.join('\n')}`).length === 0,
+			JSON.stringify({ lang: en.lang, stored: en.stored, pressed: en.pressed, banned: findBannedVisitorJargon(`${enCopy.text}\n${enCopy.attrs.join('\n')}`).slice(0, 5) })
+		);
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		await waitFor(page, spec.wait, 30000, `${spec.label} reload ready`);
+		await page.waitForTimeout(250);
+		const reloaded = await page.evaluate(() => ({
+			lang: document.documentElement.lang,
+			stored: localStorage.getItem('hydroindex.locale'),
+			pressed: document.querySelector('[data-testid="locale-toggle"]')?.getAttribute('aria-pressed'),
+			text: document.body.innerText
+		}));
+		check(
+			`${spec.label} EN persists across reload`,
+			reloaded.lang === 'en' && reloaded.stored === 'en' && reloaded.pressed === 'true' && reloaded.text.includes(spec.en),
+			JSON.stringify({ lang: reloaded.lang, stored: reloaded.stored, pressed: reloaded.pressed })
+		);
+		await page.click('[data-testid="locale-toggle"]');
+		await waitFor(page, () => document.documentElement.lang === 'tr', 5000, `${spec.label} back TR`);
+		const back = await page.evaluate(() => ({
+			lang: document.documentElement.lang,
+			stored: localStorage.getItem('hydroindex.locale'),
+			pressed: document.querySelector('[data-testid="locale-toggle"]')?.getAttribute('aria-pressed')
+		}));
+		check(
+			`${spec.label} switch back to TR updates lang/localStorage`,
+			back.lang === 'tr' && back.stored === 'tr' && back.pressed === 'false',
+			JSON.stringify(back)
+		);
+		check(`${spec.label} zero console/page/HTTP errors`, state.problems.length === 0, state.problems.slice(0, 4).join(' | '));
+		await ctx.close();
+	}
+}
+
 const browser = await launch();
 async function timed(name, fn) {
 	const t0 = Date.now();
@@ -3788,9 +3864,11 @@ try {
 	if (process.env.HYDROINDEX_E4_ONLY === '1') {
 		await timed('e4-twin-workspace', () => testTwinWorkspaceE4(browser));
 		await timed('e5-twin-seasons', () => testTwinSeasonsE5(browser));
+		await timed('i18n-locale', () => testLocaleSwitching(browser));
 	} else {
 	await timed('e4-twin-workspace', () => testTwinWorkspaceE4(browser));
 	await timed('e5-twin-seasons', () => testTwinSeasonsE5(browser));
+	await timed('i18n-locale', () => testLocaleSwitching(browser));
 	await timed('home-desktop', () => testHome(browser, false));
 	await timed('home-mobile', () => testHome(browser, true));
 	await timed('manifest-fallback', () => testTwinManifestFallback(browser));

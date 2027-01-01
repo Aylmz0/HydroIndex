@@ -9,6 +9,7 @@
  * silently falling back to a guessed season.
  */
 import { TWIN_SEASONS, type TwinSeason } from './twinAssembler.ts';
+import { tIn } from './i18n/dictionary.ts';
 
 export type TwinWeatherParticleKind =
 	| 'snowfall'
@@ -97,8 +98,8 @@ export const TWIN_ATLAS_SEASON_MAP: Record<TwinSeason, string> = {
 export const TWIN_ATLAS_SEASON_TOKENS = ['ilkbahar', 'yaz', 'sonbahar', 'kis'] as const;
 export type TwinAtlasSeasonToken = (typeof TWIN_ATLAS_SEASON_TOKENS)[number];
 
-export const TWIN_SEASON_HONESTY_BADGE_TR = 'Görsel bağlam · ölçüm değildir';
-export const TWIN_SEASON_HONESTY_BADGE_EN = 'Visual context · not measured';
+export const TWIN_SEASON_HONESTY_BADGE_TR = tIn('tr', 'season.honestyBadge');
+export const TWIN_SEASON_HONESTY_BADGE_EN = tIn('en', 'season.honestyBadge');
 
 export const TWIN_SEASON_MAX_PARTICLES = 560;
 export const TWIN_SEASON_MAX_RIPPLES = 6;
@@ -107,10 +108,10 @@ export const TWIN_SEASON_MAX_FLOCK_BIRDS = 14;
 /** Exact numeric contract from Studio `design-system-v5.json -> seasons_v5`. */
 export const TWIN_SEASON_PROFILES: Record<TwinSeason, TwinSeasonProfile> = {
 	spring: {
-		label_tr: 'İlkbahar',
-		label_en: 'Spring',
-		cue_tr: 'Yağmur ve yüzey halkaları',
-		cue_en: 'Rain & surface ripples',
+		label_tr: tIn('tr', 'seasons.ilkbahar'),
+		label_en: tIn('en', 'seasons.ilkbahar'),
+		cue_tr: tIn('tr', 'season.cue.spring'),
+		cue_en: tIn('en', 'season.cue.spring'),
 		lighting: {
 			hemi_sky: '#E2F7F6',
 			hemi_ground: '#1E3A3C',
@@ -135,10 +136,10 @@ export const TWIN_SEASON_PROFILES: Record<TwinSeason, TwinSeasonProfile> = {
 		reduced_motion_fallback: 'Static slanted mist tint and faint concentric ripple rings.'
 	},
 	summer: {
-		label_tr: 'Yaz',
-		label_en: 'Summer',
-		cue_tr: 'Turkuaz yansıma · buharlaşma',
-		cue_en: 'Turquoise shimmer · mist',
+		label_tr: tIn('tr', 'seasons.yaz'),
+		label_en: tIn('en', 'seasons.yaz'),
+		cue_tr: tIn('tr', 'season.cue.summer'),
+		cue_en: tIn('en', 'season.cue.summer'),
 		lighting: {
 			hemi_sky: '#F2FCFD',
 			hemi_ground: '#1B4248',
@@ -163,10 +164,10 @@ export const TWIN_SEASON_PROFILES: Record<TwinSeason, TwinSeasonProfile> = {
 		reduced_motion_fallback: 'Static turquoise specular highlight and faint surface haze.'
 	},
 	autumn: {
-		label_tr: 'Sonbahar',
-		label_en: 'Autumn',
-		cue_tr: 'Altın örtü · V-göç sürüsü',
-		cue_en: 'Golden foliage · V-flocks',
+		label_tr: tIn('tr', 'seasons.sonbahar'),
+		label_en: tIn('en', 'seasons.sonbahar'),
+		cue_tr: tIn('tr', 'season.cue.autumn'),
+		cue_en: tIn('en', 'season.cue.autumn'),
 		lighting: {
 			hemi_sky: '#F9E2BD',
 			hemi_ground: '#3A2C1D',
@@ -196,10 +197,10 @@ export const TWIN_SEASON_PROFILES: Record<TwinSeason, TwinSeasonProfile> = {
 		reduced_motion_fallback: 'Static ochre/amber foliage shift with suspended V-flock silhouettes.'
 	},
 	winter: {
-		label_tr: 'Kış',
-		label_en: 'Winter',
-		cue_tr: 'Kar örtüsü · sığ kıyı buz şeridi',
-		cue_en: 'Snow cover · shore ice rim',
+		label_tr: tIn('tr', 'seasons.kis'),
+		label_en: tIn('en', 'seasons.kis'),
+		cue_tr: tIn('tr', 'season.cue.winter'),
+		cue_en: tIn('en', 'season.cue.winter'),
 		lighting: {
 			hemi_sky: '#DCECF8',
 			hemi_ground: '#142638',
@@ -329,5 +330,5 @@ export function seasonAmbientPalette(profile: TwinSeasonProfile): TwinSeasonAmbi
 
 /** Localized honesty badge (TR default, EN when requested). */
 export function seasonHonestyBadge(locale: 'tr' | 'en'): string {
-	return locale === 'en' ? TWIN_SEASON_HONESTY_BADGE_EN : TWIN_SEASON_HONESTY_BADGE_TR;
+	return tIn(locale, 'season.honestyBadge');
 }

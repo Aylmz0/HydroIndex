@@ -4,6 +4,8 @@
  * module directly, and Svelte components share the same mapping.
  */
 
+import { formatDecimal, formatInteger, tIn, type DictionaryKey, type Locale } from './i18n/index.ts';
+
 export interface GuideEntityLike {
 	key: string;
 	kind: string;
@@ -24,15 +26,23 @@ export type HabitatLayerFilter =
 	| 'measurements'
 	| 'unproven';
 
-export const HABITAT_FILTERS: readonly { id: HabitatLayerFilter; label: string }[] = [
-	{ id: 'all', label: 'Tümü' },
-	{ id: 'K0', label: 'K0 Kıyı & Yüzey' },
-	{ id: 'K1', label: 'K1 Üst Su' },
-	{ id: 'K2', label: 'K2 Orta Su' },
-	{ id: 'K3', label: 'K3 Dip' },
-	{ id: 'measurements', label: 'Kanıtlı Ölçümler' },
-	{ id: 'unproven', label: 'Bölgesi kanıtlanmamış' }
-];
+const HABITAT_FILTER_KEYS: Record<HabitatLayerFilter, DictionaryKey> = {
+	all: 'habitat.all',
+	K0: 'habitat.K0',
+	K1: 'habitat.K1',
+	K2: 'habitat.K2',
+	K3: 'habitat.K3',
+	measurements: 'habitat.measurements',
+	unproven: 'habitat.unproven'
+};
+
+export const HABITAT_FILTERS: readonly { id: HabitatLayerFilter; label: string }[] = (
+	Object.keys(HABITAT_FILTER_KEYS) as HabitatLayerFilter[]
+).map((id) => ({ id, label: tIn('tr', HABITAT_FILTER_KEYS[id]) }));
+
+export function habitatFilterLabel(id: HabitatLayerFilter, locale: Locale = 'tr'): string {
+	return tIn(locale, HABITAT_FILTER_KEYS[id]);
+}
 
 const K0_ZONES = new Set(['shore_air', 'littoral', 'surface']);
 const K3_ZONES = new Set(['benthic', 'basin']);
@@ -57,35 +67,50 @@ export function filterGuideEntities<T extends GuideEntityLike>(
 	return entities.filter((entity) => matchesHabitatFilter(entity, filter));
 }
 
-/** Turkish display label for API `scene_archetype` values (never raw tokens). */
-export const ARCHETYPE_LABELS_TR: Record<string, string> = {
-	lake: 'Göl',
-	soda_lake: 'Sodalı göl',
-	reservoir: 'Baraj',
-	wetland: 'Sulak alan',
-	river: 'Akarsu',
-	sea: 'Deniz'
+const ARCHETYPE_KEYS: Record<string, DictionaryKey> = {
+	lake: 'archetypes.lake',
+	soda_lake: 'archetypes.soda_lake',
+	reservoir: 'archetypes.reservoir',
+	wetland: 'archetypes.wetland',
+	river: 'archetypes.river',
+	sea: 'archetypes.sea'
 };
 
-export function archetypeLabel(archetype: string | null | undefined, fallbackType?: string | null): string {
+/** Display label for API `scene_archetype` values (never raw tokens). */
+export const ARCHETYPE_LABELS_TR: Record<string, string> = Object.fromEntries(
+	Object.entries(ARCHETYPE_KEYS).map(([token, key]) => [token, tIn('tr', key)])
+);
+
+export function archetypeLabel(
+	archetype: string | null | undefined,
+	fallbackType?: string | null,
+	locale: Locale = 'tr'
+): string {
 	const token = archetype || fallbackType || '';
-	return ARCHETYPE_LABELS_TR[token] ?? 'Su kütlesi';
+	const key = ARCHETYPE_KEYS[token];
+	return tIn(locale, key ?? 'ux.waterBody');
 }
 
 /** Short truthful depth label for home cards: only corroborated values are metrics. */
 export function depthSummaryLabel(
 	maxDepthM: number | null | undefined,
-	corroborated: boolean | null | undefined
+	corroborated: boolean | null | undefined,
+	locale: Locale = 'tr'
 ): string {
-	if (maxDepthM == null || !corroborated) return 'Derinlik kaydı yok';
-	const rounded = Math.round(maxDepthM * 10) / 10;
-	return `${String(rounded).replace('.', ',')} m · kanıtlı`;
+	if (maxDepthM == null || !corroborated) return tIn(locale, 'home.evidenceDepthMissing');
+	const depth = formatDecimal(Math.round(maxDepthM * 10) / 10, locale, { maximumFractionDigits: 1 });
+	return `${depth} m${tIn(locale, 'ux.depthEvidenced')}`;
 }
 
 /** Human count formatting for Turkish UI (dot thousands separator). */
 export function formatCountTr(value: number | null | undefined): string {
+	return formatCount(value, 'tr');
+}
+
+/** Locale-aware integer count formatting (em dash when missing). */
+export function formatCount(value: number | null | undefined, locale: Locale = 'tr'): string {
 	if (value == null || !Number.isFinite(value)) return '—';
-	return Math.trunc(value).toLocaleString('tr-TR');
+	return formatInteger(Math.trunc(value), locale);
 }
 
 /**
@@ -141,13 +166,17 @@ export function pointReadout(
 	value: number | null | undefined,
 	unit: string | null | undefined,
 	position: string,
-	flags: { conflict?: boolean; outlier?: boolean } = {}
+	flags: { conflict?: boolean; outlier?: boolean } = {},
+	locale: Locale = 'tr'
 ): string {
 	const formatted =
 		value == null
-			? 'kayıtta yok'
-			: `${String(Math.round(value * 100) / 100).replace('.', ',')}${unit ? ` ${unit}` : ''}`;
-	const status = [flags.conflict ? 'çelişkili kaynak' : '', flags.outlier ? 'uç değer' : '']
+			? tIn(locale, 'common.missingValue')
+			: `${formatDecimal(Math.round(value * 100) / 100, locale, { maximumFractionDigits: 2 })}${unit ? ` ${unit}` : ''}`;
+	const status = [
+		flags.conflict ? tIn(locale, 'common.conflictSources') : '',
+		flags.outlier ? tIn(locale, 'charts.statusOutlier') : ''
+	]
 		.filter(Boolean)
 		.join(' · ');
 	return `${property}: ${formatted}${position ? ` · ${position}` : ''}${status ? ` · ${status}` : ''}`;

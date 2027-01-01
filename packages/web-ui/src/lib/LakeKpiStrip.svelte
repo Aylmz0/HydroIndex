@@ -16,7 +16,14 @@
 		type EvidenceRow,
 		type LakeData
 	} from '$lib/data';
-	import { formatCountTr } from '$lib/ux';
+	import { formatCount } from '$lib/ux';
+	import {
+		dictionaryFor,
+		formatDecimal,
+		formatInteger,
+		formatMessage,
+		locale
+	} from '$lib/i18n';
 
 	/**
 	 * KPI strip for `/sular/[id]` (G2-5, Gate 1 §3.2): 4–6 evidence-linked
@@ -24,6 +31,7 @@
 	 * API; a missing/corroboration-less depth is labelled honestly and each
 	 * card opens the evidence drawer (never an averaged KPI).
 	 */
+	const messages = $derived(dictionaryFor($locale));
 	let {
 		bodyId,
 		lake,
@@ -50,20 +58,19 @@
 		});
 	});
 
-	const fmt = (n: number | null | undefined): string =>
-		n == null ? '—' : Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
-
 	const depthLabel = $derived(
 		lake.maxDepthCorroborated && lake.maxDepthM != null
-			? `${lake.maxDepthM.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} m`
-			: 'Kayıtta yok'
+			? `${formatDecimal(lake.maxDepthM, $locale, { maximumFractionDigits: 2 })} m`
+			: messages['common.notInRecord']
 	);
 	const depthNote = $derived(
 		lake.maxDepthCorroborated && lake.maxDepthM != null
-			? `${lake.maxDepthEvidenceCount ?? 1} kanıt satırı · ölçekli eksen`
+			? formatMessage('kpi.depthNoteCorroborated', $locale, {
+					count: formatInteger(lake.maxDepthEvidenceCount ?? 1, $locale)
+				})
 			: lake.maxDepthM != null
-				? 'Kanıtlanmamış tekil değer — eksen gösterim amaçlı'
-				: 'Derinlik kaydı yok — eksen gösterim amaçlı'
+				? messages['kpi.depthNoteSingle']
+				: messages['kpi.depthNoteMissing']
 	);
 
 	const conflictGroups = $derived(conflicts?.conflicts ?? []);
@@ -106,34 +113,39 @@
 			onEvidence({
 				kind: 'measurement',
 				id: evidence.measurement_id,
-				title: `${lakeName} · en derin kanıtlı ölçüm`
+				title: formatMessage('kpi.depthTitle', $locale, { name: lakeName })
 			});
 			return;
 		}
 		onEvidence({
 			kind: 'rows',
-			title: `${lakeName} · derinlik kaydı`,
+			title: formatMessage('kpi.depthRowsTitle', $locale, { name: lakeName }),
 			rows: evidence ? [evidence] : [],
 			note: evidence
 				? lake.maxDepthCorroborated
-					? 'En derin kanıtlı ölçümün kanıt satırı; değer kaynaklar arası ortalanmaz.'
-					: 'Tekil derinlik kaydı; en az iki kanıt satırıyla doğrulanmadığı için eksen metrik değildir. Varsayılan derinlik üretilmez.'
-				: 'Bu su kütlesi için derinlik kanıt satırı kayıtta yok; varsayılan derinlik üretilmez.'
+					? messages['kpi.depthRowCorroborated']
+					: messages['kpi.depthRowSingle']
+				: messages['kpi.depthRowMissing']
 		});
 	}
 
 	async function openObservations(): Promise<void> {
 		busy = 'observations';
-		const rows = await fetchBodyObservationRows(bodyId, 20);
+		const rows = await fetchBodyObservationRows(bodyId, 20, $locale);
 		busy = null;
 		onEvidence({
 			kind: 'rows',
-			title: `${lakeName} · gözlem satırları`,
+			title: formatMessage('kpi.observationsTitle', $locale, { name: lakeName }),
 			rows,
 			note:
 				rows.length === 0
-					? `${formatCountTr(lake.observationCount)} gözlem satırı kayıtlı; ilk kanıt satırları alınamadı veya kayıtta yok. Değerler ortalanmaz.`
-					: `${formatCountTr(lake.observationCount)} gözlem satırı. İlk ${rows.length} kanıt satırı listelenir; değerler ortalanmaz.`
+					? formatMessage('kpi.observationsDrawerEmpty', $locale, {
+							count: formatCount(lake.observationCount, $locale)
+						})
+					: formatMessage('kpi.observationsDrawer', $locale, {
+							count: formatCount(lake.observationCount, $locale),
+							shown: rows.length
+						})
 		});
 	}
 
@@ -141,20 +153,23 @@
 		const rows: EvidenceRow[] = lake.papers.map((paper) => ({
 			paper_id: paper.paper_id,
 			title: paper.title ?? undefined,
-			year_label: paper.year != null ? `yayın yılı ${paper.year}` : undefined,
+			year_label: paper.year != null ? formatMessage('kpi.papersRowYear', $locale, { year: paper.year }) : undefined,
 			doi: paper.doi ?? null,
 			doi_url: paper.doi_url ?? null,
 			pdf_url: paper.pdf_url ?? null,
 			dergipark_url: paper.dergipark_url ?? null,
 			source: 'DergiPark',
 			source_label: 'DergiPark',
-			value_label: 'Kaynak makale'
+			value_label: messages['kpi.papersRowValue']
 		}));
 		onEvidence({
 			kind: 'rows',
-			title: `${lakeName} · kaynak makaleler`,
+			title: formatMessage('kpi.papersTitle', $locale, { name: lakeName }),
 			rows,
-			note: `${formatCountTr(lake.paperCount)} bağlı kaynak makale; ilk ${rows.length} satır listelenir. DOI kaydı yoksa uydurulmaz.`
+			note: formatMessage('kpi.papersNoteDrawer', $locale, {
+				count: formatCount(lake.paperCount, $locale),
+				shown: rows.length
+			})
 		});
 	}
 
@@ -162,7 +177,7 @@
 		busy = 'habitat';
 		const top = uniqueEntities.filter((e) => (e.evidence_count ?? 0) > 0).slice(0, 3);
 		const results = await Promise.allSettled(
-			top.map((entity) => fetchEntityEvidenceBundle(bodyId, entity.key, 4))
+			top.map((entity) => fetchEntityEvidenceBundle(bodyId, entity.key, 4, $locale))
 		);
 		busy = null;
 		const mainRows: EvidenceRow[] = [];
@@ -183,22 +198,27 @@
 		}
 		onEvidence({
 			kind: 'rows',
-			title: `${lakeName} · kanıtlı habitat öğeleri`,
+			title: formatMessage('kpi.habitatTitle', $locale, { name: lakeName }),
 			rows: mainRows,
-			note: `${canonicalEntityCount} tekil kanıtlı öğe (görünür sayfa ${uniqueEntities.length})${
-				lake.overflowCount > 0 ? ` · +${lake.overflowCount} kanıt satırı liste sınırı dışında` : ''
-			}. İlk ${top.length} öğenin kanıt satırları listelenir${
-				failedCount > 0 ? `; ${failedCount} öğenin kanıtı alınamadı` : ''
-			}; değerler ortalanmaz.`,
+			note: formatMessage('kpi.habitatDrawer', $locale, {
+				total: canonicalEntityCount,
+				shown: uniqueEntities.length,
+				overflow:
+					lake.overflowCount > 0
+						? formatMessage('kpi.habitatOverflowDrawer', $locale, { count: lake.overflowCount })
+						: '',
+				top: top.length,
+				failed: failedCount > 0 ? formatMessage('kpi.habitatFailed', $locale, { count: failedCount }) : ''
+			}),
 			sections: [
 				{
-					label: 'Yokluk / laboratuvar kayıtları',
-					note: 'Değer veya ölçüm değildir; yalnız bu ayrı panelde durur.',
+					label: messages['kpi.absenceLabel'],
+					note: messages['kpi.absenceNote'],
 					rows: absenceRows
 				},
 				{
-					label: 'Zayıf aynı-makale bağlantıları',
-					note: 'Aynı sayfa bağı kurulu değildir; kanıt değeri zayıftır.',
+					label: messages['kpi.weakLabel'],
+					note: messages['kpi.weakNote'],
 					rows: weakRows
 				}
 			].filter((section) => section.rows.length > 0)
@@ -209,22 +229,29 @@
 		if (conflictsFailed) {
 			onEvidence({
 				kind: 'rows',
-				title: `${lakeName} · çelişkili kaynaklar`,
+				title: formatMessage('kpi.conflictsTitle', $locale, { name: lakeName }),
 				rows: [],
-				note: 'Çelişki verisi yüklenemedi; değer veya kaynak satırı uydurulmaz.'
+				note: messages['kpi.conflictsFailedNote']
 			});
 			return;
 		}
 		const note = conflictsLoading
-			? 'Çelişki grupları taranıyor; henüz liste yok.'
+			? messages['kpi.conflictsLoadingNote']
 			: conflictCount > 0
 				? conflictTruncated
-					? `${conflictCount} çelişkili grup kayıtlı; liste sınırıyla ilk ${conflictReturned} grup alındı (${formatCountTr(conflictRowCount)} kaynak satırı bu pencerede). Değerler ortalanmaz; her kaynak ayrı satırdır.`
-					: `${conflictCount} çelişkili grup · ${formatCountTr(conflictRowCount)} kaynak satırı. Değerler ortalanmaz; her kaynak ayrı satırdır.`
-				: 'Bu su kütlesi için çelişkili değer grubu kaydı yok.';
+					? formatMessage('kpi.conflictsTruncatedNote', $locale, {
+							total: conflictCount,
+							returned: conflictReturned,
+							rows: formatCount(conflictRowCount, $locale)
+						})
+					: formatMessage('kpi.conflictsRowsNoteDrawer', $locale, {
+							total: conflictCount,
+							rows: formatCount(conflictRowCount, $locale)
+						})
+				: messages['kpi.conflictsEmptyNote'];
 		onEvidence({
 			kind: 'conflicts',
-			title: `${lakeName} · çelişkili kaynaklar`,
+			title: formatMessage('kpi.conflictsTitle', $locale, { name: lakeName }),
 			groups: conflictGroups,
 			totalCount: conflictCount,
 			returnedCount: conflictReturned,
@@ -234,7 +261,7 @@
 	}
 </script>
 
-<section class="kpi-strip kpi-row" data-testid="kpi-strip" aria-label="Kanıtlı göstergeler">
+<section class="kpi-strip kpi-row" data-testid="kpi-strip" aria-label={messages['kpi.aria']}>
 	<button
 		type="button"
 		class="lg-kpi-card lg-surface kpi-card"
@@ -242,7 +269,7 @@
 		onclick={() => void openDepth()}
 	>
 		<span class="lg-sheen" aria-hidden="true"></span>
-		<span class="lg-kpi-label kpi-label"><Ruler size={12} strokeWidth={1.75} aria-hidden="true" />En derin kanıtlı ölçüm</span>
+		<span class="lg-kpi-label kpi-label"><Ruler size={12} strokeWidth={1.75} aria-hidden="true" />{messages['kpi.depthLabel']}</span>
 		<span class="lg-kpi-value kpi-value">{depthLabel}</span>
 		<span class="lg-kpi-note kpi-note">{depthNote}</span>
 	</button>
@@ -254,9 +281,9 @@
 		onclick={() => void openObservations()}
 	>
 		<span class="lg-sheen" aria-hidden="true"></span>
-		<span class="lg-kpi-label kpi-label"><Activity size={12} strokeWidth={1.75} aria-hidden="true" />Gözlem satırı</span>
-		<span class="lg-kpi-value kpi-value">{busy === 'observations' ? '…' : formatCountTr(lake.observationCount)}</span>
-		<span class="lg-kpi-note kpi-note">{lake.aggregates.length} parametre · filtrelenmiş ölçüm sayımı</span>
+		<span class="lg-kpi-label kpi-label"><Activity size={12} strokeWidth={1.75} aria-hidden="true" />{messages['kpi.observationsLabel']}</span>
+		<span class="lg-kpi-value kpi-value">{busy === 'observations' ? '…' : formatCount(lake.observationCount, $locale)}</span>
+		<span class="lg-kpi-note kpi-note">{formatMessage('kpi.observationsNote', $locale, { count: lake.aggregates.length })}</span>
 	</button>
 
 	<button
@@ -266,9 +293,9 @@
 		onclick={() => openPapers()}
 	>
 		<span class="lg-sheen" aria-hidden="true"></span>
-		<span class="lg-kpi-label kpi-label"><FileText size={12} strokeWidth={1.75} aria-hidden="true" />Kaynak makale</span>
-		<span class="lg-kpi-value kpi-value">{formatCountTr(lake.paperCount)}</span>
-		<span class="lg-kpi-note kpi-note">bu su kütlesine bağlı kanıt makaleleri</span>
+		<span class="lg-kpi-label kpi-label"><FileText size={12} strokeWidth={1.75} aria-hidden="true" />{messages['kpi.papersLabel']}</span>
+		<span class="lg-kpi-value kpi-value">{formatCount(lake.paperCount, $locale)}</span>
+		<span class="lg-kpi-note kpi-note">{messages['kpi.papersNote']}</span>
 	</button>
 
 	<button
@@ -278,12 +305,13 @@
 		onclick={() => void openHabitat()}
 	>
 		<span class="lg-sheen" aria-hidden="true"></span>
-		<span class="lg-kpi-label kpi-label"><Layers size={12} strokeWidth={1.75} aria-hidden="true" />Kanıtlı habitat öğesi</span>
+		<span class="lg-kpi-label kpi-label"><Layers size={12} strokeWidth={1.75} aria-hidden="true" />{messages['kpi.habitatLabel']}</span>
 		<span class="lg-kpi-value kpi-value">{busy === 'habitat' ? '…' : canonicalEntityCount}</span>
 		<span class="lg-kpi-note kpi-note">
-			katalogda tekil öğe · görünür sayfa {uniqueEntities.length}{lake.overflowCount > 0
-				? ` · +${lake.overflowCount} kanıt satırı liste dışı`
-				: ''}
+			{formatMessage('kpi.habitatNote', $locale, {
+				shown: uniqueEntities.length,
+				overflow: lake.overflowCount > 0 ? formatMessage('kpi.habitatOverflow', $locale, { count: lake.overflowCount }) : ''
+			})}
 		</span>
 	</button>
 
@@ -297,9 +325,9 @@
 		<span class="lg-sheen" aria-hidden="true"></span>
 		<span class="lg-kpi-label kpi-label">
 			<TriangleExclamationPoint size={12} strokeWidth={1.75} aria-hidden="true" />
-			Çelişkili gruplar
+			{messages['kpi.conflictsLabel']}
 			{#if conflictTruncated}
-				<span class="capped-badge">sınırlı</span>
+				<span class="capped-badge">{messages['common.capped']}</span>
 			{/if}
 		</span>
 		<span class="lg-kpi-value kpi-value">
@@ -307,21 +335,21 @@
 		</span>
 		<span class="lg-kpi-note kpi-note">
 			{#if conflictsLoading}
-				çelişki grupları taranıyor…
+				{messages['kpi.conflictsScanning']}
 			{:else if conflictsFailed}
-				çelişki verisi yüklenemedi — değer uydurulmaz
+				{messages['kpi.conflictsFailed']}
 			{:else if conflictCount > 0}
 				{#if conflictTruncated}
-					{conflictReturned}/{conflictCount} grup listelendi (sınır) · değerler ortalanmaz
+					{formatMessage('kpi.conflictsCountNote', $locale, { returned: conflictReturned, total: conflictCount })}
 				{:else}
-					{formatCountTr(conflictRowCount)} kaynak satırı · değerler ortalanmaz
+					{formatMessage('kpi.conflictsRowsNote', $locale, { count: formatCount(conflictRowCount, $locale) })}
 				{/if}
 			{:else}
-				çelişen değer kaydı yok
+				{messages['kpi.conflictsNone']}
 			{/if}
 		</span>
 		{#if conflictCount > 0}
-			<span class="lg-badge lg-badge--con conflict-badge" role="img" aria-label="çelişkili kaynak">Ortalanmaz</span>
+			<span class="lg-badge lg-badge--con conflict-badge" role="img" aria-label={messages['kpi.conflictsBadgeAria']}>{messages['common.notAveraged']}</span>
 		{/if}
 	</button>
 </section>

@@ -5,7 +5,8 @@
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { ArrowUpRight, Boxes, ChartNoAxesColumn } from '@lucide/svelte';
 	import { DESIGN_ICONS } from '$lib/icons';
-	import { typeLabel, type WaterBody } from '$lib/data';
+	import { basinName, typeLabel, waterBodyName, type WaterBody } from '$lib/data';
+	import { dictionaryFor, formatMessage, locale, type DictionaryKey } from '$lib/i18n';
 	const GitCompareArrows = DESIGN_ICONS.compare_and_controls.compare;
 	const MapPin = DESIGN_ICONS.compare_and_controls.map_pin;
 	const Search = DESIGN_ICONS.navigation.search;
@@ -90,7 +91,9 @@
 	let typeFilter = $state('');
 	let results = $state<WaterBody[]>([]);
 	let featured = $state<WaterBody[]>([]);
-	let status = $state('Harita yükleniyor…');
+	const messages = $derived(dictionaryFor($locale));
+	let status = $state<{ key: DictionaryKey; params?: Record<string, string | number> }>({ key: 'map.loading' });
+	const statusText = $derived(formatMessage(status.key, $locale, status.params ?? {}));
 	let mapReady = $state(false);
 	let basemapTheme = $state<LiquidGlassThemeName>('sunlit-aqua');
 	let mapApi = $state<{
@@ -122,9 +125,9 @@
 			if (!res.ok) throw new Error(String(res.status));
 			const data = (await res.json()) as { items?: WaterBody[] };
 			results = data.items ?? [];
-			status = results.length ? `${results.length} sonuç` : 'Sonuç yok';
+			status = results.length ? { key: 'map.resultCount', params: { count: results.length } } : { key: 'map.noResults' };
 		} catch {
-			status = 'Arama yapılamadı';
+			status = { key: 'map.searchFailed' };
 		}
 	}
 
@@ -192,7 +195,7 @@
 					results = list.items ?? [];
 				}
 			} catch {
-				status = 'Veri yüklenemedi';
+				status = { key: 'map.dataFailed' };
 			}
 			if (destroyed || isMapDisposed() || !host || map) return;
 
@@ -265,8 +268,8 @@
 				debugWindow.__hydroAtlasMap = activeMap;
 				let markerLayerFailed = false;
 				const refreshStatus = (): void => {
-					if (markerLayerFailed) status = 'Atlas hazır · nokta katmanı yok';
-					else if (mapReady) status = 'Atlas hazır';
+					if (markerLayerFailed) status = { key: 'map.readyNoPoints' };
+					else if (mapReady) status = { key: 'map.ready' };
 				};
 				map.on('load', () => {
 					if (pendingBasemapTheme) applyBasemap(pendingBasemapTheme);
@@ -296,7 +299,7 @@
 					el.setAttribute('aria-hidden', 'true');
 					el.innerHTML = `<span class="flagship-dot"></span><span class="flagship-label"></span>`;
 					const label = el.querySelector('.flagship-label');
-					if (label) label.textContent = body.name_tr;
+					if (label) label.textContent = waterBodyName(body, $locale);
 					markerEls.push(el);
 					markers.push(new maplibregl.Marker({ element: el }).setLngLat([body.lon, body.lat]).addTo(activeMap));
 				}
@@ -391,7 +394,7 @@
 					console.error('Atlas marker layer failed to mount:', error);
 				}
 			} catch {
-				status = 'Harita başlatılamadı — liste ile devam edebilirsiniz';
+				status = { key: 'map.initFailed' };
 			}
 		})();
 
@@ -421,7 +424,7 @@
 	class="atlas nv-root"
 	class:embedded
 	role={embedded ? 'region' : undefined}
-	aria-label={embedded ? 'Türkiye su atlası haritası' : undefined}
+	aria-label={embedded ? messages['map.regionAria'] : undefined}
 	data-testid="atlas-root"
 	data-embedded={embedded}
 	data-route={embedded ? undefined : 'harita'}
@@ -430,26 +433,26 @@
 	data-zoom={zoom.toFixed(2)}
 	data-map-ready={mapReady}
 >
-	<div bind:this={host} class="map-host" data-testid="map-host" role="region" aria-label="MapLibre Türkiye atlası"></div>
+	<div bind:this={host} class="map-host" data-testid="map-host" role="region" aria-label={messages['map.hostAria']}></div>
 
-	<section class="overlay lg-surface" class:lg-map-rail={!embedded} aria-label="Atlas arama ve filtre">
+	<section class="overlay lg-surface" class:lg-map-rail={!embedded} aria-label={messages['map.overlayAria']}>
 		<span class="sheet-handle lg-sheet-handle-wrap" aria-hidden="true"><span class="lg-sheet-handle"></span></span>
 		<div class="rail-head">
-			<p class="kicker lg-kicker">{embedded ? 'TÜRKİYE HARİTASI' : 'TÜRKİYE · 52 SU KÜTLESİ'}</p>
+			<p class="kicker lg-kicker">{embedded ? messages['map.kickerEmbedded'] : messages['map.kickerFull']}</p>
 			{#if embedded}
-				<h2 class="overlay-title lg-display">Türkiye atlası</h2>
-				<p class="status" role="status">{status} · yakınlık {zoom.toFixed(2)}</p>
+				<h2 class="overlay-title lg-display">{messages['map.titleEmbedded']}</h2>
+				<p class="status" role="status">{formatMessage('map.statusWithZoom', $locale, { status: statusText, zoom: zoom.toFixed(2) })}</p>
 			{:else}
-				<h1 class="lg-display">Türkiye Su Haritası</h1>
-				<p class="map-sub">Bir su kütlesi seçerek bilimsel dosyasını veya ikizini açın.</p>
-				<p class="status" role="status">{status} · yakınlık {zoom.toFixed(2)}</p>
+				<h1 class="lg-display">{messages['map.titleFull']}</h1>
+				<p class="map-sub">{messages['map.sub']}</p>
+				<p class="status" role="status">{formatMessage('map.statusWithZoom', $locale, { status: statusText, zoom: zoom.toFixed(2) })}</p>
 			{/if}
 		</div>
 		{#if !embedded}
-			<nav class="atlas-nav" aria-label="Atlas görünümleri">
-				<a class="lg-pill-glass" href="/ikiz"><Boxes size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen"></span><span>Dijital İkizler</span></a>
-				<a class="lg-pill-glass" href="/atlas"><ChartNoAxesColumn size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen"></span><span>Atlas Özeti</span></a>
-				<a class="lg-pill-glass" href="/karsilastir"><GitCompareArrows size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen"></span><span>Çoklu Göl Karşılaştırması</span></a>
+			<nav class="atlas-nav" aria-label={messages['map.navAria']}>
+				<a class="lg-pill-glass" href="/ikiz"><Boxes size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen"></span><span>{messages['map.navTwins']}</span></a>
+				<a class="lg-pill-glass" href="/atlas"><ChartNoAxesColumn size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen"></span><span>{messages['map.navOverview']}</span></a>
+				<a class="lg-pill-glass" href="/karsilastir"><GitCompareArrows size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen"></span><span>{messages['map.navCompare']}</span></a>
 			</nav>
 		{/if}
 		<form
@@ -460,36 +463,36 @@
 				void search();
 			}}
 		>
-			<label class="sr-only" for="atlas-q">Su kütlesi ara</label>
+			<label class="sr-only" for="atlas-q">{messages['map.searchLabel']}</label>
 			<span class="search-field">
 				<Search size={16} strokeWidth={1.75} aria-hidden="true" />
 				<input
 					id="atlas-q"
 					type="search"
-					placeholder="Göl, baraj veya havza ara…"
+					placeholder={messages['map.searchPlaceholder']}
 					bind:value={query}
 					oninput={queueSearch}
 				/>
 			</span>
-			<label class="sr-only" for="atlas-type">Tür filtresi</label>
+			<label class="sr-only" for="atlas-type">{messages['map.typeLabel']}</label>
 			<select id="atlas-type" bind:value={typeFilter} onchange={() => { pillFilter = typeFilter; void search(); }}>
-				<option value="">Tüm türler</option>
+				<option value="">{messages['map.allTypes']}</option>
 				{#each TYPE_TOKENS as token (token)}
-					<option value={token}>{typeLabel(token)}</option>
+					<option value={token}>{typeLabel(token, $locale)}</option>
 				{/each}
 			</select>
-			<button type="submit" class="lg-pill-primary search-submit" aria-label="Ara">
+			<button type="submit" class="lg-pill-primary search-submit" aria-label={messages['map.searchButton']}>
 				<Search size={14} strokeWidth={2} aria-hidden="true" />
-				<span>Ara</span>
+				<span>{messages['map.searchButton']}</span>
 			</button>
 		</form>
-		<div class="map-filters" role="group" aria-label="Hızlı tür filtresi">
+		<div class="map-filters" role="group" aria-label={messages['map.quickFilterAria']}>
 			<button type="button" class="lg-pill-glass" class:is-active={pillFilter === ''} aria-pressed={pillFilter === ''} onclick={() => void setTypeFilter('')}>
-				<span class="lg-sheen" aria-hidden="true"></span><span>Tümü</span>
+				<span class="lg-sheen" aria-hidden="true"></span><span>{messages['map.all']}</span>
 			</button>
 			{#each TYPE_TOKENS as token (token)}
 				<button type="button" class="lg-pill-glass" class:is-active={pillFilter === token} aria-pressed={pillFilter === token} onclick={() => void setTypeFilter(token)}>
-					<span class="lg-sheen" aria-hidden="true"></span><span>{typeLabel(token)}</span>
+					<span class="lg-sheen" aria-hidden="true"></span><span>{typeLabel(token, $locale)}</span>
 				</button>
 			{/each}
 		</div>
@@ -499,9 +502,9 @@
 					<button type="button" class="result map-row" onclick={() => void dive(body.id)}>
 						<span class="result-name map-row-title">
 							<MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
-							{body.name_tr}
+							{waterBodyName(body, $locale)}
 						</span>
-						<span class="result-meta map-row-sub">{typeLabel(body.type)}{body.basin ? ` · ${body.basin}` : ''}</span>
+						<span class="result-meta map-row-sub">{typeLabel(body.type, $locale)}{body.basin ? ` · ${basinName(body.basin, $locale)}` : ''}</span>
 						<span class="result-arrow" aria-hidden="true"
 							><ArrowUpRight size={14} strokeWidth={1.75} /></span
 						>
@@ -510,10 +513,10 @@
 			{/each}
 		</ul>
 		{#if featured.length}
-			<p class="featured-title lg-kicker">Öne çıkanlar</p>
+			<p class="featured-title lg-kicker">{messages['map.featured']}</p>
 			<ul class="featured-list">
 				{#each featured.slice(0, 6) as body (body.id)}
-					<li><button type="button" class="lg-pill-glass" onclick={() => void dive(body.id)}><span class="lg-sheen" aria-hidden="true"></span><span>{body.name_tr}</span></button></li>
+					<li><button type="button" class="lg-pill-glass" onclick={() => void dive(body.id)}><span class="lg-sheen" aria-hidden="true"></span><span>{waterBodyName(body, $locale)}</span></button></li>
 				{/each}
 			</ul>
 		{/if}
@@ -521,13 +524,13 @@
 
 	{#if !embedded}
 		<div class="map-zoom-stack">
-			<button type="button" class="lg-icon-pill lg-surface" aria-label="Yakınlaştır" onclick={() => mapApi?.zoomIn()}>
+			<button type="button" class="lg-icon-pill lg-surface" aria-label={messages['common.zoomIn']} onclick={() => mapApi?.zoomIn()}>
 				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
 			</button>
-			<button type="button" class="lg-icon-pill lg-surface" aria-label="Uzaklaştır" onclick={() => mapApi?.zoomOut()}>
+			<button type="button" class="lg-icon-pill lg-surface" aria-label={messages['common.zoomOut']} onclick={() => mapApi?.zoomOut()}>
 				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>
 			</button>
-			<button type="button" class="lg-icon-pill lg-surface" aria-label="Görünümü sıfırla" onclick={() => mapApi?.reset()}>
+			<button type="button" class="lg-icon-pill lg-surface" aria-label={messages['common.resetView']} onclick={() => mapApi?.reset()}>
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
 			</button>
 		</div>

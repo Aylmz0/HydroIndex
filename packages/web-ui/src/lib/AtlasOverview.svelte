@@ -9,10 +9,20 @@
 		fetchOverview,
 		propertyLabel,
 		typeLabel,
+		waterBodyName,
+		basinName,
 		type CoverageResponse,
 		type DrawerRequest,
 		type OverviewResponse
 	} from '$lib/data';
+	import {
+		dictionaryFor,
+		formatDecimal,
+		formatInteger,
+		formatMessage,
+		locale,
+		tIn
+	} from '$lib/i18n';
 	import EvidenceDrawer from '$lib/EvidenceDrawer.svelte';
 	import { loadDefaultTwinCatalog, waterBodyDefaultHref } from '$lib/twinRoutes';
 
@@ -23,6 +33,7 @@
 	 * card or heatmap cell opens the provenance drawer with real source rows.
 	 * No value is averaged across sources, and an empty cell stays empty.
 	 */
+	const messages = $derived(dictionaryFor($locale));
 	const GitCompareArrows = DESIGN_ICONS.compare_and_controls.compare;
 	const MapIcon = DESIGN_ICONS.navigation.atlas_map;
 	const Ruler = DESIGN_ICONS.evidence_drawer.depth_ruler;
@@ -68,12 +79,12 @@
 	});
 
 	const fmt = (n: number | null | undefined): string =>
-		n == null ? '—' : n.toLocaleString('tr-TR');
+		n == null ? '—' : formatInteger(n, $locale);
 
 	const fmtDepth = (id: number): string => {
 		const depth = maxDepthById.get(id);
 		if (depth == null || !Number.isFinite(depth)) return '—';
-		return `${depth.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} m`;
+		return `${formatDecimal(depth, $locale, { maximumFractionDigits: 2 })} m`;
 	};
 
 	const yearly = $derived(overview?.yearly_observation_counts ?? []);
@@ -106,7 +117,7 @@
 	const basinRows = $derived.by(() => {
 		const groups = new Map<string, number>();
 		for (const body of coverage?.bodies ?? []) {
-			const key = body.basin?.trim() || 'Havza kaydı yok';
+			const key = body.basin?.trim() ? basinName(body.basin, $locale) : tIn($locale, 'overview.basinMissing');
 			groups.set(key, (groups.get(key) ?? 0) + (body.observation_count ?? 0));
 		}
 		const rows = [...groups.entries()]
@@ -141,71 +152,82 @@
 
 	async function openCell(bodyId: number, bodyName: string, property: string): Promise<void> {
 		const cell = cellMap.get(`${bodyId}:${property}`);
-		const rows = await fetchObservationRows(bodyId, property, 20);
+		const rows = await fetchObservationRows(bodyId, property, 20, $locale);
+		const conflictText = cell
+			? cell.contradiction_groups > 0
+				? formatMessage('overview.cellConflictNote', $locale, { count: cell.contradiction_groups })
+				: tIn($locale, 'overview.cellNoConflict')
+			: '';
+		const note = cell
+			? `${formatMessage('overview.cellNote', $locale, {
+					observations: formatInteger(cell.n, $locale),
+					papers: formatInteger(cell.n_papers, $locale),
+					conflicts: conflictText
+				})}${cell.first_year ? ` · ${cell.first_year}–${cell.last_year ?? '?'}` : ''}. ${tIn($locale, 'overview.cellRowsLimit')}`
+			: tIn($locale, 'overview.cellNoRecord');
 		openDrawer({
 			kind: 'rows',
-			title: `${bodyName} · ${propertyLabel(property)}`,
+			title: `${bodyName} · ${propertyLabel(property, $locale)}`,
 			rows,
-			note: cell
-				? `${cell.n} gözlem satırı · ${cell.n_papers} kaynak · ${
-						cell.contradiction_groups > 0
-							? `${cell.contradiction_groups} çelişki grubu (değerler ayrı satır durur, ortalanmaz)`
-							: 'çelişki grubu yok'
-					}${cell.first_year ? ` · ${cell.first_year}–${cell.last_year ?? '?'}` : ''}. İlk 20 kanıt satırı listelenir.`
-				: 'Bu hücrede kayıt yok.'
+			note
 		});
 	}
 
 	async function openProperty(property: string, n: number, nPapers: number): Promise<void> {
-		const rows = await fetchGlobalEvidence(20, property);
+		const rows = await fetchGlobalEvidence(20, property, $locale);
 		openDrawer({
 			kind: 'rows',
-			title: `${propertyLabel(property)} · atlas geneli`,
+			title: formatMessage('overview.propTitle', $locale, { property: propertyLabel(property, $locale) }),
 			rows,
-			note: `${n} gözlem satırı · ${nPapers} kaynak. İlk 20 kanıt satırı listelenir; değerler ortalanmaz.`
+			note: formatMessage('overview.propNote', $locale, {
+				count: formatInteger(n, $locale),
+				papers: formatInteger(nPapers, $locale)
+			})
 		});
 	}
 </script>
 
 <main class="overview nv-root lg-page" data-testid="atlas-overview">
 	<header class="atlas-head masthead">
-		<p class="lg-kicker">KORPUS ÖZETİ · KANIT KAPSAMASI</p>
-		<h1 class="lg-display">Atlas Özeti</h1>
+		<p class="lg-kicker">{messages['overview.kicker']}</p>
+		<h1 class="lg-display">{messages['overview.title']}</h1>
 		<p class="lede">
-			Tüm su kütleleri, kaynak makaleler ve çelişki grupları tek bir simetrik bakışta. Eksik veri asla tamamlanmaz.
+			{messages['overview.lede']}
 		</p>
-		<nav class="nav" aria-label="Atlas gezinme">
-			<a class="lg-pill-glass" href="/ikiz"><Boxes size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>Dijital İkizler</span></a>
-			<a class="lg-pill-glass" href="/harita"><MapIcon size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>Harita</span></a>
-			<a class="lg-pill-glass" href="/karsilastir"><GitCompareArrows size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>Çoklu Göl Karşılaştırması</span></a>
+		<nav class="nav" aria-label={messages['overview.navAria']}>
+			<a class="lg-pill-glass" href="/ikiz"><Boxes size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>{messages['map.navTwins']}</span></a>
+			<a class="lg-pill-glass" href="/harita"><MapIcon size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>{messages['nav.map']}</span></a>
+			<a class="lg-pill-glass" href="/karsilastir"><GitCompareArrows size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>{messages['map.navCompare']}</span></a>
 		</nav>
 	</header>
 
 	{#if loading}
-		<p role="status" class="state">Atlas özeti yükleniyor…</p>
+		<p role="status" class="state">{messages['overview.loading']}</p>
 	{:else if failed}
-		<p role="alert" class="state">Atlas özeti yüklenemedi. Sayfayı yenilemeyi deneyin.</p>
+		<p role="alert" class="state">{messages['overview.failed']}</p>
 	{:else if overview}
 		<section aria-labelledby="kpi-h">
-			<h2 id="kpi-h" class="sr-only">Göstergeler</h2>
+			<h2 id="kpi-h" class="sr-only">{messages['overview.kpiAria']}</h2>
 			<div class="kpis">
 				<button
 					type="button"
 					class="lg-kpi-card lg-surface kpi"
 					data-testid="kpi-observations"
 					onclick={async () => {
-						const rows = await fetchGlobalEvidence(20);
+						const rows = await fetchGlobalEvidence(20, '', $locale);
 						openDrawer({
 							kind: 'rows',
-							title: 'Tüm gözlemler · kanıt satırları',
+							title: messages['overview.observationsTitle'],
 							rows,
-							note: `${fmt(overview?.counts?.observations)} gözlem satırı. Değerler ortalanmaz; her satır tek makale kanıtıdır. İlk 20 kaynak satırı listelenir.`
+							note: formatMessage('overview.observationsNote', $locale, {
+								count: fmt(overview?.counts?.observations)
+							})
 						});
 					}}
 				>
 					<span class="lg-sheen" aria-hidden="true"></span>
 					<span class="lg-kpi-label kpi-label"
-						><Activity size={14} strokeWidth={1.75} aria-hidden="true" />Gözlem Satırı</span
+						><Activity size={14} strokeWidth={1.75} aria-hidden="true" />{messages['overview.observationsLabel']}</span
 					>
 					<span class="lg-kpi-value kpi-value tabular" data-testid="kpi-observations-value"
 						>{fmt(overview?.counts?.observations)}</span
@@ -215,12 +237,12 @@
 							<polyline points={spark.points} />
 						</svg>
 						<span class="lg-kpi-note kpi-note tabular"
-							>{spark.first}–{spark.last} · yıllık tepe {fmt(spark.peak)}</span
+							>{formatMessage('overview.yearlyPeak', $locale, { from: spark.first, to: spark.last, peak: fmt(spark.peak) })}</span
 						>
 					{:else}
-						<span class="lg-kpi-note kpi-note">yıllık seri için yeterli tarihli satır yok</span>
+						<span class="lg-kpi-note kpi-note">{messages['overview.noYearlySeries']}</span>
 					{/if}
-					<span class="kpi-cta">Kanıt satırlarını aç →</span>
+					<span class="kpi-cta">{messages['overview.openEvidenceRows']}</span>
 				</button>
 
 				<button
@@ -228,20 +250,21 @@
 					class="lg-kpi-card lg-surface kpi"
 					data-testid="kpi-dated"
 					onclick={async () => {
-						const rows = await fetchGlobalEvidence(20);
+						const rows = await fetchGlobalEvidence(20, '', $locale);
 						openDrawer({
 							kind: 'rows',
-							title: 'Tarihli gözlemler · kanıt satırları',
+							title: messages['overview.datedTitle'],
 							rows,
-							note: `${fmt(overview?.counts?.dated_observations)} tarihli satır (${fmt(
-								overview?.counts?.observations
-							)} toplam). İlk 20 kaynak satırı; tarihsiz satırlar yıl uydurularak gösterilmez.`
+							note: formatMessage('overview.datedNote', $locale, {
+								dated: fmt(overview?.counts?.dated_observations),
+								total: fmt(overview?.counts?.observations)
+							})
 						});
 					}}
 				>
 					<span class="lg-sheen" aria-hidden="true"></span>
 					<span class="lg-kpi-label kpi-label"
-						><Ruler size={14} strokeWidth={1.75} aria-hidden="true" />Tarihli Gözlem</span
+						><Ruler size={14} strokeWidth={1.75} aria-hidden="true" />{messages['overview.datedLabel']}</span
 					>
 					<span class="lg-kpi-value kpi-value tabular">{fmt(overview?.counts?.dated_observations)}</span>
 					<span class="coverage-bar" aria-hidden="true">
@@ -255,13 +278,15 @@
 						></span>
 					</span>
 					<span class="lg-kpi-note kpi-note tabular"
-						>{(
-							((overview?.counts?.dated_observations ?? 0) /
-								Math.max(1, overview?.counts?.observations ?? 1)) *
-							100
-						).toFixed(0)}% kapsama</span
+						>{formatMessage('overview.coverage', $locale, {
+							percent: (
+								((overview?.counts?.dated_observations ?? 0) /
+									Math.max(1, overview?.counts?.observations ?? 1)) *
+								100
+							).toFixed(0)
+						})}</span>
 					>
-					<span class="kpi-cta">Kanıt satırlarını aç →</span>
+					<span class="kpi-cta">{messages['overview.openEvidenceRows']}</span>
 				</button>
 
 				<button
@@ -269,27 +294,26 @@
 					class="lg-kpi-card lg-surface kpi"
 					data-testid="kpi-contradictions"
 					onclick={async () => {
-						const rows = await fetchGlobalEvidence(20);
+						const rows = await fetchGlobalEvidence(20, '', $locale);
 						openDrawer({
 							kind: 'rows',
-							title: 'Çelişki grupları',
+							title: messages['overview.conflictsTitle'],
 							rows,
-							note: `${fmt(
-								overview?.counts?.contradiction_groups
-							)} grup aynı su kütlesi + özellik + birim + zamanda birden fazla farklı değer taşır. Değerler ortalanmaz; aşağıda örnek kaynak satırları vardır.`
+							note: formatMessage('overview.conflictsNote', $locale, {
+								count: fmt(overview?.counts?.contradiction_groups)
+							})
 						});
 					}}
 				>
 					<span class="lg-sheen" aria-hidden="true"></span>
 					<span class="lg-kpi-label kpi-label"
-						><TriangleExclamationPoint size={14} strokeWidth={1.75} aria-hidden="true" />Çelişki
-						Grubu</span
+						><TriangleExclamationPoint size={14} strokeWidth={1.75} aria-hidden="true" />{messages['overview.conflictsLabel']}</span
 					>
 					<span class="lg-kpi-value kpi-value tabular conflict"
 						>{fmt(overview?.counts?.contradiction_groups)}</span
 					>
-					<span class="lg-kpi-note kpi-note">aynı varlık + özellik + birim + zamanda farklı değer</span>
-					<span class="kpi-cta">Örnek kanıt satırlarını aç →</span>
+					<span class="lg-kpi-note kpi-note">{messages['overview.conflictNote']}</span>
+					<span class="kpi-cta">{messages['overview.openConflictRows']}</span>
 				</button>
 
 				<button
@@ -297,39 +321,39 @@
 					class="lg-kpi-card lg-surface kpi"
 					data-testid="kpi-bodies"
 					onclick={async () => {
-						const rows = await fetchGlobalEvidence(20);
+						const rows = await fetchGlobalEvidence(20, '', $locale);
 						openDrawer({
 							kind: 'rows',
-							title: 'Su kütleleri ve makaleler',
+							title: messages['overview.bodiesTitle'],
 							rows,
-							note: `${fmt(overview?.counts?.water_bodies)} su kütlesi · ${fmt(
-								overview?.counts?.articles
-							)} makale · ${fmt(
-								overview?.counts?.regulatory_limits
-							)} düzenleyici sınır satırı. Aşağıda gözlem kaynaklarının ilk 20 satırı vardır.`
+							note: formatMessage('overview.bodiesNote', $locale, {
+								bodies: fmt(overview?.counts?.water_bodies),
+								articles: fmt(overview?.counts?.articles),
+								limits: fmt(overview?.counts?.regulatory_limits)
+							})
 						});
 					}}
 				>
 					<span class="lg-sheen" aria-hidden="true"></span>
 					<span class="lg-kpi-label kpi-label"
-						><Layers size={14} strokeWidth={1.75} aria-hidden="true" />Su Kütlesi · Makale</span
+						><Layers size={14} strokeWidth={1.75} aria-hidden="true" />{messages['overview.bodiesLabel']}</span
 					>
 					<span class="lg-kpi-value kpi-value tabular"
 						>{fmt(overview?.counts?.water_bodies)} <span class="slash">/</span>
 						{fmt(overview?.counts?.articles)}</span
 					>
 					<span class="lg-kpi-note kpi-note tabular"
-						>{fmt(overview?.counts?.regulatory_limits)} düzenleyici sınır · her biri sayfa kanıtlı</span
+						>{formatMessage('overview.regulatoryNote', $locale, { count: fmt(overview?.counts?.regulatory_limits) })}</span
 					>
-					<span class="kpi-cta">Kaynak satırlarını aç →</span>
+					<span class="kpi-cta">{messages['overview.openSourceRows']}</span>
 				</button>
 			</div>
 		</section>
 
-		<section class="atlas-split" aria-label="Havza dağılımı ve öne çıkan su kütleleri">
+		<section class="atlas-split" aria-label={messages['overview.splitAria']}>
 			<article class="panel lg-surface">
-				<h2>Havza Dağılımı</h2>
-				<p class="panel-sub">En yüksek doğrulanmış gözlem yoğunluğuna sahip 6 ana havza.</p>
+				<h2>{messages['overview.basinTitle']}</h2>
+				<p class="panel-sub">{messages['overview.basinSub']}</p>
 				<div class="basin-list">
 					{#each basinRows as row (row.name)}
 						<div class="basin-row">
@@ -338,32 +362,32 @@
 							<span class="lg-mono basin-count">{fmt(row.count)}</span>
 						</div>
 					{:else}
-						<p class="state">Havza dağılımı için yeterli gözlem yok.</p>
+						<p class="state">{messages['overview.basinEmpty']}</p>
 					{/each}
 				</div>
 			</article>
 			<article class="panel lg-surface">
-				<h2>Öne Çıkan Su Kütleleri</h2>
+				<h2>{messages['overview.flagshipTitle']}</h2>
 				<div class="table-wrap">
 					<table class="lg-table">
 						<thead>
-							<tr><th>Su Kütlesi</th><th>Tür</th><th>Derinlik</th><th>Ölçüm</th><th>Durum</th><th></th></tr>
+							<tr><th>{messages['overview.colBody']}</th><th>{messages['overview.colType']}</th><th>{messages['overview.colDepth']}</th><th>{messages['overview.colObservations']}</th><th>{messages['overview.colStatus']}</th><th></th></tr>
 						</thead>
 						<tbody>
 							{#each flagshipRows as body (body.id)}
 								<tr>
-									<td><strong class="cell-strong">{body.name_tr}</strong></td>
-									<td>{typeLabel(body.type)}</td>
+									<td><strong class="cell-strong">{waterBodyName(body, $locale)}</strong></td>
+									<td>{typeLabel(body.type, $locale)}</td>
 									<td class="lg-mono" data-testid="atlas-flagship-depth-{body.id}">{fmtDepth(body.id)}</td>
 									<td class="lg-mono">{fmt(body.observation_count ?? 0)}</td>
 									<td>
 										{#if body.conflicts > 0}
-											<span class="lg-badge lg-badge--con">Çelişki</span>
+											<span class="lg-badge lg-badge--con">{messages['common.conflict']}</span>
 										{:else}
-											<span class="lg-badge lg-badge--obs">Gözlem</span>
+											<span class="lg-badge lg-badge--obs">{messages['common.observationBadge']}</span>
 										{/if}
 									</td>
-									<td><a class="lg-pill-glass quick-link" href={waterBodyDefaultHref(body.id, twinIds)}><span class="lg-sheen" aria-hidden="true"></span><span>İncele</span></a></td>
+									<td><a class="lg-pill-glass quick-link" href={waterBodyDefaultHref(body.id, twinIds)}><span class="lg-sheen" aria-hidden="true"></span><span>{messages['overview.inspect']}</span></a></td>
 								</tr>
 							{/each}
 						</tbody>
@@ -373,21 +397,19 @@
 		</section>
 
 		<section aria-labelledby="cov-h" class="block">
-			<h2 id="cov-h">Veri Kapsama ve Kaynak Yoğunluğu Matrisi</h2>
+			<h2 id="cov-h">{messages['overview.coverageTitle']}</h2>
 			<p class="lede small">
-				Hücre rengi gözlem satırı sayısıdır (koyu = yoğun); hücredeki sayı gözlem ve kaynak
-				sayısıdır. Turuncu işaret çelişki grubudur. Sayıya tıklamak kaynak satırlarını açar.
-				Boş hücre "kanıt yok" demektir; değer üretilmez.
+				{messages['overview.coverageLede']}
 			</p>
 			{#if coverage && coverage.bodies && coverage.bodies.length}
 				<div class="matrix-wrap">
 					<table class="matrix">
-						<caption class="sr-only">Su kütlesi × parametre kapsama matrisi</caption>
+						<caption class="sr-only">{messages['overview.coverageCaption']}</caption>
 						<thead>
 							<tr>
-								<th scope="col">Su kütlesi</th>
+								<th scope="col">{messages['overview.colBody']}</th>
 								{#each coverage.properties ?? [] as prop (prop)}
-									<th scope="col">{propertyLabel(prop)}</th>
+									<th scope="col">{propertyLabel(prop, $locale)}</th>
 								{/each}
 							</tr>
 						</thead>
@@ -395,8 +417,8 @@
 							{#each coverage.bodies as body (body.id)}
 								<tr>
 									<th scope="row">
-										<a href={waterBodyDefaultHref(body.id, twinIds)}>{body.name_tr}</a>
-										<span class="note tabular">{fmt(body.observation_count)} satır</span>
+										<a href={waterBodyDefaultHref(body.id, twinIds)}>{waterBodyName(body, $locale)}</a>
+										<span class="note tabular">{formatMessage('common.rowMany', $locale, { count: fmt(body.observation_count) })}</span>
 									</th>
 									{#each coverage.properties ?? [] as prop (prop)}
 										{@const cell = cellMap.get(`${body.id}:${prop}`)}
@@ -408,11 +430,11 @@
 													class:deep={deep(cell.n)}
 													data-testid="coverage-cell-{body.id}-{prop}"
 													style="background:{heat(cell.n)}"
-													aria-label="{body.name_tr} {propertyLabel(prop)}: {cell.n} gözlem, {cell.n_papers} kaynak{cell.contradiction_groups > 0 ? `, ${cell.contradiction_groups} çelişki grubu` : ''}: kanıtı aç"
-													onclick={() => void openCell(body.id, body.name_tr, prop)}
+													aria-label={formatMessage('overview.cellAria', $locale, { body: waterBodyName(body, $locale), property: propertyLabel(prop, $locale), observations: cell.n, papers: cell.n_papers, conflicts: cell.contradiction_groups > 0 ? formatMessage('overview.cellConflictSuffix', $locale, { count: cell.contradiction_groups }) : '' })}
+													onclick={() => void openCell(body.id, waterBodyName(body, $locale), prop)}
 												>
 													<span class="tabular">{cell.n}</span>
-													<span class="cell-sub tabular">{cell.n_papers} kaynak</span>
+													<span class="cell-sub tabular">{formatMessage('overview.cellSub', $locale, { count: formatInteger(cell.n_papers, $locale) })}</span>
 													{#if cell.contradiction_groups > 0}
 														<span class="conflict-badge" aria-hidden="true"
 															><TriangleExclamationPoint size={11} strokeWidth={2} />{cell.contradiction_groups}</span
@@ -420,7 +442,7 @@
 													{/if}
 												</button>
 											{:else}
-												<span class="cell empty-cell" aria-label="{body.name_tr} {propertyLabel(prop)}: kanıt yok">—</span>
+												<span class="cell empty-cell" aria-label={formatMessage('overview.cellEmptyAria', $locale, { body: waterBodyName(body, $locale), property: propertyLabel(prop, $locale) })}>—</span>
 											{/if}
 										</td>
 									{/each}
@@ -430,12 +452,12 @@
 					</table>
 				</div>
 			{:else}
-				<p class="state">Kapsama matrisi için gözlem satırı kayıtta yok.</p>
+				<p class="state">{messages['overview.coverageEmpty']}</p>
 			{/if}
 		</section>
 
 		<section aria-labelledby="prop-h" class="block">
-			<h2 id="prop-h">En Çok Ölçülen Parametreler</h2>
+			<h2 id="prop-h">{messages['overview.propsTitle']}</h2>
 			{#if (overview.by_property ?? []).length}
 				<ul class="prop-list">
 					{#each overview.by_property ?? [] as p (p.property_key)}
@@ -443,31 +465,29 @@
 							<button
 								type="button"
 								class="prop-row"
-								aria-label="{propertyLabel(p.property_key)}: {p.n} gözlem, {p.n_papers} kaynak: kanıtları aç"
+								aria-label={formatMessage('overview.propAria', $locale, { property: propertyLabel(p.property_key, $locale), observations: p.n, papers: p.n_papers })}
 								onclick={() => void openProperty(p.property_key, p.n, p.n_papers)}
 							>
-								<span class="prop-name">{propertyLabel(p.property_key)}</span>
+								<span class="prop-name">{propertyLabel(p.property_key, $locale)}</span>
 								<span class="prop-bar" aria-hidden="true">
 									<span style="width:{((p.n / maxPropertyCount) * 100).toFixed(1)}%"></span>
 								</span>
-								<span class="prop-count tabular">{fmt(p.n)} satır · {fmt(p.n_papers)} kaynak</span>
+								<span class="prop-count tabular">{formatMessage('overview.propCount', $locale, { rows: fmt(p.n), papers: fmt(p.n_papers) })}</span>
 							</button>
 						</li>
 					{/each}
 				</ul>
 			{:else}
-				<p class="state">Parametre dağılımı için yeterli gözlem yok.</p>
+				<p class="state">{messages['overview.propsEmpty']}</p>
 			{/if}
 		</section>
 
 		<section aria-labelledby="cmp-h" class="block">
-			<h2 id="cmp-h">Hızlı Karşılaştırma Girişi</h2>
+			<h2 id="cmp-h">{messages['overview.compareTitle']}</h2>
 			<p class="lede small">
-				Karşılaştırmak için 2–6 su kütlesi seçin; seçim çoklu göl karşılaştırma görünümüne
-				taşınır. Orada aralıklar, kaynak sayıları ve çelişki rozetleri yan yana gelir; değerler
-				ortalanmaz.
+				{messages['overview.compareLede']}
 			</p>
-			<ul class="pick-list" aria-label="Karşılaştırma için su kütlesi seç">
+			<ul class="pick-list" aria-label={messages['overview.pickAria']}>
 				{#each (coverage?.bodies ?? []).slice(0, 12) as body (body.id)}
 					<li>
 						<label class="pick" class:on={selected.includes(body.id)}>
@@ -476,8 +496,8 @@
 								checked={selected.includes(body.id)}
 								onchange={() => toggleBody(body.id)}
 							/>
-							<span>{body.name_tr}</span>
-							<span class="note tabular">{fmt(body.observation_count)} satır</span>
+							<span>{waterBodyName(body, $locale)}</span>
+							<span class="note tabular">{formatMessage('common.rowMany', $locale, { count: fmt(body.observation_count) })}</span>
 						</label>
 					</li>
 				{/each}
@@ -491,13 +511,13 @@
 					onclick={(e) => {
 						if (selected.length < 2) e.preventDefault();
 					}}
-					>Karşılaştırmaya git ({selected.length} seçili)</a
+					>{formatMessage('overview.goCompare', $locale, { count: selected.length })}</a
 				>
-				<a href="/karsilastir">Tüm karşılaştırma görünümü</a>
+				<a href="/karsilastir">{messages['overview.allCompare']}</a>
 			</p>
 		</section>
 	{:else}
-		<p class="state">Atlas özeti için kayıt yok.</p>
+		<p class="state">{messages['overview.empty']}</p>
 	{/if}
 
 	<EvidenceDrawer request={drawerRequest} onClose={() => (drawerRequest = null)} />

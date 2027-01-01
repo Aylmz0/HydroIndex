@@ -8,10 +8,18 @@
 		fetchObservationRows,
 		propertyLabel,
 		TREND_PROPERTIES,
+		waterBodyName,
 		type AtlasCompareResponse,
 		type CoverageResponse,
 		type DrawerRequest
 	} from '$lib/data';
+	import {
+		dictionaryFor,
+		formatDecimal,
+		formatInteger,
+		formatMessage,
+		locale
+	} from '$lib/i18n';
 	import EvidenceDrawer from '$lib/EvidenceDrawer.svelte';
 	import { buildCompareQuery, parseIdList, queryParam } from '$lib/ux';
 	import { loadTwinIdSet, waterBodyDefaultHref } from '$lib/twinRoutes';
@@ -24,6 +32,7 @@
 	 * The whole view is bookmarkable: `?ids=…&prop=…` mirrors the selection
 	 * and the active parameter.
 	 */
+	const messages = $derived(dictionaryFor($locale));
 	const MapIcon = DESIGN_ICONS.navigation.atlas_map;
 	const Sparkles = DESIGN_ICONS.evidence_drawer.sparkles_highlight;
 	const TriangleExclamationPoint = DESIGN_ICONS.evidence_drawer.contradiction;
@@ -120,10 +129,18 @@
 	}
 
 	const fmt = (n: number | null | undefined): string =>
-		n == null ? '—' : Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+		n == null
+			? '—'
+			: Number.isInteger(n)
+				? formatInteger(n, $locale)
+				: formatDecimal(n, $locale, { maximumFractionDigits: 2 });
 
-	const bodyName = (id: number): string =>
-		coverage?.bodies?.find((b) => b.id === id)?.name_tr ?? `Su kütlesi ${id}`;
+	const bodyName = (id: number): string => {
+		const body = coverage?.bodies?.find((b) => b.id === id);
+		return body
+			? waterBodyName(body, $locale)
+			: formatMessage('lake.waterBodyFallback', $locale, { id });
+	};
 
 	const current = $derived(byProp[property] ?? null);
 	const currentBodies = $derived(current?.bodies ?? []);
@@ -199,10 +216,10 @@
 		note: string,
 		titlePrefix = ''
 	): Promise<void> {
-		const rows = await fetchObservationRows(bodyId, prop, 20);
+		const rows = await fetchObservationRows(bodyId, prop, 20, $locale);
 		openDrawer({
 			kind: 'rows',
-			title: `${titlePrefix}${bodyName(bodyId)} · ${propertyLabel(prop)}`,
+			title: `${titlePrefix}${bodyName(bodyId)} · ${propertyLabel(prop, $locale)}`,
 			rows,
 			note
 		});
@@ -211,27 +228,27 @@
 
 <main class="compare nv-root lg-page" data-testid="atlas-compare">
 	<header class="cmp-head masthead">
-		<p class="lg-kicker">ÇOKLU GÖL KARŞILAŞTIRMASI</p>
-		<h1 class="lg-display">Yan Yana Kanıtlı Karşılaştırma</h1>
+		<p class="lg-kicker">{messages['compare.kicker']}</p>
+		<h1 class="lg-display">{messages['compare.title']}</h1>
 		<p class="lede">
-			Kaynak aralıkları (min–maks) ayrı gösterilir; ortalama hesaplanmaz, eksik parametreler boş bırakılır.
+			{messages['compare.lede']}
 		</p>
-		<nav class="nav" aria-label="Atlas gezinme">
-			<a class="lg-pill-glass" href="/ikiz"><Boxes size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>Dijital İkizler</span></a>
-			<a class="lg-pill-glass" href="/harita"><MapIcon size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>Harita</span></a>
-			<a class="lg-pill-glass" href="/atlas"><ChartNoAxesColumn size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>Atlas Özeti</span></a>
+		<nav class="nav" aria-label={messages['compare.navAria']}>
+			<a class="lg-pill-glass" href="/ikiz"><Boxes size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>{messages['map.navTwins']}</span></a>
+			<a class="lg-pill-glass" href="/harita"><MapIcon size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>{messages['nav.map']}</span></a>
+			<a class="lg-pill-glass" href="/atlas"><ChartNoAxesColumn size={14} strokeWidth={1.75} aria-hidden="true" /><span class="lg-sheen" aria-hidden="true"></span><span>{messages['map.navOverview']}</span></a>
 		</nav>
 	</header>
 
 	{#if loading}
-		<p role="status" class="state">Karşılaştırma verisi yükleniyor…</p>
+		<p role="status" class="state">{messages['compare.loading']}</p>
 	{:else if failed}
-		<p role="alert" class="state">Karşılaştırma verisi yüklenemedi. Sayfayı yenilemeyi deneyin.</p>
+		<p role="alert" class="state">{messages['compare.failed']}</p>
 	{:else}
 		<section aria-labelledby="pick-h" class="cmp-selector lg-surface">
-			<h2 id="pick-h" class="sr-only">Göller</h2>
-			<p class="lede small sr-only">2–6 su kütlesi seçin. Seçim değiştikçe tüm parametreler yeniden sorgulanır (sınırlı).</p>
-			<ul class="pick-list" aria-label="Karşılaştırılacak göller">
+			<h2 id="pick-h" class="sr-only">{messages['compare.pickTitle']}</h2>
+			<p class="lede small sr-only">{messages['compare.pickLede']}</p>
+			<ul class="pick-list" aria-label={messages['compare.pickAria']}>
 				{#each (coverage?.bodies ?? []).slice(0, 6) as body (body.id)}
 					<li>
 						<button
@@ -243,69 +260,71 @@
 							data-testid="compare-body-{body.id}"
 							onclick={() => toggleBody(body.id)}
 						>
-							<span>{body.name_tr}</span>
-							<span class="note tabular">{body.observation_count ?? 0} satır</span>
+							<span>{waterBodyName(body, $locale)}</span>
+							<span class="note tabular">{formatMessage('common.rowMany', $locale, { count: formatInteger(body.observation_count ?? 0, $locale) })}</span>
 						</button>
 					</li>
 				{/each}
 			</ul>
 			{#if selectedIds.length < 2}
-				<p class="state" data-testid="compare-min-note">Karşılaştırma için en az iki su kütlesi seçin.</p>
+				<p class="state" data-testid="compare-min-note">{messages['compare.minNote']}</p>
 			{/if}
 		</section>
 
 		<section aria-labelledby="param-h" class="param-row">
-			<h2 id="param-h" class="sr-only">Parametre</h2>
-			<label class="sr-only" for="compute-property">Parametre seçimi</label>
+			<h2 id="param-h" class="sr-only">{messages['compare.paramTitle']}</h2>
+			<label class="sr-only" for="compute-property">{messages['compare.paramLabel']}</label>
 			<select id="compute-property" bind:value={property} data-testid="compare-property-select">
 				{#each TREND_PROPERTIES as p (p)}
-					<option value={p}>{propertyLabel(p)}</option>
+					<option value={p}>{propertyLabel(p, $locale)}</option>
 				{/each}
 			</select>
 		</section>
 
 		{#if selectedIds.length >= 2}
 			<section aria-labelledby="range-h" class="range-section">
-				<h2 id="range-h" class="range-heading">{propertyLabel(property)} · Kaynak Aralıkları ve Yıllık Sayım</h2>
+				<h2 id="range-h" class="range-heading">{formatMessage('compare.rangeHeading', $locale, { property: propertyLabel(property, $locale) })}</h2>
 				{#if compareLoading}
-					<p role="status">Aralıklar yükleniyor…</p>
+					<p role="status">{messages['compare.rangesLoading']}</p>
 				{:else if currentBodies.length === 0}
-					<p class="state" data-testid="compare-empty">Seçili göller için karşılaştırma verisi kayıtta yok.</p>
+					<p class="state" data-testid="compare-empty">{messages['compare.empty']}</p>
 				{:else}
 					<p class="lede small">
-						Çubuk, her gölün kaynak satırlarının min–maks aralığıdır; aynı birimdeki seçili
-						göllere göre normalize edilir. Ortalama veya "en iyi değer" yoktur. Kıvılcım yıllık
-						gözlem <em>sayısıdır</em>, değer değildir.
+						{messages['compare.rangeLede']}
 					</p>
 					<ul class="range-list">
 						{#each currentBodies as b (b.id)}
 							<li class="range-card lg-glass-card lg-surface cmp-card" data-testid="compare-body-{b.id}">
 								<div class="range-head">
-									<a class="lake-link" href={waterBodyDefaultHref(b.id, twinIds)}>{b.name_tr}</a>
+									<a class="lake-link" href={waterBodyDefaultHref(b.id, twinIds)}>{bodyName(b.id)}</a>
 									{#if b.yearly_counts.length >= 2}
 										<svg class="spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">
 											<polyline points={sparkPoints(b.yearly_counts) ?? ''} />
 										</svg>
 										<span class="note tabular spark-note"
 											>{b.yearly_counts[0].year}–{b.yearly_counts[b.yearly_counts.length - 1].year}
-											· gözlem sayısı</span
+											· {messages['compare.observationCountNote']}</span
 										>
 									{:else}
-										<span class="note">yıllık seri için yeterli tarihli satır yok</span>
+										<span class="note">{messages['compare.noDatedSeries']}</span>
 									{/if}
 								</div>
 								{#if b.facets.length === 0}
 									<p class="empty-line" data-testid="compare-empty-{b.id}">
-										Bu göl için {propertyLabel(property)} parametresinde kanıt satırı kayıtta yok.
+										{formatMessage('compare.noFacet', $locale, { property: propertyLabel(property, $locale) })}
 									</p>
 								{:else}
 									<ul class="facets">
 										{#each b.facets as f (f.unit_si)}
 											<li class="facet">
 												<div class="facet-meta">
-													<span class="tabular strong">{fmt(f.min_value)}–{fmt(f.max_value)} {f.unit_si || 'birimsiz'}</span>
+													<span class="tabular strong">{fmt(f.min_value)}–{fmt(f.max_value)} {f.unit_si || messages['common.unitless']}</span>
 													<span class="note tabular"
-														>{f.n} gözlem · {f.n_papers} kaynak · {f.n_distinct_values} farklı değer
+														>{formatMessage('compare.facetMeta', $locale, {
+															observations: formatInteger(f.n, $locale),
+															papers: formatInteger(f.n_papers, $locale),
+															values: formatInteger(f.n_distinct_values, $locale)
+														})}
 														{f.first_year ? ` · ${f.first_year}–${f.last_year ?? '?'}` : ''}</span
 													>
 													{#if f.contradiction_groups > 0}
@@ -313,32 +332,32 @@
 															type="button"
 															class="badge conflict"
 															data-testid="compare-conflict-{b.id}-{f.unit_si || 'none'}"
-															aria-label="{b.name_tr} {propertyLabel(property)}: {f.contradiction_groups} çelişki grubu: kanıt satırlarını aç"
+															aria-label={formatMessage('compare.conflictAria', $locale, { body: waterBodyName(b, $locale), property: propertyLabel(property, $locale), count: f.contradiction_groups })}
 															onclick={() =>
 																void openRows(
 																	b.id,
 																	property,
-																	`${f.contradiction_groups} çelişki grubu: aynı su kütlesi + özellik + birim + zamanda birden fazla farklı değer. Değerler ortalanmaz; ilk 20 kaynak satırı listelenir.`,
-																	'Çelişki · '
+																	formatMessage('compare.conflictNote', $locale, { count: f.contradiction_groups }),
+																	messages['compare.conflictPrefix']
 																)}
 														>
 															<TriangleExclamationPoint size={12} strokeWidth={2} aria-hidden="true" />
-															{f.contradiction_groups} çelişki
+															{formatMessage('compare.conflictCount', $locale, { count: f.contradiction_groups })}
 														</button>
 													{:else}
-														<span class="badge">çelişki yok</span>
+														<span class="badge">{messages['compare.noConflict']}</span>
 													{/if}
 												</div>
 												<button
 													type="button"
 													class="range-track"
 													data-testid="compare-range-{b.id}-{f.unit_si || 'none'}"
-													aria-label="{b.name_tr} {propertyLabel(property)} {fmt(f.min_value)}–{fmt(f.max_value)} {f.unit_si}: {f.n} gözlem, {f.n_papers} kaynak: kanıt satırlarını aç"
+													aria-label={formatMessage('compare.rangeAria', $locale, { body: waterBodyName(b, $locale), property: propertyLabel(property, $locale), min: fmt(f.min_value), max: fmt(f.max_value), unit: f.unit_si, observations: f.n, papers: f.n_papers })}
 													onclick={() =>
 														void openRows(
 															b.id,
 															property,
-															`${f.n} gözlem satırı · ${f.n_papers} kaynak · aralık ${fmt(f.min_value)}–${fmt(f.max_value)} ${f.unit_si}. Değerler ortalanmaz; ilk 20 kaynak satırı listelenir.`
+															formatMessage('compare.rangeNote', $locale, { observations: f.n, papers: f.n_papers, min: fmt(f.min_value), max: fmt(f.max_value), unit: f.unit_si })
 														)}
 												>
 													<span
@@ -361,20 +380,18 @@
 			</section>
 
 			<section aria-labelledby="matrix-h" class="cmp-matrix lg-surface">
-				<h2 id="matrix-h">Parametre Karşılaştırma Matrisi</h2>
+				<h2 id="matrix-h">{messages['compare.matrixTitle']}</h2>
 				<p class="lede small">
-					Her hücrede çubuk uzunluğu gözlem sayısının seçili göller arasındaki en yüksek değere
-					oranıdır; yanındaki sayı kaynak sayısıdır. Turuncu rozet çelişki grubunu gösterir.
-					Hücreye tıklamak o gölün kaynak satırlarını açar.
+					{messages['compare.matrixLede']}
 				</p>
 				<div class="matrix-wrap">
 					<table class="matrix">
-						<caption class="sr-only">Seçili göller için parametre gösterge ve kapsama matrisi</caption>
+						<caption class="sr-only">{messages['compare.matrixCaption']}</caption>
 						<thead>
 							<tr>
-								<th scope="col">Su kütlesi</th>
+								<th scope="col">{messages['compare.colBody']}</th>
 								{#each TREND_PROPERTIES as p (p)}
-									<th scope="col">{propertyLabel(p)}</th>
+									<th scope="col">{propertyLabel(p, $locale)}</th>
 								{/each}
 							</tr>
 						</thead>
@@ -390,12 +407,12 @@
 													type="button"
 													class="ind-cell"
 													data-testid="compare-cell-{id}-{p}"
-													aria-label="{bodyName(id)} {propertyLabel(p)}: {cell.n} gözlem, {cell.papers} kaynak{cell.conflicts > 0 ? `, ${cell.conflicts} çelişki grubu` : ''}: kanıtı aç"
+													aria-label={formatMessage('compare.cellAria', $locale, { body: bodyName(id), property: propertyLabel(p, $locale), observations: cell.n, papers: cell.papers, conflicts: cell.conflicts > 0 ? formatMessage('compare.cellConflictSuffix', $locale, { count: cell.conflicts }) : '' })}
 													onclick={() =>
 														void openRows(
 															id,
 															p,
-															`${cell.n} gözlem satırı · ${cell.papers} kaynak${cell.conflicts > 0 ? ` · ${cell.conflicts} çelişki grubu (ayrı satır durur)` : ''}. İlk 20 kaynak satırı listelenir.`
+															formatMessage('compare.cellNote', $locale, { observations: cell.n, papers: cell.papers, conflicts: cell.conflicts > 0 ? formatMessage('compare.cellConflictNote', $locale, { count: cell.conflicts }) : '' })
 														)}
 												>
 													<span class="ind-bar" aria-hidden="true">
@@ -409,7 +426,7 @@
 													{/if}
 												</button>
 											{:else}
-												<span class="empty-cell" aria-label="{bodyName(id)} {propertyLabel(p)}: kanıt yok">—</span>
+												<span class="empty-cell" aria-label={formatMessage('compare.cellEmptyAria', $locale, { body: bodyName(id), property: propertyLabel(p, $locale) })}>—</span>
 											{/if}
 										</td>
 									{/each}
@@ -418,7 +435,7 @@
 						</tbody>
 					</table>
 				</div>
-				<p class="note">Hücredeki "k" kaynak (makale) sayısıdır. Boş hücrede kanıt satırı yoktur; değer üretilmez.</p>
+				<p class="note">{messages['compare.matrixNote']}</p>
 			</section>
 		{/if}
 	{/if}

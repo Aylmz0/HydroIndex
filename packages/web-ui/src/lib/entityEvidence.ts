@@ -9,6 +9,8 @@
  */
 
 import { parseEvidenceHref } from './evidence.ts';
+import { tIn, type Locale } from './i18n/dictionary.ts';
+import { formatDecimal } from './i18n/format.ts';
 
 export interface EvidenceRow {
 	measurement_id?: number;
@@ -136,8 +138,8 @@ function numeric(value: unknown): number | undefined {
 	return undefined;
 }
 
-function formatNumber(value: number): string {
-	return Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
+function formatNumber(value: number, locale: Locale = 'tr'): string {
+	return formatDecimal(value, locale, { maximumFractionDigits: 2 });
 }
 
 function rowSourceLabel(row: EntityEvidenceRow, paperId: number | undefined): string | undefined {
@@ -148,7 +150,7 @@ function rowSourceLabel(row: EntityEvidenceRow, paperId: number | undefined): st
 	return paperId != null ? 'DergiPark' : undefined;
 }
 
-function mapNonEnvRow(row: EntityEvidenceRow): EvidenceRow {
+function mapNonEnvRow(row: EntityEvidenceRow, locale: Locale = 'tr'): EvidenceRow {
 	const paperId = numeric(row.paper_id);
 	const bibliography = row.bibliography ?? null;
 	const isOccurrence =
@@ -166,7 +168,7 @@ function mapNonEnvRow(row: EntityEvidenceRow): EvidenceRow {
 	const valueLabel =
 		text(row.value_label) ??
 		(isOccurrence
-			? `GBIF gözlem${occurrenceBits.length ? ` · ${occurrenceBits.join(' · ')}` : ''}`
+			? `${tIn(locale, 'evidence.gbifObservation')}${occurrenceBits.length ? ` · ${occurrenceBits.join(' · ')}` : ''}`
 			: undefined);
 	const year = numeric(bibliography?.year);
 	const valueSi =
@@ -190,7 +192,7 @@ function mapNonEnvRow(row: EntityEvidenceRow): EvidenceRow {
 		value_si: valueSi,
 		unit_si: text(row.unit_si),
 		property_key: text(row.property_key),
-		highlight: valueSi != null ? formatNumber(valueSi) : undefined,
+		highlight: valueSi != null ? formatNumber(valueSi, locale) : undefined,
 		pdf_url: text(row.pdf_url) ?? text(bibliography?.pdf_url),
 		dergipark_url: text(row.dergipark_url) ?? text(bibliography?.dergipark_url),
 		pdf_present: typeof row.pdf_present === 'boolean' ? row.pdf_present : undefined,
@@ -209,7 +211,8 @@ function mapNonEnvRow(row: EntityEvidenceRow): EvidenceRow {
  */
 export function mapNonEnvEvidence(
 	payload: EntityEvidencePayload,
-	limit: number = ENTITY_EVIDENCE_ROW_CAP
+	limit: number = ENTITY_EVIDENCE_ROW_CAP,
+	locale: Locale = 'tr'
 ): EvidenceRow[] {
 	const cap = Math.max(0, Math.min(ENTITY_EVIDENCE_ROW_CAP, Math.trunc(limit)));
 	if (cap === 0) return [];
@@ -219,7 +222,7 @@ export function mapNonEnvEvidence(
 		...(payload.weak_links ?? []),
 		...(payload.occurrence_rows ?? [])
 	];
-	return rows.slice(0, cap).map(mapNonEnvRow);
+	return rows.slice(0, cap).map((row) => mapNonEnvRow(row, locale));
 }
 
 
@@ -233,11 +236,12 @@ export function mapNonEnvEvidence(
  */
 export function mapEntityEvidencePayload(
 	payload: EntityEvidencePayload,
-	limit: number = 12
+	limit: number = 12,
+	locale: Locale = 'tr'
 ): EntityEvidenceBundle {
 	const cap = Math.max(0, Math.min(50, Math.trunc(limit)));
 	const mapRows = (rows: EntityEvidenceRow[] | null | undefined): EvidenceRow[] =>
-		(rows ?? []).slice(0, cap).map(mapNonEnvRow);
+		(rows ?? []).slice(0, cap).map((row) => mapNonEnvRow(row, locale));
 	const items = mapRows(payload.items);
 	const presence = mapRows(payload.presence_rows);
 	const otherMentions = mapRows(payload.other_mention_rows);

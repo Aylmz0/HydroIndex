@@ -15,6 +15,14 @@
 		type TemporalResponse,
 		type DepthProfileResponse
 	} from '$lib/data';
+	import {
+		dictionaryFor,
+		formatDecimal,
+		formatMessage,
+		locale,
+		type DictionaryKey
+	} from '$lib/i18n';
+	import type { Locale } from '$lib/i18n';
 	import { isOutlierValue } from '$lib/evidence';
 	import { buildPropQuery, pointReadout, queryParam } from '$lib/ux';
 
@@ -38,6 +46,7 @@
 		onEvidence: (req: DrawerRequest) => void;
 	} = $props();
 
+	const messages = $derived(dictionaryFor($locale));
 	const trendOptions = $derived.by(() => {
 		const present = aggregates
 			.map((a) => a.property_key)
@@ -182,7 +191,13 @@
 		onEvidence({
 			kind: 'measurement',
 			id: p.id,
-			title: `${lakeName} · ${propertyLabel(p.property_key)} ${p.value_si} ${p.unit_si ?? ''} (${p.year})`
+			title: formatMessage('charts.pointTitleYear', $locale, {
+				lake: lakeName,
+				property: propertyLabel(p.property_key, $locale),
+				value: fmt(p.value_si),
+				unit: p.unit_si ?? '',
+				year: p.year
+			})
 		});
 	}
 
@@ -190,37 +205,48 @@
 		onEvidence({
 			kind: 'measurement',
 			id: p.id,
-			title: `${lakeName} · ${propertyLabel(p.property_key)} ${p.value_si} ${p.unit_si ?? ''} @ ${p.depth_m} m`
+			title: formatMessage('charts.pointTitleDepth', $locale, {
+				lake: lakeName,
+				property: propertyLabel(p.property_key, $locale),
+				value: fmt(p.value_si),
+				unit: p.unit_si ?? '',
+				depth: fmt(p.depth_m)
+			})
 		});
 	}
 
 	function openConflictPoints(points: TemporalPoint[]): void {
-		const rows = points.map(temporalPointToEvidence);
+		const rows = points.map((p) => temporalPointToEvidence(p, $locale));
 		onEvidence({
 			kind: 'rows',
-			title: `${lakeName} · çelişkili kaynaklar`,
+			title: formatMessage('charts.conflictTitle', $locale, { lake: lakeName }),
 			rows,
 			conflict: true,
-			note: `${points.length} çelişkili kaynak satırı; aynı yıl içindeki farklı değerler ayrı satır durur ve ortalanmaz.`
+			note: formatMessage('charts.conflictNote', $locale, { count: points.length })
 		});
 	}
 
 	const fmt = (n: number | null | undefined): string =>
-		n == null ? '—' : Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+		n == null
+			? '—'
+			: Number.isInteger(n)
+				? formatDecimal(n, $locale, { maximumFractionDigits: 0 })
+				: formatDecimal(n, $locale, { maximumFractionDigits: 2 });
 
 	function showTemporalReadout(p: TemporalPoint): void {
-		trendReadout = pointReadout(propertyLabel(p.property_key), p.value_si, p.unit_si, String(p.year), {
+		trendReadout = pointReadout(propertyLabel(p.property_key, $locale), p.value_si, p.unit_si, String(p.year), {
 			conflict: Boolean(p.is_conflict),
 			outlier: true
-		});
+		}, $locale);
 	}
 	function showDepthReadout(p: DepthPoint): void {
 		depthReadout = pointReadout(
-			propertyLabel(p.property_key),
+			propertyLabel(p.property_key, $locale),
 			p.value_si,
 			p.unit_si,
-			`${fmt(p.depth_m)} m derinlik`,
-			{ conflict: Boolean(p.is_conflict), outlier: true }
+			formatMessage('charts.pointDepth', $locale, { depth: fmt(p.depth_m) }),
+			{ conflict: Boolean(p.is_conflict), outlier: true },
+			$locale
 		);
 	}
 	function clearReadout(kind: 'trend' | 'depth'): void {
@@ -271,43 +297,68 @@
 		const lines = c.members
 			.slice(0, 4)
 			.map((p) =>
-				pointReadout(propertyLabel(p.property_key), p.value_si, p.unit_si, String(p.year), {
+				pointReadout(propertyLabel(p.property_key, $locale), p.value_si, p.unit_si, String(p.year), {
 					conflict: Boolean(p.is_conflict)
-				})
+				}, $locale)
 			);
-		trendReadout = lines.join(' · ') + (c.members.length > 4 ? ` · +${c.members.length - 4} kayıt` : '');
+		trendReadout =
+			lines.join(' · ') +
+			(c.members.length > 4 ? formatMessage('charts.moreClusterRecords', $locale, { count: c.members.length - 4 }) : '');
 	}
 	function showDepthClusterReadout(c: PointCluster<DepthPoint>): void {
 		const lines = c.members
 			.slice(0, 4)
 			.map((p) =>
 				pointReadout(
-					propertyLabel(p.property_key),
+					propertyLabel(p.property_key, $locale),
 					p.value_si,
 					p.unit_si,
-					`${fmt(p.depth_m)} m derinlik`,
-					{ conflict: Boolean(p.is_conflict) }
+					formatMessage('charts.pointDepth', $locale, { depth: fmt(p.depth_m) }),
+					{ conflict: Boolean(p.is_conflict) },
+					$locale
 				)
 			);
-		depthReadout = lines.join(' · ') + (c.members.length > 4 ? ` · +${c.members.length - 4} kayıt` : '');
+		depthReadout =
+			lines.join(' · ') +
+			(c.members.length > 4 ? formatMessage('charts.moreClusterRecords', $locale, { count: c.members.length - 4 }) : '');
 	}
 	function temporalClusterLabel(c: PointCluster<TemporalPoint>): string {
 		if (c.members.length === 1) {
 			const p = c.members[0];
-			return `${propertyLabel(p.property_key)} ${fmt(p.value_si)} ${p.unit_si ?? ''}, ${p.year}${p.is_conflict ? ', çelişkili kaynak' : ''}: kanıtı aç`;
+			return formatMessage('charts.clusterSingleAria', $locale, {
+				property: propertyLabel(p.property_key, $locale),
+				value: fmt(p.value_si),
+				unit: p.unit_si ?? '',
+				position: String(p.year),
+				conflict: p.is_conflict ? messages['charts.clusterConflict'] : ''
+			});
 		}
 		const shown = c.members.slice(0, 4).map((p) => `${fmt(p.value_si)} ${p.unit_si ?? ''} (${p.year})`);
-		return `${c.members.length} üst üste kayıt: ${shown.join('; ')}${c.members.length > 4 ? '; …' : ''}. Değerler ortalanmaz: kanıtı aç`;
+		return formatMessage('charts.clusterAria', $locale, {
+			count: c.members.length,
+			shown: shown.join('; '),
+			more: c.members.length > 4 ? '; …' : ''
+		});
 	}
 	function depthClusterLabel(c: PointCluster<DepthPoint>): string {
 		if (c.members.length === 1) {
 			const p = c.members[0];
-			return `${fmt(p.depth_m)} m derinlikte ${propertyLabel(p.property_key)} ${fmt(p.value_si)} ${p.unit_si ?? ''}${p.is_conflict ? ', çelişkili kaynak' : ''}: kanıtı aç`;
+			return formatMessage('charts.clusterSingleAria', $locale, {
+				property: propertyLabel(p.property_key, $locale),
+				value: fmt(p.value_si),
+				unit: p.unit_si ?? '',
+				position: formatMessage('charts.pointDepth', $locale, { depth: fmt(p.depth_m) }),
+				conflict: p.is_conflict ? messages['charts.clusterConflict'] : ''
+			});
 		}
 		const shown = c.members
 			.slice(0, 4)
 			.map((p) => `${fmt(p.value_si)} ${p.unit_si ?? ''} (${fmt(p.depth_m)} m)`);
-		return `${c.members.length} üst üste kayıt: ${shown.join('; ')}${c.members.length > 4 ? '; …' : ''}. Değerler ortalanmaz: kanıtı aç`;
+		return formatMessage('charts.clusterAria', $locale, {
+			count: c.members.length,
+			shown: shown.join('; '),
+			more: c.members.length > 4 ? '; …' : ''
+		});
 	}
 	function openTemporalCluster(c: PointCluster<TemporalPoint>): void {
 		if (c.members.length === 1) {
@@ -316,10 +367,10 @@
 		}
 		onEvidence({
 			kind: 'rows',
-			title: `${lakeName} · ${c.members.length} üst üste kayıt`,
-			rows: c.members.map(temporalPointToEvidence),
+			title: formatMessage('charts.clusterTitle', $locale, { lake: lakeName, count: c.members.length }),
+			rows: c.members.map((p) => temporalPointToEvidence(p, $locale)),
 			conflict: c.conflict,
-			note: `${c.members.length} kayıt aynı grafik konumunda; her kaynak ayrı satır durur ve değerler ortalanmaz.`
+			note: formatMessage('charts.clusterNote', $locale, { count: c.members.length })
 		});
 	}
 	function openDepthCluster(c: PointCluster<DepthPoint>): void {
@@ -329,10 +380,10 @@
 		}
 		onEvidence({
 			kind: 'rows',
-			title: `${lakeName} · ${c.members.length} üst üste derinlik kaydı`,
-			rows: c.members.map(depthPointToEvidence),
+			title: formatMessage('charts.clusterDepthTitle', $locale, { lake: lakeName, count: c.members.length }),
+			rows: c.members.map((p) => depthPointToEvidence(p, $locale)),
 			conflict: c.conflict,
-			note: `${c.members.length} kayıt aynı grafik konumunda; her kaynak ayrı satır durur ve değerler ortalanmaz.`
+			note: formatMessage('charts.clusterNote', $locale, { count: c.members.length })
 		});
 	}
 
@@ -457,24 +508,31 @@
 			depthPlotH
 		)
 	);
+	const DEPTH_BAND_KEYS: Record<string, DictionaryKey> = {
+		epilimnion_araligi: 'charts.depthEpilimnion',
+		orta_derinlik: 'charts.depthMiddle',
+		hipolimnion_araligi: 'charts.depthHypolimnion'
+	};
+	function depthBandText(p: DepthPoint): string {
+		const key = p.depth_band ? DEPTH_BAND_KEYS[p.depth_band] : undefined;
+		return key ? messages[key] : (p.depth_band_label ?? '—');
+	}
 </script>
 
 <div class="charts-row">
 <section class="viz lg-chart-card lg-surface" aria-labelledby="viz-temporal-h">
-	<h2 id="viz-temporal-h" class="nv-display" data-testid="temporal-heading">Zamansal Eğilim</h2>
+	<h2 id="viz-temporal-h" class="nv-display" data-testid="temporal-heading">{messages['charts.temporalTitle']}</h2>
 	<p class="lede">
-		{lakeName} için seçili parametrenin yıllara göre her kaynak satırı ayrı noktadır. Aynı yıl
-		farklı değerler kehribar elmas çelişki işaretidir; ortalanmaz. Noktaya tıklamak kanıt
-		çekmecesini açar.
+		{formatMessage('charts.temporalLede', $locale, { lake: lakeName })}
 	</p>
 	<div class="controls">
-		<label for="trend-property">Parametre</label>
+		<label for="trend-property">{messages['charts.parameter']}</label>
 		<select id="trend-property" bind:value={trendProperty} data-testid="trend-property-select">
 			{#each trendOptions as p (p)}
-				<option value={p}>{propertyLabel(p)}</option>
+				<option value={p}>{propertyLabel(p, $locale)}</option>
 			{/each}
 		</select>
-		<label for="trend-from">Başlangıç yılı</label>
+		<label for="trend-from">{messages['charts.fromYear']}</label>
 		<input
 			id="trend-from"
 			type="number"
@@ -484,7 +542,7 @@
 			bind:value={fromYear}
 			data-testid="trend-from-year"
 		/>
-		<label for="trend-to">Bitiş yılı</label>
+		<label for="trend-to">{messages['charts.toYear']}</label>
 		<input
 			id="trend-to"
 			type="number"
@@ -495,32 +553,35 @@
 			data-testid="trend-to-year"
 		/>
 		{#if fromYear != null && toYear != null && fromYear > toYear}
-			<p class="note alert" role="alert">Başlangıç yılı bitiş yılından büyük olamaz.</p>
+			<p class="note alert" role="alert">{messages['charts.yearRangeError']}</p>
 		{/if}
 		{#if trend?.undated_count}
 			<p class="note" role="status">
-				{trend.undated_count} tarihsiz satır grafiğe alınmadı (yıl uydurulmaz).
+				{formatMessage('charts.undatedNote', $locale, { count: trend.undated_count })}
 			</p>
 		{/if}
 	</div>
 
-	{#if trendLoading}<p class="state" role="status">Eğilim verisi yükleniyor…</p>
-	{:else if trendFailed}<p class="state error" role="alert">Eğilim verisi yüklenemedi — tekrar deneyin.</p>
+	{#if trendLoading}<p class="state" role="status">{messages['charts.temporalLoading']}</p>
+	{:else if trendFailed}<p class="state error" role="alert">{messages['charts.temporalFailed']}</p>
 	{:else if !facet || facet.points.length === 0}
 		<p class="empty" data-testid="temporal-empty">
-			Bu parametre için tarihli kanıt satırı kayıtta yok. Parametre gerçekten çalışılmamış
-			olabilir; boşluk veri uydurulmadan bırakıldı.
+			{messages['charts.temporalEmpty']}
 		</p>
 	{:else}
-		<figure class="chart" aria-label="{propertyLabel(facet.property_key)} zamansal eğilim grafiği">
+		<figure class="chart" aria-label={formatMessage('charts.temporalFigureAria', $locale, { property: propertyLabel(facet.property_key, $locale) })}>
 			<figcaption>
-				Şekil: {propertyLabel(facet.property_key)} ({facet.unit_si || 'birimsiz'}) · {tDomain?.xMin}–{tDomain?.xMax}
-				· {facet.points.length} nokta. Satır yalnız eksen içi kaynak satırlarını yıl sırasıyla birleştirir; uç değerler ayrı
-işaretlidir ve kaynaklar arası ortalama değildir.
-				{#if band}Soluk bant sunum eşiğidir, ölçüm değildir.{/if}
+				{formatMessage('charts.temporalCaption', $locale, {
+					property: propertyLabel(facet.property_key, $locale),
+					unit: facet.unit_si || messages['common.unitless'],
+					from: tDomain?.xMin ?? '',
+					to: tDomain?.xMax ?? '',
+					count: facet.points.length
+				})}
+				{#if band}{messages['charts.bandNote']}{/if}
 				{#if hasTemporalOutliers}
-					<span class="outlier-chip" data-testid="temporal-outlier-badge" title="Ölçüm aralığı dışındaki uç değerler eksen ölçeğine katılmaz; gerçek değerleriyle tabloda ve grafik kenarında kalır">
-						<TriangleExclamationPoint size={11} strokeWidth={1.9} aria-hidden="true" /> {temporalOutliers.length} uç değer
+					<span class="outlier-chip" data-testid="temporal-outlier-badge" title={messages['charts.outlierTitle']}>
+						<TriangleExclamationPoint size={11} strokeWidth={1.9} aria-hidden="true" /> {formatMessage('charts.outlierCount', $locale, { count: temporalOutliers.length })}
 					</span>
 				{/if}
 				{#if conflictCount > 0}
@@ -528,14 +589,14 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 						type="button"
 						class="conflict-chip"
 						data-testid="temporal-conflict-badge"
-						aria-label="{conflictCount} çelişkili kaynak: kanıtı aç"
+						aria-label={formatMessage('charts.conflictAria', $locale, { count: conflictCount })}
 						onclick={() => openConflictPoints((facet?.points ?? []).filter((p) => p.is_conflict))}
-						><Diamond size={11} strokeWidth={1.9} aria-hidden="true" /> {conflictCount} çelişkili kaynak</button
+						><Diamond size={11} strokeWidth={1.9} aria-hidden="true" /> {formatMessage('charts.conflictCount', $locale, { count: conflictCount })}</button
 					>
 				{/if}
 				{#if hasTemporalOutliers}
 					<span class="outlier-note" data-testid="temporal-outlier-note">
-						{temporalOutliers.length} uç değer eksen ölçeği dışında bırakıldı; grafik kenarında işaretli, gerçek değeriyle tabloda durur. Değerler değiştirilmez veya ortalanmaz.
+						{formatMessage('charts.temporalOutlierNote', $locale, { count: temporalOutliers.length })}
 					</span>
 				{/if}
 			</figcaption>
@@ -557,7 +618,7 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 					{/if}
 					<polyline points={linePoints} class="trend-line" />
 				</svg>
-				{#if band}<span class="band-label">sunum bandı ({fmt(band.lower)}{band.upper != null ? `–${fmt(band.upper)}` : '+'})</span>{/if}
+				{#if band}<span class="band-label">{formatMessage('charts.bandLabel', $locale, { range: `${fmt(band.lower)}${band.upper != null ? `–${fmt(band.upper)}` : '+'}` })}</span>{/if}
 				{#each temporalClusters as c (c.rep.id)}
 					<button
 						type="button"
@@ -599,12 +660,11 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 				<span class="axis axis-y-min tabular">{fmt(tDomain?.yMin)}</span>
 			</div>
 			<p class="point-readout" data-testid="temporal-readout" aria-live="polite">
-				{trendReadout ||
-					'Noktaya gelin veya odaklanın: kesin değer, birim, yıl ve çelişki durumu burada okunur.'}
+				{trendReadout || messages['charts.temporalReadoutPlaceholder']}
 			</p>
 			{#if hasTemporalOutliers}
-				<div class="outlier-strip" data-testid="temporal-outlier-strip" role="group" aria-label="Eksen dışı uç değerler">
-					<p class="outlier-strip__title nv-mono">Eksen dışı uç değerler (gerçek değer; tıklayınca kanıt açılır)</p>
+				<div class="outlier-strip" data-testid="temporal-outlier-strip" role="group" aria-label={messages['charts.outlierStripTitle']}>
+					<p class="outlier-strip__title nv-mono">{messages['charts.outlierStripTitle']}</p>
 					<div class="outlier-strip__list">
 						{#each temporalOutliers as p (p.id)}
 							<button
@@ -613,7 +673,13 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 								class:conflict={p.is_conflict}
 								data-testid="temporal-point-{p.id}"
 								data-outlier="true"
-								aria-label="{propertyLabel(p.property_key)} {fmt(p.value_si)} {p.unit_si ?? ''}, {p.year}{p.is_conflict ? ', çelişkili kaynak' : ''}, uç değer: kanıtı aç"
+								aria-label={formatMessage('charts.outlierButtonAria', $locale, {
+									property: propertyLabel(p.property_key, $locale),
+									value: fmt(p.value_si),
+									unit: p.unit_si ?? '',
+									year: p.year,
+									conflict: p.is_conflict ? messages['charts.clusterConflict'] : ''
+								})}
 								onclick={() => openPoint(p)}
 								onmouseenter={() => showTemporalReadout(p)}
 								onfocus={() => showTemporalReadout(p)}
@@ -625,97 +691,92 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 				</div>
 			{/if}
 			<p class="legend note">
-				<span class="sw dot"></span> kaynak satırı ·
-				<span class="sw diamond"></span> aynı yıl çelişkili kaynak (ayrı işaret, ortalanmaz)
+				<span class="sw dot"></span> {messages['charts.legendSource']} ·
+				<span class="sw diamond"></span> {messages['charts.legendConflict']}
 			</p>
 		</figure>
 
 		<details class="table-wrap">
-			<summary>Veri tablosu ({facet.points.length} kanıt satırı)</summary>
+			<summary>{formatMessage('charts.dataTable', $locale, { count: facet.points.length })}</summary>
 			<table>
-				<caption>{lakeName} · {propertyLabel(facet.property_key)} nokta tablosu (her satır bir makale kanıtıdır)</caption>
-				<thead><tr><th scope="col">Yıl</th><th scope="col">Değer</th><th scope="col">Durum</th><th scope="col">Makale</th><th scope="col">Sayfa</th><th scope="col">Kanıt</th></tr></thead>
+				<caption>{formatMessage('charts.tableCaption', $locale, { lake: lakeName, property: propertyLabel(facet.property_key, $locale) })}</caption>
+				<thead><tr><th scope="col">{messages['charts.colYear']}</th><th scope="col">{messages['charts.colValue']}</th><th scope="col">{messages['charts.colStatus']}</th><th scope="col">{messages['charts.colArticle']}</th><th scope="col">{messages['charts.colPage']}</th><th scope="col">{messages['charts.colEvidence']}</th></tr></thead>
 				<tbody>
 					{#each facet.points.slice(0, 60) as p (p.id)}
 						<tr>
 							<td class="tabular">{p.year}</td>
 							<td class="tabular">{fmt(p.value_si)} {p.unit_si ?? ''}</td>
 							<td>
-								{[p.is_conflict ? 'çelişkili' : '', isOutlierValue(facet.property_key, p.value_si) ? 'uç değer' : '']
+								{[p.is_conflict ? messages['charts.statusConflict'] : '', isOutlierValue(facet.property_key, p.value_si) ? messages['charts.statusOutlier'] : '']
 									.filter(Boolean)
 									.join(' · ') || '—'}
 							</td>
-							<td class="tabular">Makale {p.paper_id}</td>
+							<td class="tabular">{formatMessage('charts.articleN', $locale, { id: p.paper_id })}</td>
 							<td class="tabular">{p.page_no ?? '—'}</td>
-							<td><button type="button" class="cell-btn" onclick={() => openPoint(p)} aria-label="Kanıt satırını aç">Kanıt</button></td>
+							<td><button type="button" class="cell-btn" onclick={() => openPoint(p)} aria-label={messages['charts.openEvidenceAria']}>{messages['charts.evidence']}</button></td>
 						</tr>
 					{/each}
 				</tbody>
 			</table>
-			{#if facet.points.length > 60}<p class="note">İlk 60 satır gösteriliyor; sınırlı sorgu üst sınırı ({trend?.total_count ?? ''} satır) uygulanır.</p>{/if}
+			{#if facet.points.length > 60}<p class="note">{formatMessage('charts.tableLimitNote', $locale, { total: trend?.total_count ?? '' })}</p>{/if}
 		</details>
 	{/if}
 </section>
 
 <section class="viz depth lg-chart-card lg-surface" aria-labelledby="viz-depth-h">
-	<h2 id="viz-depth-h" class="nv-display" data-testid="depth-heading">Derinlik Profili</h2>
+	<h2 id="viz-depth-h" class="nv-display" data-testid="depth-heading">{messages['charts.depthTitle']}</h2>
 	<p class="lede">
-		Yalnız örnekleme derinliği kanıtla bağlı satırlar çizilir (ölçüm–derinlik bağı). Derinlik
-		uydurulmaz; bağı olmayan veya derinlik değeri boş olan ölçüm bu grafikte yer almaz.
+		{messages['charts.depthLede']}
 	</p>
 	<div class="controls">
-		<label for="depth-property">Parametre</label>
+		<label for="depth-property">{messages['charts.parameter']}</label>
 		<select id="depth-property" bind:value={depthProperty} data-testid="depth-property-select">
 			{#each depthOptions as p (p)}
-				<option value={p}>{propertyLabel(p)}</option>
+				<option value={p}>{propertyLabel(p, $locale)}</option>
 			{/each}
 		</select>
-		<label for="depth-band">Derinlik kuşağı</label>
+		<label for="depth-band">{messages['charts.depthBandLabel']}</label>
 		<select id="depth-band" bind:value={depthBand} data-testid="depth-band-select">
-			<option value="all">Tüm derinlikler</option>
-			<option value="epilimnion_araligi">Epilimnion aralığı (0–10 m)</option>
-			<option value="orta_derinlik">Orta derinlik (10–30 m)</option>
-			<option value="hipolimnion_araligi">Hipolimnion aralığı (30 m+)</option>
+			<option value="all">{messages['charts.depthAll']}</option>
+			<option value="epilimnion_araligi">{messages['charts.depthEpilimnion']}</option>
+			<option value="orta_derinlik">{messages['charts.depthMiddle']}</option>
+			<option value="hipolimnion_araligi">{messages['charts.depthHypolimnion']}</option>
 		</select>
 		{#if depthData}
 			<p class="note">
-				Yalnız derinlik ölçüm bağı kurulu satırlar gösterilir; bağsız ölçümlerde derinlik
-				varsayılmaz.
+				{messages['charts.depthNote1']}
 			</p>
 			<p class="note">
-				Derinlik kuşağı etiketi yalnız ölçülen derinlik değerinden türetilen bir sunum
-				etiketidir; tabakalaşma kanıtı değildir.
+				{messages['charts.depthNote2']}
 			</p>
 		{/if}
 	</div>
 
-	{#if depthLoading}<p class="state" role="status">Derinlik profili yükleniyor…</p>
-	{:else if depthFailed}<p class="state error" role="alert">Derinlik profili yüklenemedi — tekrar deneyin.</p>
+	{#if depthLoading}<p class="state" role="status">{messages['charts.depthLoading']}</p>
+	{:else if depthFailed}<p class="state error" role="alert">{messages['charts.depthFailed']}</p>
 	{:else if dPoints.length === 0}
 		<p class="empty" data-testid="depth-empty">
 			{#if depthBand !== 'all' && dPointsAll.length > 0}
-				Seçili derinlik kuşağında kanıt satırı yok; kuşak filtresini "Tüm derinlikler" yapın.
+				{messages['charts.depthEmptyBand']}
 			{:else}
-				Bu göl/parametre için derinlik bağı kurulu kanıt satırı kayıtta yok — varsayılan
-				derinlik üretilmez.
+				{messages['charts.depthEmpty']}
 			{/if}
 			{#if depthData?.excluded_over_1000m_count}
-				{depthData.excluded_over_1000m_count} satır 1000 m üstü derinlik değeriyle dışlandı.
+				{formatMessage('charts.depthExcluded', $locale, { count: depthData.excluded_over_1000m_count })}
 			{/if}
 		</p>
 	{:else}
-		<figure class="chart" aria-label="Derinliğe karşı {propertyLabel(depthProperty)} profili">
+		<figure class="chart" aria-label={formatMessage('charts.depthFigureAria', $locale, { property: propertyLabel(depthProperty, $locale) })}>
 			<figcaption>
-				Şekil: derinlik (m, aşağı doğru) × {propertyLabel(depthProperty)}. Arka plan kuşakları
-				derinlikten türetilen sunum etiketleridir; ölçülen termoklin kanıtı değildir.
+				{formatMessage('charts.depthCaption', $locale, { property: propertyLabel(depthProperty, $locale) })}
 				{#if depthOutliers.length > 0}
 					<span class="outlier-chip" data-testid="depth-outlier-badge"
-						><TriangleExclamationPoint size={11} strokeWidth={1.9} aria-hidden="true" /> {depthOutliers.length} uç değer</span
+						><TriangleExclamationPoint size={11} strokeWidth={1.9} aria-hidden="true" /> {formatMessage('charts.outlierCount', $locale, { count: depthOutliers.length })}</span
 					>
 				{/if}
 				{#if hasDepthOutliers}
 					<span class="outlier-note">
-						Uç değerler eksen ölçeği dışında bırakıldı; grafik kenarında işaretli, gerçek değeriyle tabloda durur.
+						{messages['charts.depthOutlierNote']}
 					</span>
 				{/if}
 			</figcaption>
@@ -730,9 +791,9 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 					<rect x="0" width="100" y={dY(10)} height={dY(30) - dY(10)} class="zone zone-b" />
 					<rect x="0" width="100" y={dY(30)} height={100 - dY(30)} class="zone zone-c" />
 				</svg>
-				<span class="zone-label" style="top:2%">Epilimnion aralığı (0–10 m)</span>
-				<span class="zone-label" style="top:{(dY(10) + dY(30)) / 2}%">Orta derinlik (10–30 m)</span>
-				<span class="zone-label" style="top:{(dY(30) + 100) / 2}%">Hipolimnion aralığı (30 m+)</span>
+				<span class="zone-label" style="top:2%">{messages['charts.depthEpilimnion']}</span>
+				<span class="zone-label" style="top:{(dY(10) + dY(30)) / 2}%">{messages['charts.depthMiddle']}</span>
+				<span class="zone-label" style="top:{(dY(30) + 100) / 2}%">{messages['charts.depthHypolimnion']}</span>
 				{#each depthClusters as c (c.rep.id)}
 					<button
 						type="button"
@@ -775,12 +836,11 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 				<span class="axis axis-y-max tabular bottom">{fmt(dDomain?.dMax)} m</span>
 			</div>
 			<p class="point-readout" data-testid="depth-readout" aria-live="polite">
-				{depthReadout ||
-					'Noktaya gelin veya odaklanın: kesin değer, birim, derinlik ve çelişki durumu burada okunur.'}
+				{depthReadout || messages['charts.depthReadoutPlaceholder']}
 			</p>
 			{#if hasDepthOutliers}
-				<div class="outlier-strip" data-testid="depth-outlier-strip" role="group" aria-label="Eksen dışı derinlik uç değerleri">
-					<p class="outlier-strip__title nv-mono">Eksen dışı uç değerler (gerçek değer; tıklayınca kanıt açılır)</p>
+				<div class="outlier-strip" data-testid="depth-outlier-strip" role="group" aria-label={messages['charts.depthOutlierStripAria']}>
+					<p class="outlier-strip__title nv-mono">{messages['charts.outlierStripTitle']}</p>
 					<div class="outlier-strip__list">
 						{#each depthOutliers as p (p.id)}
 							<button
@@ -790,7 +850,13 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 								data-testid="depth-point-{p.id}"
 								data-outlier="true"
 								data-conflict={p.is_conflict ? 'true' : undefined}
-								aria-label="{fmt(p.depth_m)} m derinlikte {propertyLabel(p.property_key)} {fmt(p.value_si)} {p.unit_si ?? ''}{p.is_conflict ? ', çelişkili kaynak' : ''}, uç değer: kanıtı aç"
+								aria-label={formatMessage('charts.depthOutlierButtonAria', $locale, {
+									depth: fmt(p.depth_m),
+									property: propertyLabel(p.property_key, $locale),
+									value: fmt(p.value_si),
+									unit: p.unit_si ?? '',
+									conflict: p.is_conflict ? messages['charts.clusterConflict'] : ''
+								})}
 								onclick={() => openDepthPoint(p)}
 								onmouseenter={() => showDepthReadout(p)}
 								onfocus={() => showDepthReadout(p)}
@@ -803,23 +869,23 @@ işaretlidir ve kaynaklar arası ortalama değildir.
 			{/if}
 		</figure>
 		<details class="table-wrap">
-			<summary>Veri tablosu ({dPoints.length} derinlik-bağlı satır)</summary>
+			<summary>{formatMessage('charts.depthTable', $locale, { count: dPoints.length })}</summary>
 			<table>
-				<caption>{lakeName} · derinlik profili noktaları</caption>
-				<thead><tr><th scope="col">Derinlik (m)</th><th scope="col">Değer</th><th scope="col">Kuşak (sunum)</th><th scope="col">Yıl</th><th scope="col">Durum</th><th scope="col">Kanıt</th></tr></thead>
+				<caption>{formatMessage('charts.depthTableCaption', $locale, { lake: lakeName })}</caption>
+				<thead><tr><th scope="col">{messages['charts.colDepth']}</th><th scope="col">{messages['charts.colValue']}</th><th scope="col">{messages['charts.colBand']}</th><th scope="col">{messages['charts.colYear']}</th><th scope="col">{messages['charts.colStatus']}</th><th scope="col">{messages['charts.colEvidence']}</th></tr></thead>
 				<tbody>
 					{#each dPoints.slice(0, 60) as p (p.id)}
 						<tr>
 							<td class="tabular">{fmt(p.depth_m)}</td>
 							<td class="tabular">{fmt(p.value_si)} {p.unit_si ?? ''}</td>
-							<td>{p.depth_band_label ?? '—'}</td>
+							<td>{depthBandText(p)}</td>
 							<td class="tabular">{p.time_start ?? '—'}</td>
 							<td>
-								{[p.is_conflict ? 'çelişkili' : '', isOutlierValue(depthProperty, p.value_si) ? 'uç değer' : '']
+								{[p.is_conflict ? messages['charts.statusConflict'] : '', isOutlierValue(depthProperty, p.value_si) ? messages['charts.statusOutlier'] : '']
 									.filter(Boolean)
 									.join(' · ') || '—'}
 							</td>
-							<td><button type="button" class="cell-btn" onclick={() => openDepthPoint(p)} aria-label="Kanıt satırını aç">Kanıt</button></td>
+							<td><button type="button" class="cell-btn" onclick={() => openDepthPoint(p)} aria-label={messages['charts.openEvidenceAria']}>{messages['charts.evidence']}</button></td>
 						</tr>
 					{/each}
 				</tbody>

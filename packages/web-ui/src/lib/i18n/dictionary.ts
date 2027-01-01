@@ -7,6 +7,8 @@
  * `satisfies Dictionary`: a missing or extra EN key fails `npm run check`.
  */
 
+import { EN_MESSAGES, TR_MESSAGES } from './messages.ts';
+
 export const LOCALES = ['tr', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 
@@ -17,7 +19,7 @@ export const LOCALE_TAGS: Record<Locale, string> = {
 	en: 'en-US'
 };
 
-const trDictionary = {
+const trBase = {
 	// ---- Common UI chrome ----
 	'common.loading': 'Yükleniyor…',
 	'common.error': 'Bir hata oluştu.',
@@ -164,13 +166,18 @@ const trDictionary = {
 	'entityKinds.trait': 'Özellik / olgu'
 } as const;
 
+const trDictionary = {
+	...trBase,
+	...TR_MESSAGES
+} as const;
+
 export type DictionaryKey = keyof typeof trDictionary;
 
 type Dictionary = { readonly [K in DictionaryKey]: string };
 
 export const TR_DICTIONARY: Dictionary = trDictionary;
 
-export const EN_DICTIONARY = {
+const enBase = {
 	// ---- Common UI chrome ----
 	'common.loading': 'Loading…',
 	'common.error': 'Something went wrong.',
@@ -236,24 +243,24 @@ export const EN_DICTIONARY = {
 	// ---- Workshop guilds ----
 	'guilds.flora_shore': 'Shore Flora',
 	'guilds.geology_landform': 'Geology & Landforms',
-	'guilds.aquatic_benthic': 'Aquatic & Benthic',
+	'guilds.aquatic_benthic': 'Aquatic & Bottom Life',
 	'guilds.fauna_underwater': 'Underwater Fauna',
 	'guilds.fauna_birds_riparian': 'Birds & Riparian Life',
 	'guilds.climate_atmosphere': 'Climate & Atmosphere',
 
 	// ---- Habitat zones ----
 	'habitatZones.shore_air': 'Shore / Air',
-	'habitatZones.littoral': 'Littoral Shallows',
+	'habitatZones.littoral': 'Shoreline Shallows',
 	'habitatZones.surface': 'Water Surface',
 	'habitatZones.pelagic': 'Open Water',
-	'habitatZones.benthic': 'Benthic / Sediment',
-	'habitatZones.basin': 'Basin',
-	'habitatZones.unproven': 'Unproven Zone',
+	'habitatZones.benthic': 'Bottom / Sediment',
+	'habitatZones.basin': 'Watershed',
+	'habitatZones.unproven': 'Unverified Zone',
 
 	// ---- Workshop depth bands ----
-	'depthBands.benthic': 'Benthic',
-	'depthBands.pelagic': 'Pelagic',
-	'depthBands.shallow_littoral': 'Shallow Littoral',
+	'depthBands.benthic': 'Bottom',
+	'depthBands.pelagic': 'Open Water',
+	'depthBands.shallow_littoral': 'Shallow Shoreline',
 	'depthBands.shoreline': 'Shoreline',
 	'depthBands.sky_atmosphere': 'Sky & Atmosphere',
 	'depthBands.surface': 'Water Surface',
@@ -266,7 +273,7 @@ export const EN_DICTIONARY = {
 	'habitatLayers.K2': 'K2 Mid Water',
 	'habitatLayers.K3': 'K3 Bottom',
 	'habitatLayers.measurements': 'Evidenced Measurements',
-	'habitatLayers.unproven': 'Unproven Zone',
+	'habitatLayers.unproven': 'Unverified Zone',
 
 	// ---- Provenance dataset layers ----
 	'provenanceLayers.bathymetry': 'Bathymetry',
@@ -311,10 +318,15 @@ export const EN_DICTIONARY = {
 	'archetypes.sea': 'Sea',
 
 	// ---- Habitat entity kinds ----
-	'entityKinds.environment': 'Environment Measurement',
-	'entityKinds.taxon': 'Taxon',
-	'entityKinds.feature': 'Habitat Feature',
-	'entityKinds.trait': 'Trait / Phenomenon'
+	'entityKinds.environment': 'Environmental Measurement',
+	'entityKinds.taxon': 'Species',
+	'entityKinds.feature': 'Habitat Element',
+	'entityKinds.trait': 'Characteristic / Phenomenon'
+} as const;
+
+export const EN_DICTIONARY = {
+	...enBase,
+	...EN_MESSAGES
 } as const satisfies Dictionary;
 
 export const dictionaries: Record<Locale, Dictionary> = {
@@ -392,6 +404,25 @@ function dictionaryValue(locale: Locale, key: DictionaryKey): string {
 /** Pure translation lookup: unknown locale/key fails loud, never returns a raw key. */
 export function tIn(locale: Locale, key: DictionaryKey): string {
 	return dictionaryValue(locale, key);
+}
+
+/**
+ * Interpolate `{placeholder}` tokens in a typed dictionary message. Unknown
+ * locale/key or a missing placeholder parameter fails loud instead of leaking
+ * raw `{token}` text into the interface.
+ */
+export function formatMessage(
+	key: DictionaryKey,
+	locale: Locale,
+	params: Record<string, string | number> = {}
+): string {
+	const template = tIn(locale, key);
+	return template.replace(/\{([a-z][a-zA-Z0-9]*)\}/g, (_match, name: string) => {
+		if (!Object.prototype.hasOwnProperty.call(params, name)) {
+			throw new RangeError(`missing i18n parameter ${name} for ${key}`);
+		}
+		return String(params[name]);
+	});
 }
 
 function resolveTokenKey<T extends string>(

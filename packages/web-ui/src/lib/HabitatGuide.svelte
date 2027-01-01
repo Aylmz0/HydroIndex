@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { type DrawerRequest, type HabitatEntity } from '$lib/data';
+	import { habitatEntityName, type DrawerRequest, type HabitatEntity } from '$lib/data';
 	import {
 		HABITAT_FILTERS,
 		filterGuideEntities,
+		habitatFilterLabel,
 		type HabitatLayerFilter
 	} from '$lib/ux';
-	import { entityKindLabel, entityZoneLabel, hasBannedJargon } from '$lib/copy';
+	import { entityKindLabel, entityZoneLabel, habitatBadgeLabel, hasBannedJargon } from '$lib/copy';
+	import { dictionaryFor, formatMessage, locale } from '$lib/i18n';
 
 	/**
 	 * Layer-filtered Canlı & Habitat Rehberi (G2-5, Gate 1 §3.2): card grid
@@ -28,6 +30,7 @@
 		onEvidence: (req: DrawerRequest) => void;
 	} = $props();
 
+	const messages = $derived(dictionaryFor($locale));
 	let filter = $state<HabitatLayerFilter>('all');
 
 	const uniqueEntities = $derived.by(() => {
@@ -52,10 +55,14 @@
 			kind: 'entity',
 			bodyId,
 			entityKey: entity.key,
-			title: `${entity.name_tr} — habitat kanıtı`,
+			title: formatMessage('habitat.entityEvidenceTitle', $locale, { name: habitatEntityName(entity, $locale) }),
 			entityKind: entity.kind,
 			entityZone: entity.zone,
-			note: `Habitat öğesi (${entityKindLabel(entity.kind)}, ${entityZoneLabel(entity.zone)}) · ${lakeName}. Kanıt zinciri makale, sayfa, alıntı ve çıkarım yöntemini teknik detaylarda taşır; değerler kaynaklar arası ortalanmaz.`
+			note: formatMessage('habitat.entityEvidenceNote', $locale, {
+				kind: entityKindLabel(entity.kind, $locale),
+				zone: entityZoneLabel(entity.zone, $locale),
+				lake: lakeName
+			})
 		});
 	}
 </script>
@@ -63,16 +70,15 @@
 <section class="guide habitat-panel lg-surface" data-testid="habitat-guide" aria-labelledby="habitat-guide-h">
 	<div class="guide-head hab-head">
 		<div>
-			<p class="lg-kicker">Canlı &amp; Habitat Rehberi</p>
-			<h2 id="habitat-guide-h" class="chart-title">Habitat Rehberi</h2>
+			<p class="lg-kicker">{messages['habitat.kicker']}</p>
+			<h2 id="habitat-guide-h" class="chart-title">{messages['habitat.title']}</h2>
 		</div>
 		<p class="guide-note sr-only">
-			Kartlar yalnız kayıttaki kanıtlı varlıklardan gelir; uydurma tür veya
-			habitat öğesi çizilmez. Karta tıklamak kanıt çekmecesini açar.
+			{messages['habitat.noteSr']}
 		</p>
 	</div>
 
-	<div class="filters hab-tabs" role="group" aria-label="Katman ve bölge filtresi">
+	<div class="filters hab-tabs" role="group" aria-label={messages['habitat.filterAria']}>
 		{#each HABITAT_FILTERS as chip (chip.id)}
 			<button
 				type="button"
@@ -84,7 +90,7 @@
 				onclick={() => (filter = chip.id)}
 			>
 				<span class="lg-sheen" aria-hidden="true"></span>
-				<span>{chip.label}</span>
+				<span>{habitatFilterLabel(chip.id, $locale)}</span>
 				<span class="chip-count lg-mono">{counts.get(chip.id) ?? 0}</span>
 			</button>
 		{/each}
@@ -92,22 +98,20 @@
 
 	{#if filter === 'K1' || filter === 'K2'}
 		<p class="layer-note">
-			Pelajik zon K1–K2 bandındadır; aynı kanıtlı pelajik öğe iki katman filtresinde de
-			görünür. Bölge kanıtı olmayan öğe bu filtreye girmez.
+			{messages['habitat.pelagicNote']}
 		</p>
 	{/if}
 
 	{#if uniqueEntities.length === 0}
 		<p class="empty" data-testid="habitat-empty">
-			Bu su kütlesi için kanıtlı habitat öğesi kayıtta yok; ölçüm satırları kanıtlıdır.
-			Uydurma tür çizilmez.
+			{messages['habitat.empty']}
 		</p>
 	{:else if visible.length === 0}
 		<p class="empty" data-testid="habitat-filter-empty">
-			Bu filtrede kanıtlı varlık yok — uydurma tür veya habitat öğesi çizilmez.
+			{messages['habitat.filterEmpty']}
 		</p>
 	{:else}
-		<ul class="cards hab-cards" aria-label="Kanıtlı habitat öğeleri">
+		<ul class="cards hab-cards" aria-label={messages['habitat.cardsAria']}>
 			{#each visible as entity (entity.key)}
 				<li>
 					<button
@@ -119,31 +123,31 @@
 						onclick={() => openEntity(entity)}
 					>
 						<span class="card-badges">
-							<span class="lg-badge lg-badge--sim badge">{entityKindLabel(entity.kind)}</span>
-							<span class="lg-badge lg-badge--obs badge zone">{entityZoneLabel(entity.zone)}</span>
+							<span class="lg-badge lg-badge--sim badge">{entityKindLabel(entity.kind, $locale)}</span>
+							<span class="lg-badge lg-badge--obs badge zone">{entityZoneLabel(entity.zone, $locale)}</span>
 							{#if entity.sparse}
-								<span class="lg-badge lg-badge--con badge sparse">seyrek</span>
+								<span class="lg-badge lg-badge--con badge sparse">{messages['habitat.sparse']}</span>
 							{/if}
 						</span>
-						<span class="card-name">{entity.name_tr}</span>
+						<span class="card-name">{habitatEntityName(entity, $locale)}</span>
 						{#if entity.scientific_name && !hasBannedJargon(entity.scientific_name)}
 							<span class="card-latin">{entity.scientific_name}</span>
-						{:else if entity.badge_label && !hasBannedJargon(entity.badge_label)}
-							<span class="card-latin">{entity.badge_label}</span>
+						{:else if entity.badge_label && !hasBannedJargon(habitatBadgeLabel(entity.badge_label, entity.kind, $locale))}
+							<span class="card-latin">{habitatBadgeLabel(entity.badge_label, entity.kind, $locale)}</span>
 						{/if}
 						<span class="card-meta lg-mono">
 							{#if entity.evidence_count != null}
 								{entity.evidence_count > 0
-									? `${entity.evidence_count} kanıt satırı`
-									: 'kanıt satırı kayıtta yok'}
+									? formatMessage(entity.evidence_count === 1 ? 'common.evidenceRowsOne' : 'common.evidenceRowsMany', $locale, { count: entity.evidence_count })
+									: messages['habitat.noEvidenceRows']}
 							{:else}
-								kanıt sayısı kayıtta yok
+								{messages['habitat.noEvidenceCount']}
 							{/if}
 						</span>
 						{#if entity.sparse}
-							<span class="sparse-note">Seyrek veri (&lt;10 gözlem) — temkinli okuyun.</span>
+							<span class="sparse-note">{messages['habitat.sparseNote']}</span>
 						{/if}
-						<span class="card-cta">Kanıtı aç →</span>
+						<span class="card-cta">{messages['habitat.openEvidence']}</span>
 					</button>
 				</li>
 			{/each}
@@ -152,8 +156,7 @@
 
 	{#if overflowCount > 0}
 		<p class="overflow" data-testid="habitat-overflow">
-			İlk 150 kanıtlı satır gösteriliyor; +{overflowCount} daha var (liste sınırı 150). Tam
-			liste sayfalanarak getirilir; kesilen kayıtlar uydurulmaz.
+			{formatMessage('habitat.overflow', $locale, { count: overflowCount })}
 		</p>
 	{/if}
 </section>

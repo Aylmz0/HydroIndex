@@ -17,7 +17,9 @@ import {
 	TWIN_MAX_ZOOM,
 	TWIN_MIN_ZOOM,
 	TWIN_WORLD_SPAN,
+	bathymetryCellRgb,
 	bathymetryIntervalM,
+	bathymetryStratumIndex,
 	buildCutawayBuffers,
 	buildDepthSliceBuffers,
 	buildEntityBuffers,
@@ -26,18 +28,22 @@ import {
 	buildTwinSceneBuffers,
 	buildWaterBuffers,
 	clamp,
+	colorToRgb,
 	composeMatrix,
 	computeTwinLayout,
 	defaultPresetName,
 	entityApplicableToArchetype,
 	entityOrientation,
+	elevationStratumLabel,
 	marchingSquaresSegments,
 	parseHexColor,
 	resolvePalettePreset,
+	rgbToLinear,
 	rotationMatrixY,
 	scenarioMetrics,
 	scenarioSliderBounds,
 	selectWaterOptics,
+	terrainCellRgb,
 	terraceHeightM,
 	terraceStepIndex,
 	twinFogRange
@@ -768,7 +774,7 @@ test('issue #101: divergence banners and nodata counts surface honestly in evide
 	const egirdir = parseTwinBundle(readJson('twin/lake-4.json'));
 	const label = bundleDepthDivergenceLabel(egirdir);
 	assert.ok(label && /Bilimsel kaynak uyarısı/.test(label));
-	assert.ok(label.includes('177.21') && label.includes('13.5') && label.includes('13.13'));
+	assert.ok(label.includes('177,21') && label.includes('13,5') && label.includes('13,13'));
 	const drawerText = (request: ReturnType<typeof buildBathymetryRequest>): string =>
 		request.kind === 'rows'
 			? [
@@ -791,7 +797,7 @@ test('issue #101: divergence banners and nodata counts surface honestly in evide
 	const catalog = manifest.lakes;
 	const egirdirEntry = catalog.find((lake: { water_body_id: number }) => lake.water_body_id === 4);
 	const cardLabel = catalogDepthDivergenceLabel(egirdirEntry);
-	assert.ok(cardLabel && /Bilimsel uyarı/.test(cardLabel) && /13\.13×/.test(cardLabel));
+	assert.ok(cardLabel && /Bilimsel uyarı/.test(cardLabel) && /13,13×/.test(cardLabel));
 	const vanEntry = catalog.find((lake: { water_body_id: number }) => lake.water_body_id === 1);
 	assert.equal(catalogDepthDivergenceLabel(vanEntry), null);
 	assert.equal(bundleDepthDivergenceLabel(parseTwinBundle(readJson('twin/lake-1.json'))), null);
@@ -847,6 +853,128 @@ test('entity gate notes and provenance rows are visitor-safe across all 52 bundl
 		}
 		for (const gap of entityGapRows(bundle)) {
 			assert.equal(hasBannedJargon(`${gap.reason} ${gap.status} ${gap.rule}`), false, `${lake.file} gap leaked`);
+		}
+	}
+});
+
+
+test('EN and TR elevation legend labels are localized from typed stratum keys', async () => {
+	const preset = resolvePalettePreset(palettes, 'daylight_imhof');
+	const en = preset.elevation_strata.slice(0, 6).map((stratum) => elevationStratumLabel(stratum, 'en'));
+	const tr = preset.elevation_strata.slice(0, 6).map((stratum) => elevationStratumLabel(stratum, 'tr'));
+	assert.deepEqual(en, [
+		'Shoreline Belt',
+		'Shore / Wetland',
+		'Anatolian Steppe',
+		'Montane Conifer Forest',
+		'Karstic Limestone Belt',
+		'Volcanic Basalt & Tuff'
+	]);
+	assert.deepEqual(tr, [
+		'Kıyı Şeridi',
+		'Kıyı / Sulak Alan',
+		'Anadolu Bozkırı',
+		'İğne Yapraklı Orman',
+		'Karstik Kireçtaşı',
+		'Volkanik Bazalt & Tüf'
+	]);
+	const bundle = bundles.get(1)!;
+	const grids = await decodeTwinGrids(bundle);
+	const layout = computeTwinLayout(bundle, grids);
+	const diagramEn = buildFallbackDiagram(bundle, grids, layout, preset, workshop, { waterDeltaM: 0, locale: 'en' });
+	const diagramTr = buildFallbackDiagram(bundle, grids, layout, preset, workshop, { waterDeltaM: 0, locale: 'tr' });
+	assert.deepEqual(diagramEn.legend.slice(0, 6).map((entry) => entry.label), en);
+	assert.deepEqual(diagramTr.legend.slice(0, 6).map((entry) => entry.label), tr);
+});
+
+test('EN geology drawer localizes section metadata, declaration and representation for coastal, delta and river twins', () => {
+	for (const [id, sectionName, representation] of [
+		[32, 'Mediterranean — Antalya/Finike cliff-sea shelf section', 'Representative Coastal Shelf Section'],
+		[42, 'Kızılırmak Delta — Bafra lagoon and wetland mosaic', 'Delta Mosaic'],
+		[67, 'Euphrates — Keban inlet river-corridor section', 'Representative River Reach'],
+		[35, 'Atatürk Reservoir — full lake area', 'Full Lake Area']
+	] as const) {
+		const bundle = parseTwinBundle(readJson(`twin/lake-${id}.json`));
+		const request = buildGeologyRequest(bundle, 'en');
+		assert.equal(request.kind, 'rows');
+		if (request.kind === 'rows') {
+			const note = request.note ?? '';
+			assert.ok(note.includes('Section representation:'), `lake ${id} label`);
+			assert.ok(note.includes(representation), `lake ${id} representation`);
+			assert.ok(note.includes(`Section: ${sectionName}`), `lake ${id} section name`);
+			assert.ok(!note.includes('Temsili'), `lake ${id} no Turkish declaration`);
+			assert.ok(!note.includes('Delta mozaiği'), `lake ${id} no Turkish delta label`);
+			assert.ok(!note.includes('Tam çanak'), `lake ${id} no Turkish full-basin label`);
+		}
+	}
+});
+
+
+test('deep-water cutaway bands use the water token across sea/lake twins without geometry changes', async () => {
+	for (const id of [31, 32, 1, 34]) {
+		const bundle = parseTwinBundle(readJson(`twin/lake-${id}.json`));
+		const grids = await decodeTwinGrids(bundle);
+		const layout = computeTwinLayout(bundle, grids);
+		const buffers = buildTerrainBuffers(bundle, grids, layout, preset);
+		const waterRgb = rgbToLinear(colorToRgb(selectWaterOptics(bundle, preset).preset.cutaway_glass));
+		const frontRow = Math.floor(grids.height * 0.64);
+		const frontCol = Math.floor(grids.width * 0.64);
+		let recolored = 0;
+		let abyssalUntouched = 0;
+		for (let row = 0; row < grids.height; row += 1) {
+			for (let col = 0; col < grids.width; col += 1) {
+				const idx = row * grids.width + col;
+				if (grids.shoreMask[idx] <= 0) continue;
+				const depth = grids.depthsM[idx];
+				const abyssal =
+					bathymetryStratumIndex(depth, preset) === preset.bathymetry_strata.length - 1;
+				const cutawayBand = row >= frontRow || col >= frontCol;
+				const expected = abyssal && cutawayBand
+					? waterRgb
+					: rgbToLinear(bathymetryCellRgb(depth, preset));
+				const actual = [
+					buffers.colors[idx * 4],
+					buffers.colors[idx * 4 + 1],
+					buffers.colors[idx * 4 + 2]
+				];
+				assert.ok(
+					actual.every((value, channel) => Math.abs(value - expected[channel]) < 1e-6),
+					`twin ${id} cell ${row},${col}`
+				);
+				if (abyssal && cutawayBand) recolored += 1;
+				else if (abyssal) abyssalUntouched += 1;
+			}
+		}
+		assert.ok(recolored > 0, `twin ${id} water-volume cutaway cells recolored`);
+		if (id !== 31 && id !== 32) assert.ok(abyssalUntouched > 0, `twin ${id} deep interior unchanged`);
+		assert.equal(buffers.positions.length, grids.width * grids.height * 3);
+		assert.equal(buffers.indices.length, (grids.width - 1) * (grids.height - 1) * 6);
+		const cutaway = buildCutawayBuffers(bundle, grids, layout, preset);
+		assert.equal(cutaway.positions.length / 3, (2 * (grids.width + grids.height)) * 5);
+	}
+
+	for (const id of [17, 42]) {
+		const control = parseTwinBundle(readJson(`twin/lake-${id}.json`));
+		const grids = await decodeTwinGrids(control);
+		const layout = computeTwinLayout(control, grids);
+		const buffers = buildTerrainBuffers(control, grids, layout, preset);
+		const hasBathy = hasTwinBathymetry(control);
+		for (let idx = 0; idx < grids.width * grids.height; idx += 1) {
+			if (grids.shoreMask[idx] <= 0) continue;
+			const expected = rgbToLinear(
+				hasBathy
+					? bathymetryCellRgb(grids.depthsM[idx], preset)
+					: terrainCellRgb(0, grids.worldcover[idx], preset)
+			);
+			const actual = [
+				buffers.colors[idx * 4],
+				buffers.colors[idx * 4 + 1],
+				buffers.colors[idx * 4 + 2]
+			];
+			assert.ok(
+				actual.every((value, channel) => Math.abs(value - expected[channel]) < 1e-6),
+				`control twin ${id} idx ${idx}`
+			);
 		}
 	}
 });

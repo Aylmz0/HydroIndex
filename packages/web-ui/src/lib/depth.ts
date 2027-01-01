@@ -5,6 +5,9 @@
  * nominal display axis, or a flow cross-section. No profile is invented when
  * `depth_m` is NULL or uncorroborated; values are never averaged.
  */
+import { formatDecimal } from './i18n/format.ts';
+import { formatMessage, tIn, type Locale } from './i18n/dictionary.ts';
+
 export const NOMINAL_ABSENT_DEPTH_M = 10;
 
 export type ResolvedDepthAxisMode = 'scaled_corroborated' | 'nominal_absent' | 'flow_cross_section';
@@ -59,10 +62,9 @@ export interface DepthAxisInput {
 	maxDepthEvidence?: DepthEvidenceLike | null;
 }
 
-function fmtDepthTr(value: number): string {
+function fmtDepth(value: number, locale: Locale = 'tr'): string {
 	const rounded = Math.round(value * 10) / 10;
-	if (Number.isInteger(rounded)) return String(rounded);
-	return rounded.toFixed(1).replace('.', ',');
+	return formatDecimal(rounded, locale, { maximumFractionDigits: 1 });
 }
 
 function finitePositive(value: unknown): number | null {
@@ -86,7 +88,7 @@ function isFlowArchetype(archetype: string | null | undefined, type: string | nu
  * - otherwise → nominal_absent with a fixed 10 m display axis.
  * Never invents a measured profile when depth_m is NULL or uncorroborated.
  */
-export function resolveDepthAxis(input: DepthAxisInput): DepthAxisModel {
+export function resolveDepthAxis(input: DepthAxisInput, locale: Locale = 'tr'): DepthAxisModel {
 	const evidence = input.maxDepthEvidence ?? null;
 	const evidenceCount =
 		typeof input.maxDepthEvidenceCount === 'number' && Number.isFinite(input.maxDepthEvidenceCount)
@@ -98,13 +100,13 @@ export function resolveDepthAxis(input: DepthAxisInput): DepthAxisModel {
 
 	if (isFlowArchetype(input.archetype, input.type)) {
 		const bands = {
-			K1: depthBand({ min: 0, max: 25 }, '%0–25 akış kesiti'),
-			K2: depthBand({ min: 25, max: 65 }, '%25–65 akış kesiti'),
-			K3: depthBand({ min: 65, max: 100 }, '%65–100 akış kesiti')
+			K1: depthBand({ min: 0, max: 25 }, formatMessage('depth.flowBand', locale, { min: 0, max: 25 })),
+			K2: depthBand({ min: 25, max: 65 }, formatMessage('depth.flowBand', locale, { min: 25, max: 65 })),
+			K3: depthBand({ min: 65, max: 100 }, formatMessage('depth.flowBand', locale, { min: 65, max: 100 }))
 		};
 		const badge =
 			corroboratedDepthM !== null
-				? `Kanıtlı en derin ölçüm: ${fmtDepthTr(corroboratedDepthM)} m`
+				? formatMessage('depth.deepestBadge', locale, { depth: fmtDepth(corroboratedDepthM, locale) })
 				: null;
 		return {
 			mode: 'flow_cross_section',
@@ -116,8 +118,7 @@ export function resolveDepthAxis(input: DepthAxisInput): DepthAxisModel {
 			evidenceCount,
 			evidence,
 			bands,
-			axisNoteTr:
-				'Akış kesiti — yüzde bantları; metre ekseni yok, batimetri iddiası yok.',
+			axisNoteTr: tIn(locale, 'depth.flowNote'),
 			deepestBadgeTr: badge,
 			fallbackDepthM: !corroborated && rawD !== null ? rawD : null
 		};
@@ -127,10 +128,13 @@ export function resolveDepthAxis(input: DepthAxisInput): DepthAxisModel {
 		const d = corroboratedDepthM as number;
 		const k1 = d * 0.25;
 		const k2 = d * 0.65;
+		const dText = fmtDepth(d, locale);
+		const k1Text = fmtDepth(k1, locale);
+		const k2Text = fmtDepth(k2, locale);
 		const bands = {
-			K1: depthBand({ min: 0, max: k1 }, `0–${fmtDepthTr(k1)} m (0.25×${fmtDepthTr(d)})`),
-			K2: depthBand({ min: k1, max: k2 }, `${fmtDepthTr(k1)}–${fmtDepthTr(k2)} m (0.25–0.65×${fmtDepthTr(d)})`),
-			K3: depthBand({ min: k2, max: d }, `${fmtDepthTr(k2)}–${fmtDepthTr(d)} m (0.65–1.0×${fmtDepthTr(d)})`)
+			K1: depthBand({ min: 0, max: k1 }, formatMessage('depth.scaledBand', locale, { min: '0', max: k1Text, factor: '0.25', depth: dText })),
+			K2: depthBand({ min: k1, max: k2 }, formatMessage('depth.scaledBand', locale, { min: k1Text, max: k2Text, factor: '0.25–0.65', depth: dText })),
+			K3: depthBand({ min: k2, max: d }, formatMessage('depth.scaledBand', locale, { min: k2Text, max: dText, factor: '0.65–1.0', depth: dText }))
 		};
 		return {
 			mode: 'scaled_corroborated',
@@ -142,7 +146,7 @@ export function resolveDepthAxis(input: DepthAxisInput): DepthAxisModel {
 			evidenceCount,
 			evidence,
 			bands,
-			axisNoteTr: `Ölçek: kanıtlı en derin ${fmtDepthTr(d)} m; bantlar gösterim ekseni, ölçülmüş sınır değildir.`,
+			axisNoteTr: formatMessage('depth.scaledNote', locale, { depth: dText }),
 			deepestBadgeTr: null,
 			fallbackDepthM: null
 		};
@@ -151,11 +155,11 @@ export function resolveDepthAxis(input: DepthAxisInput): DepthAxisModel {
 	const d = NOMINAL_ABSENT_DEPTH_M;
 	const k1 = d * 0.25;
 	const k2 = d * 0.65;
-	const label = 'gösterim ekseni — kanıtlanmış derinlik yok';
+	const label = tIn(locale, 'depth.nominalLabel');
 	const bands = {
-		K1: depthBand({ min: 0, max: k1 }, `0–${fmtDepthTr(k1)} m ${label}`),
-		K2: depthBand({ min: k1, max: k2 }, `${fmtDepthTr(k1)}–${fmtDepthTr(k2)} m ${label}`),
-		K3: depthBand({ min: k2, max: d }, `${fmtDepthTr(k2)}–${fmtDepthTr(d)} m ${label}`)
+		K1: depthBand({ min: 0, max: k1 }, formatMessage('depth.nominalBand', locale, { min: '0', max: fmtDepth(k1, locale), label })),
+		K2: depthBand({ min: k1, max: k2 }, formatMessage('depth.nominalBand', locale, { min: fmtDepth(k1, locale), max: fmtDepth(k2, locale), label })),
+		K3: depthBand({ min: k2, max: d }, formatMessage('depth.nominalBand', locale, { min: fmtDepth(k2, locale), max: fmtDepth(d, locale), label }))
 	};
 	return {
 		mode: 'nominal_absent',
@@ -167,7 +171,7 @@ export function resolveDepthAxis(input: DepthAxisInput): DepthAxisModel {
 		evidenceCount,
 		evidence,
 		bands,
-		axisNoteTr: 'Kanıtlanmış derinlik yok — 10 m sabit gösterim ekseni; ölçüm profili değildir.',
+		axisNoteTr: tIn(locale, 'depth.nominalNote'),
 		deepestBadgeTr: null,
 		fallbackDepthM: rawD
 	};

@@ -19,6 +19,8 @@
 		fetchRepresentativeBody,
 		fetchHomeSummary,
 		fetchLake,
+		waterBodyName,
+		basinName,
 		type DrawerRequest,
 		type HomeSummaryResponse,
 		type LakeData,
@@ -26,14 +28,23 @@
 	} from '$lib/data';
 	import { evidenceArticleHref, evidencePdfHref } from '$lib/evidence';
 	import EvidenceDrawer from '$lib/EvidenceDrawer.svelte';
-	import { archetypeLabel, depthSummaryLabel, formatCountTr } from '$lib/ux';
+	import { archetypeLabel, depthSummaryLabel, formatCount } from '$lib/ux';
 	import {
 		TWIN_ARCHETYPES,
-		TWIN_ARCHETYPE_LABELS_TR,
+		twinArchetypeLabel,
 		twinRepresentationLabelFor,
 		type TwinArchetype,
 		type TwinCatalog
 	} from '$lib/twinSchema';
+	import {
+		formatDecimal,
+		formatInteger,
+		formatMessage,
+		dictionaryFor,
+		locale,
+		tIn,
+		type DictionaryKey
+	} from '$lib/i18n';
 	import {
 		countTwinsByArchetype,
 		loadDefaultTwinCatalog,
@@ -55,13 +66,9 @@
 	const PRIORITY_IDS = [1, 42, 4] as const;
 	const DEFERRED_IDS = [35, 67, 34] as const;
 	const FLAGSHIP_IDS = [...PRIORITY_IDS, ...DEFERRED_IDS] as const;
-	const ARCHETYPE_SHORT_LABELS: Record<TwinArchetype, string> = {
-		lake: 'Göl',
-		reservoir: 'Baraj',
-		wetland: 'Sulak Alan',
-		river: 'Akarsu',
-		sea: 'Deniz'
-	};
+	const messages = $derived(dictionaryFor($locale));
+	const shortArchetype = (archetype: TwinArchetype): string =>
+		tIn($locale, `home.shortArchetype.${archetype}` as DictionaryKey);
 
 	let bodies = $state<RepresentativeBody[]>([]);
 	let loading = $state(true);
@@ -99,24 +106,28 @@
 	const evidenceRow = $derived(evidenceLake?.maxDepthEvidence ?? null);
 	const evidencePdf = $derived(evidenceRow ? evidencePdfHref(evidenceRow) : null);
 	const evidenceArticle = $derived(evidenceRow ? evidenceArticleHref(evidenceRow) : null);
-	const evidenceTitle = $derived(evidenceLake?.body.name_tr ?? 'Van Gölü');
+	const evidenceTitle = $derived(
+		evidenceLake
+			? waterBodyName(evidenceLake.body, $locale)
+			: messages['home.fallbackLakeName']
+	);
 	const evidenceDepth = $derived(
 		evidenceLake?.maxDepthM != null
-			? `${evidenceLake.maxDepthM.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} m`
-			: 'Derinlik kaydı yok'
+			? `${formatDecimal(evidenceLake.maxDepthM, $locale, { maximumFractionDigits: 1 })} m`
+			: messages['home.evidenceDepthMissing']
 	);
 	const evidenceSub = $derived(
 		evidenceLake
-			? `${archetypeLabel(evidenceLake.sceneArchetype, evidenceLake.body.type)} · ${evidenceDepth}`
-			: 'Kanıtlı gözlem örneği'
+			? `${archetypeLabel(evidenceLake.sceneArchetype, evidenceLake.body.type, $locale)} · ${evidenceDepth}`
+			: messages['home.evidenceSubFallback']
 	);
 	const evidenceQuote = $derived(
-		evidenceRow?.quote_span ?? 'Her sayı tıklanınca makalesine, sayfasına ve cümlesine götürür.'
+		evidenceRow?.quote_span ?? messages['home.evidenceQuoteFallback']
 	);
 	const evidenceCite = $derived(
 		evidenceRow
-			? `DergiPark · kaynak makale · s. ${evidenceRow.page_no ?? '—'}`
-			: 'Kaynak satırı yükleniyor…'
+			? formatMessage('home.evidenceCite', $locale, { page: evidenceRow.page_no ?? '—' })
+			: messages['home.evidenceCiteLoading']
 	);
 	const evidenceSourceCount = $derived(evidenceLake?.maxDepthEvidenceCount ?? 1);
 
@@ -264,24 +275,24 @@
 					</svg>
 				</div>
 				<div class="home-card-meta">
-					<span class="lg-badge lg-badge--obs" style="align-self:flex-start;">{archetypeLabel(body.sceneArchetype, body.type)}</span>
-					<h2 class="home-card-title">{body.name_tr}</h2>
+					<span class="lg-badge lg-badge--obs" style="align-self:flex-start;">{archetypeLabel(body.sceneArchetype, body.type, $locale)}</span>
+					<h2 class="home-card-title">{waterBodyName(body, $locale)}</h2>
 					<p class="home-card-sub lg-tabular">
-						{body.basin ?? archetypeLabel(body.sceneArchetype, body.type)} · {depthSummaryLabel(
+						{body.basin ? basinName(body.basin, $locale) : archetypeLabel(body.sceneArchetype, body.type, $locale)} · {depthSummaryLabel(
 							body.maxDepthM,
-							body.maxDepthCorroborated
+							body.maxDepthCorroborated,
+							$locale
 						)}
 					</p>
 					{#if twin}
 						<span class="sr-only" data-testid="home-twin-badge-{body.id}">
-							{TWIN_ARCHETYPE_LABELS_TR[twin.archetype ?? 'lake']} · {twin.representation_label_tr ??
-								twinRepresentationLabelFor(twin.representation_mode)}
+							{twinArchetypeLabel(twin.archetype ?? 'lake', $locale)} · {twinRepresentationLabelFor(twin.representation_mode, $locale)}
 						</span>
 					{/if}
 				</div>
 			</div>
 			<span class="home-card-foot card-cta">
-				<span>{twin ? 'Dijital ikizi aç →' : 'Dijital ikizi aç →'}</span>
+				<span>{messages['home.cardCta']}</span>
 			</span>
 		</a>
 	</li>
@@ -290,43 +301,42 @@
 <main class="discover nv-root lg-page" data-testid="home-discover">
 	<section class="home-hero hero" aria-labelledby="home-title">
 		<h1 id="home-title" class="lg-display" data-testid="home-title">
-			Türkiye sularının<br />kanıtlı atlası.
+			{messages['home.titleLead']}<br />{messages['home.titleTail']}
 		</h1>
 		<p class="home-sub lede nv-body-copy">
-			Göller, barajlar, sulak alanlar, akarsular ve denizler. Her sayı doğrudan kaynağına ve
-			alıntısına açılır.
+			{messages['home.subtitle']}
 		</p>
 		<div class="home-ctas hero-actions">
 			<a class="lg-pill-primary" href="/ikiz" data-testid="home-cta-twin">
-				<span>Dijital ikizleri keşfet →</span>
+				<span>{messages['home.ctaTwin']}</span>
 			</a>
 			<a class="lg-pill-glass" href="/harita" data-testid="home-cta-map">
 				<span class="lg-sheen" aria-hidden="true"></span>
-				<span>Haritada keşfet</span>
+				<span>{messages['home.ctaMap']}</span>
 			</a>
 		</div>
 		{#if summary?.counts}
-			<ul class="home-stats hero-stats lg-tabular" aria-label="Korpus özeti">
+			<ul class="home-stats hero-stats lg-tabular" aria-label={messages['home.statsAria']}>
 				<li class="home-stat">
-					<strong class="stat-value nv-mono">{formatCountTr(twinCatalog?.lakes.length ?? 0)}</strong>
-					<span class="stat-label">dijital ikiz</span>
+					<strong class="stat-value nv-mono">{formatInteger(twinCatalog?.lakes.length ?? 0, $locale)}</strong>
+					<span class="stat-label">{messages['home.statTwins']}</span>
 				</li>
 				<li class="home-stat">
-					<strong class="stat-value nv-mono">{formatCountTr(summary.counts.observations ?? 0)}</strong>
-					<span class="stat-label">ölçüm</span>
+					<strong class="stat-value nv-mono">{formatInteger(summary.counts.observations ?? 0, $locale)}</strong>
+					<span class="stat-label">{messages['home.statObservations']}</span>
 				</li>
 				<li class="home-stat">
-					<strong class="stat-value nv-mono">{formatCountTr(summary.counts.articles ?? 0)}</strong>
-					<span class="stat-label">makale</span>
+					<strong class="stat-value nv-mono">{formatInteger(summary.counts.articles ?? 0, $locale)}</strong>
+					<span class="stat-label">{messages['home.statArticles']}</span>
 				</li>
 			</ul>
 		{/if}
 	</section>
 
 	<div data-testid="home-cards">
-		<section class="lg-container home-bento" aria-label="Öne çıkan su kütleleri ve kanıt kartı">
+		<section class="lg-container home-bento" aria-label={messages['home.featuredAria']}>
 			<div class="showcase" data-testid="home-showcase">
-				<h2 id="showcase-title" class="sr-only">Farklı ekosistemlerden gerçek örnekler</h2>
+				<h2 id="showcase-title" class="sr-only">{messages['home.showcaseTitle']}</h2>
 				{#if loading}
 					<div class="home-cards cards" aria-busy="true">
 						{#each [0, 1, 2] as i (i)}
@@ -334,16 +344,16 @@
 								<span></span><span></span><span></span>
 							</div>
 						{/each}
-						<p role="status" class="state-note">Temsili sular yükleniyor…</p>
+						<p role="status" class="state-note">{messages['home.loading']}</p>
 					</div>
 				{:else if failed}
 					<p class="state-note error" role="alert" data-testid="home-showcase-error">
-						Temsili su verisi yüklenemedi — veri kaynağına ulaşılamadı.
-						<a class="nv-link" href="/harita">Haritadan devam edebilirsiniz.</a>
+						{messages['home.loadError']}
+						<a class="nv-link" href="/harita">{messages['home.loadErrorLink']}</a>
 					</p>
 				{:else if bodies.length === 0}
 					<p class="state-note" data-testid="home-showcase-empty">
-						Temsili su kaydı bulunamadı; <a class="nv-link" href="/harita">haritaya</a> göz atabilirsiniz.
+						{messages['home.empty']} <a class="nv-link" href="/harita">{messages['home.emptyLink']}</a> {messages['home.emptyTail']}
 					</p>
 				{:else}
 					<ul class="home-cards cards">
@@ -354,7 +364,7 @@
 				{/if}
 			</div>
 
-			<aside class="home-evidence lg-surface" aria-label="Örnek kanıt kartı" data-testid="home-evidence-card">
+			<aside class="home-evidence lg-surface" aria-label={messages['home.evidenceAria']} data-testid="home-evidence-card">
 				<span class="lg-sheen" aria-hidden="true"></span>
 				<div class="ev-top d-top">
 					<div>
@@ -363,7 +373,7 @@
 					</div>
 					<span class="lg-badge lg-badge--obs status-pill">
 						<ShieldCheck size={12} strokeWidth={2.1} aria-hidden="true" />
-						<span>Gözlem · {evidenceSourceCount} kaynak</span>
+						<span>{formatMessage('home.evidenceBadge', $locale, { count: formatInteger(evidenceSourceCount, $locale) })}</span>
 					</span>
 				</div>
 				<blockquote class="ev-quote d-quote" data-testid="home-evidence-quote">“{evidenceQuote}”</blockquote>
@@ -372,25 +382,25 @@
 					{#if evidencePdf}
 						<a class="lg-pill-primary d-btn d-btn-p" href={evidencePdf} target="_blank" rel="noopener noreferrer" data-testid="home-evidence-pdf">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-							<span>DergiPark PDF</span>
+							<span>{messages['home.evidencePdf']}</span>
 						</a>
 					{:else}
-						<a class="lg-pill-primary d-btn d-btn-p" href="/sular/1" data-testid="home-evidence-pdf"><span>DergiPark PDF</span></a>
+						<a class="lg-pill-primary d-btn d-btn-p" href="/sular/1" data-testid="home-evidence-pdf"><span>{messages['home.evidencePdf']}</span></a>
 					{/if}
 					{#if evidenceArticle}
 						<a class="lg-pill-glass d-btn d-btn-s" href={evidenceArticle} target="_blank" rel="noopener noreferrer" data-testid="home-evidence-article">
 							<span class="lg-sheen" aria-hidden="true"></span>
 							<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-							<span>DergiPark Makale</span>
+							<span>{messages['home.evidenceArticle']}</span>
 						</a>
 					{:else}
-						<a class="lg-pill-glass d-btn d-btn-s" href="/sular/1" data-testid="home-evidence-article"><span>DergiPark Makale</span></a>
+						<a class="lg-pill-glass d-btn d-btn-s" href="/sular/1" data-testid="home-evidence-article"><span>{messages['home.evidenceArticle']}</span></a>
 					{/if}
 				</div>
 			</aside>
 		</section>
 
-		<section class="lg-container below-fold" aria-label="Daha fazla keşif">
+		<section class="lg-container below-fold" aria-label={messages['home.belowAria']}>
 			{#if bodies.length > 3}
 				<ul class="home-cards cards cards-extra">
 					{#each bodies.slice(3) as body, i (body.id)}
@@ -401,27 +411,27 @@
 			{#if twinCatalog}
 				<section class="twin-strip lg-surface" aria-labelledby="home-twin-strip-title" data-testid="home-twin-strip">
 					<div class="twin-strip-head">
-						<h2 id="home-twin-strip-title" class="lg-display">Dijital ikiz kataloğu</h2>
+						<h2 id="home-twin-strip-title" class="lg-display">{messages['home.twinCatalogTitle']}</h2>
 					</div>
-					<p class="twin-strip-summary" data-testid="home-twin-summary">{#each TWIN_ARCHETYPES as archetype, i (archetype)}<a href="/ikiz?archetype={archetype}" data-testid="home-twin-arch-{archetype}">{twinCounts?.[archetype] ?? 0} {ARCHETYPE_SHORT_LABELS[archetype]}</a>{#if i < TWIN_ARCHETYPES.length - 1}<span class="twin-sep" aria-hidden="true">{' · '}</span>{/if}{/each}</p>
+					<p class="twin-strip-summary" data-testid="home-twin-summary">{#each TWIN_ARCHETYPES as archetype, i (archetype)}<a href="/ikiz?archetype={archetype}" data-testid="home-twin-arch-{archetype}">{formatInteger(twinCounts?.[archetype] ?? 0, $locale)} {shortArchetype(archetype)}</a>{#if i < TWIN_ARCHETYPES.length - 1}<span class="twin-sep" aria-hidden="true">{' · '}</span>{/if}{/each}</p>
 					<a class="nv-link twin-strip-all" href="/ikiz" data-testid="home-twin-strip-all">
-						Tüm dijital ikizler →
+						{messages['home.allTwins']}
 					</a>
 				</section>
 			{/if}
 
 			<p class="paths">
 				<a class="nv-link" href="/ikiz"
-					><Boxes size={14} strokeWidth={1.75} aria-hidden="true" />Tüm dijital ikizler →</a
+					><Boxes size={14} strokeWidth={1.75} aria-hidden="true" />{messages['home.allTwins']}</a
 				>
 				<a class="nv-link" href="/harita"
-					><MapIcon size={14} strokeWidth={1.75} aria-hidden="true" />Tüm Türkiye haritasını aç →</a
+					><MapIcon size={14} strokeWidth={1.75} aria-hidden="true" />{messages['home.pathMap']}</a
 				>
 				<a class="nv-link" href="/karsilastir"
-					><GitCompareArrows size={14} strokeWidth={1.75} aria-hidden="true" />Gölleri karşılaştır →</a
+					><GitCompareArrows size={14} strokeWidth={1.75} aria-hidden="true" />{messages['home.pathCompare']}</a
 				>
 				<a class="nv-link" href="/atlas" data-testid="home-cta-atlas"
-					><BookOpen size={14} strokeWidth={1.75} aria-hidden="true" />Kanıt nasıl çalışır? →</a
+					><BookOpen size={14} strokeWidth={1.75} aria-hidden="true" />{messages['home.pathAtlas']}</a
 				>
 			</p>
 		</section>
@@ -435,12 +445,11 @@
 	>
 		<div class="section-head">
 			<div>
-				<p class="nv-caps lg-kicker">Filtrelenmiş Türkiye haritası</p>
-				<h2 id="home-map-title" class="lg-display">Haritadan bir su kütlesine gir</h2>
+				<p class="nv-caps lg-kicker">{messages['home.mapKicker']}</p>
+				<h2 id="home-map-title" class="lg-display">{messages['home.mapTitle']}</h2>
 			</div>
 			<p class="section-note">
-				Tür filtreleri ve ad araması sınırlı aramayla çalışır; işaretçiye veya
-				listedeki bir satıra tıklamak detaya götürür.
+				{messages['home.mapNote']}
 			</p>
 		</div>
 		<div class="map-frame">
@@ -448,13 +457,13 @@
 				<AtlasComponent embedded />
 			{:else if mapLoadFailed}
 				<div class="map-skeleton map-skeleton--error" data-testid="home-map-error" role="alert">
-					<p>Harita yüklenemedi.</p>
-					<button type="button" class="lg-pill-primary" onclick={() => loadAtlas()}>Tekrar dene</button>
-					<a class="nv-link" href="/harita">Haritaya git →</a>
+					<p>{messages['home.mapError']}</p>
+					<button type="button" class="lg-pill-primary" onclick={() => loadAtlas()}>{messages['home.retry']}</button>
+					<a class="nv-link" href="/harita">{messages['home.goMap']}</a>
 				</div>
 			{:else}
 				<div class="map-skeleton" data-testid="home-map-skeleton" role="status" aria-busy="true">
-					<span class="sr-only">Harita yükleniyor…</span>
+					<span class="sr-only">{messages['home.mapLoading']}</span>
 					<span class="map-skeleton-pill" aria-hidden="true"></span>
 				</div>
 			{/if}
@@ -464,32 +473,29 @@
 	<section class="lg-container proof" aria-labelledby="proof-title">
 		<p class="lg-kicker fx-kicker">
 			<ShieldCheck size={13} strokeWidth={1.75} aria-hidden="true" />
-			Neden kanıt?
+			{messages['home.proofKicker']}
 		</p>
-		<h2 id="proof-title" class="lg-display">Ölçüm, kaynaksız giremez</h2>
+		<h2 id="proof-title" class="lg-display">{messages['home.proofTitle']}</h2>
 		<div class="proof-grid">
 			<article class="lg-glass-card lg-surface proof-card">
 				<span class="proof-icon" aria-hidden="true"><Link size={18} strokeWidth={1.6} /></span>
-				<h3>Kanıt zinciri</h3>
+				<h3>{messages['home.proof1Title']}</h3>
 				<p>
-					Her ölçüm satırı makale kimliği, sayfa numarası, birebir alıntı ve çıkarım yöntemi
-					taşır; tıklayınca kanıt çekmecesi açılır.
+					{messages['home.proof1Body']}
 				</p>
 			</article>
 			<article class="lg-glass-card lg-surface proof-card">
 				<span class="proof-icon" aria-hidden="true"><Scale size={18} strokeWidth={1.6} /></span>
-				<h3>Çelişki ortalanmaz</h3>
+				<h3>{messages['home.proof2Title']}</h3>
 				<p>
-					Aynı özellik, birim ve dönemde farklı değerler ayrı satır ve ayrı kehribar elmas
-					olarak durur; ortalama üretilmez.
+					{messages['home.proof2Body']}
 				</p>
 			</article>
 			<article class="lg-glass-card lg-surface proof-card">
 				<span class="proof-icon" aria-hidden="true"><ShieldCheck size={18} strokeWidth={1.6} /></span>
-				<h3>Eksik veri dürüsttür</h3>
+				<h3>{messages['home.proof3Title']}</h3>
 				<p>
-					Derinlik veya tür kanıtı yoksa “kayıtta yok” yazar; varsayılan derinlik ya da
-					uydurma takson çizilmez.
+					{messages['home.proof3Body']}
 				</p>
 			</article>
 		</div>

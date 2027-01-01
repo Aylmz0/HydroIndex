@@ -9,6 +9,7 @@
  */
 
 import type { EvidenceRow } from './entityEvidence.ts';
+import { tIn, type Locale } from './i18n/dictionary.ts';
 
 /** Sane measurement ranges (unit-conversion garbage outside is disclosed, never hidden). */
 export const SANE_RANGES: Record<string, [number, number]> = {
@@ -274,16 +275,19 @@ export function evidenceArticleHref(row: {
 }
 
 /** Human-visible link label without raw technical tokens. */
-export function evidenceArticleLinkLabel(row: {
-	paper_id?: number | null;
-	source_label?: string | null;
-	source?: string | null;
-	source_link_label?: string | null;
-}): string {
+export function evidenceArticleLinkLabel(
+	row: {
+		paper_id?: number | null;
+		source_label?: string | null;
+		source?: string | null;
+		source_link_label?: string | null;
+	},
+	locale: Locale = 'tr'
+): string {
 	if (row.source_link_label) return row.source_link_label;
-	if (row.paper_id != null) return 'Kanıtı incele';
-	if (row.source_label === 'GBIF' || row.source === 'GBIF') return 'GBIF kaydını incele';
-	return 'Kaynağı incele';
+	if (row.paper_id != null) return tIn(locale, 'evidence.inspect');
+	if (row.source_label === 'GBIF' || row.source === 'GBIF') return tIn(locale, 'evidence.inspectGbif');
+	return tIn(locale, 'evidence.inspectSource');
 }
 
 /** Split a quote around the row's value/highlight so it renders inside <mark>. */
