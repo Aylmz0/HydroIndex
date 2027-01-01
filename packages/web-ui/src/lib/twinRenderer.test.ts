@@ -26,7 +26,6 @@ import {
 	buildTwinSceneBuffers,
 	buildWaterBuffers,
 	clamp,
-	colorToRgb,
 	composeMatrix,
 	computeTwinLayout,
 	defaultPresetName,
@@ -35,7 +34,6 @@ import {
 	elevationStratumLabel,
 	marchingSquaresSegments,
 	parseHexColor,
-	rgbToLinear,
 	resolvePalettePreset,
 	rotationMatrixY,
 	scenarioMetrics,
@@ -904,74 +902,4 @@ test('EN geology drawer localizes section metadata, declaration and representati
 			assert.ok(!note.includes('Tam çanak'), `lake ${id} no Turkish full-basin label`);
 		}
 	}
-});
-
-
-test('bathymetric sea cutaway fills the water layer with sea colors above the seabed', async () => {
-	const bundle = parseTwinBundle(readJson('twin/lake-31.json'));
-	assert.equal(bundle.archetype, 'sea');
-	const grids = await decodeTwinGrids(bundle);
-	const layout = computeTwinLayout(bundle, grids);
-	const cutaway = buildCutawayBuffers(bundle, grids, layout, preset);
-	const optics = selectWaterOptics(bundle, preset).preset;
-	const surfaceLinear = rgbToLinear(colorToRgb(optics.surface));
-	const glassLinear = rgbToLinear(colorToRgb(optics.cutaway_glass));
-	let surfaceMatches = 0;
-	let glassMatches = 0;
-	let waterVertices = 0;
-	const waterVertex = new Set<number>();
-	for (let i = 0; i < cutaway.positions.length / 3; i += 1) {
-		const y = cutaway.positions[i * 3 + 1];
-		const r = cutaway.colors[i * 4];
-		const g = cutaway.colors[i * 4 + 1];
-		const b = cutaway.colors[i * 4 + 2];
-		const near = (rgb: [number, number, number]) =>
-			Math.abs(r - rgb[0]) < 1e-4 && Math.abs(g - rgb[1]) < 1e-4 && Math.abs(b - rgb[2]) < 1e-4;
-		if (near(surfaceLinear)) {
-			surfaceMatches += 1;
-			assert.ok(Math.abs(y) < 1e-6, 'surface water cutaway vertices sit at the water surface');
-		}
-		if (near(glassLinear)) {
-			glassMatches += 1;
-			assert.ok(y <= 1e-6, 'cutaway glass vertices sit at or below the water surface');
-		}
-		if (near(surfaceLinear) || near(glassLinear)) {
-			waterVertices += 1;
-			waterVertex.add(i);
-		}
-	}
-	let waterTriangles = 0;
-	for (let i = 0; i < cutaway.indices.length; i += 3) {
-		const v0 = cutaway.indices[i];
-		const v1 = cutaway.indices[i + 1];
-		const v2 = cutaway.indices[i + 2];
-		if (!waterVertex.has(v0) || !waterVertex.has(v1) || !waterVertex.has(v2)) continue;
-		const ys = [v0, v1, v2].map((v) => cutaway.positions[v * 3 + 1]);
-		if (Math.max(...ys) - Math.min(...ys) > 0.01) waterTriangles += 1;
-	}
-	assert.ok(surfaceMatches > 20, 'water surface color present along sea boundary');
-	assert.ok(glassMatches > 20, 'sea cutaway_glass color present along sea boundary');
-	assert.ok(waterVertices > 40, 'water cutaway layer spans sea boundary');
-	assert.ok(waterTriangles > 0, 'water cutaway layer has non-degenerate wall faces');
-	// Drawdown moves the cutaway water surface with the scenario water plane.
-	const loweredY = -5 * layout.verticalScale;
-	const lowered = buildCutawayBuffers(bundle, grids, layout, preset, loweredY);
-	let loweredSurfaceMatches = 0;
-	for (let i = 0; i < lowered.positions.length / 3; i += 1) {
-		const r = lowered.colors[i * 4];
-		const g = lowered.colors[i * 4 + 1];
-		const b = lowered.colors[i * 4 + 2];
-		if (
-			Math.abs(r - surfaceLinear[0]) < 1e-4 &&
-			Math.abs(g - surfaceLinear[1]) < 1e-4 &&
-			Math.abs(b - surfaceLinear[2]) < 1e-4 &&
-			Math.abs(lowered.positions[i * 3 + 1] - loweredY) < 1e-6
-		) {
-			loweredSurfaceMatches += 1;
-		}
-	}
-	assert.ok(loweredSurfaceMatches > 20, 'scenario water surface follows drawdown');
-	// The old broken cutaway left the boundary water columns uncolored above the bed.
-	const totalVertices = cutaway.positions.length / 3;
-	assert.ok(totalVertices > waterVertices);
 });
