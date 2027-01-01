@@ -43,6 +43,7 @@ import {
 	scenarioMetrics,
 	scenarioSliderBounds,
 	selectWaterOptics,
+	terrainCellRgb,
 	terraceHeightM,
 	terraceStepIndex,
 	twinFogRange
@@ -909,60 +910,71 @@ test('EN geology drawer localizes section metadata, declaration and representati
 });
 
 
-test('Karadeniz (#31) front abyssal bathymetry is recolored to sea token without geometry changes', async () => {
-	const bundle = parseTwinBundle(readJson('twin/lake-31.json'));
-	const grids = await decodeTwinGrids(bundle);
-	const layout = computeTwinLayout(bundle, grids);
-	const buffers = buildTerrainBuffers(bundle, grids, layout, preset);
-	const seaRgb = rgbToLinear(colorToRgb(selectWaterOptics(bundle, preset).preset.cutaway_glass));
-	const frontRow = Math.floor(grids.height * 0.64);
-	let recolored = 0;
-	let abyssalUntouched = 0;
-	for (let row = 0; row < grids.height; row += 1) {
-		for (let col = 0; col < grids.width; col += 1) {
-			const idx = row * grids.width + col;
-			if (grids.shoreMask[idx] <= 0) continue;
-			const depth = grids.depthsM[idx];
-			if (
-				bathymetryStratumIndex(depth, preset) !==
-				preset.bathymetry_strata.length - 1
-			) {
-				continue;
+test('deep-water cutaway bands use the water token across sea/lake twins without geometry changes', async () => {
+	for (const id of [31, 32, 1, 34]) {
+		const bundle = parseTwinBundle(readJson(`twin/lake-${id}.json`));
+		const grids = await decodeTwinGrids(bundle);
+		const layout = computeTwinLayout(bundle, grids);
+		const buffers = buildTerrainBuffers(bundle, grids, layout, preset);
+		const waterRgb = rgbToLinear(colorToRgb(selectWaterOptics(bundle, preset).preset.cutaway_glass));
+		const frontRow = Math.floor(grids.height * 0.64);
+		const frontCol = Math.floor(grids.width * 0.64);
+		let recolored = 0;
+		let abyssalUntouched = 0;
+		for (let row = 0; row < grids.height; row += 1) {
+			for (let col = 0; col < grids.width; col += 1) {
+				const idx = row * grids.width + col;
+				if (grids.shoreMask[idx] <= 0) continue;
+				const depth = grids.depthsM[idx];
+				const abyssal =
+					bathymetryStratumIndex(depth, preset) === preset.bathymetry_strata.length - 1;
+				const cutawayBand = row >= frontRow || col >= frontCol;
+				const expected = abyssal && cutawayBand
+					? waterRgb
+					: rgbToLinear(bathymetryCellRgb(depth, preset));
+				const actual = [
+					buffers.colors[idx * 4],
+					buffers.colors[idx * 4 + 1],
+					buffers.colors[idx * 4 + 2]
+				];
+				assert.ok(
+					actual.every((value, channel) => Math.abs(value - expected[channel]) < 1e-6),
+					`twin ${id} cell ${row},${col}`
+				);
+				if (abyssal && cutawayBand) recolored += 1;
+				else if (abyssal) abyssalUntouched += 1;
 			}
+		}
+		assert.ok(recolored > 0, `twin ${id} water-volume cutaway cells recolored`);
+		if (id !== 31 && id !== 32) assert.ok(abyssalUntouched > 0, `twin ${id} deep interior unchanged`);
+		assert.equal(buffers.positions.length, grids.width * grids.height * 3);
+		assert.equal(buffers.indices.length, (grids.width - 1) * (grids.height - 1) * 6);
+		const cutaway = buildCutawayBuffers(bundle, grids, layout, preset);
+		assert.equal(cutaway.positions.length / 3, (2 * (grids.width + grids.height)) * 5);
+	}
+
+	for (const id of [17, 42]) {
+		const control = parseTwinBundle(readJson(`twin/lake-${id}.json`));
+		const grids = await decodeTwinGrids(control);
+		const layout = computeTwinLayout(control, grids);
+		const buffers = buildTerrainBuffers(control, grids, layout, preset);
+		const hasBathy = hasTwinBathymetry(control);
+		for (let idx = 0; idx < grids.width * grids.height; idx += 1) {
+			if (grids.shoreMask[idx] <= 0) continue;
+			const expected = rgbToLinear(
+				hasBathy
+					? bathymetryCellRgb(grids.depthsM[idx], preset)
+					: terrainCellRgb(0, grids.worldcover[idx], preset)
+			);
 			const actual = [
 				buffers.colors[idx * 4],
 				buffers.colors[idx * 4 + 1],
 				buffers.colors[idx * 4 + 2]
 			];
-			if (row >= frontRow) {
-				assert.ok(actual.every((value, channel) => Math.abs(value - seaRgb[channel]) < 1e-6));
-				recolored += 1;
-			} else {
-				const oldRgb = rgbToLinear(bathymetryCellRgb(depth, preset));
-				assert.ok(actual.every((value, channel) => Math.abs(value - oldRgb[channel]) < 1e-6));
-				abyssalUntouched += 1;
-			}
+			assert.ok(
+				actual.every((value, channel) => Math.abs(value - expected[channel]) < 1e-6),
+				`control twin ${id} idx ${idx}`
+			);
 		}
-	}
-	assert.ok(recolored > 0, 'Karadeniz front abyssal cells recolored');
-	assert.ok(abyssalUntouched > 0, 'northern abyssal cells unchanged');
-	assert.equal(buffers.positions.length, grids.width * grids.height * 3);
-	assert.equal(buffers.indices.length, (grids.width - 1) * (grids.height - 1) * 6);
-	const cutaway = buildCutawayBuffers(bundle, grids, layout, preset);
-	assert.equal(cutaway.positions.length / 3, (2 * (grids.width + grids.height)) * 5);
-
-	const other = parseTwinBundle(readJson('twin/lake-32.json'));
-	const otherGrids = await decodeTwinGrids(other);
-	const otherLayout = computeTwinLayout(other, otherGrids);
-	const otherBuffers = buildTerrainBuffers(other, otherGrids, otherLayout, preset);
-	for (let idx = 0; idx < otherGrids.width * otherGrids.height; idx += 1) {
-		if (otherGrids.shoreMask[idx] <= 0) continue;
-		const expected = rgbToLinear(bathymetryCellRgb(otherGrids.depthsM[idx], preset));
-		const actual = [
-			otherBuffers.colors[idx * 4],
-			otherBuffers.colors[idx * 4 + 1],
-			otherBuffers.colors[idx * 4 + 2]
-		];
-		assert.ok(actual.every((value, channel) => Math.abs(value - expected[channel]) < 1e-6));
 	}
 });

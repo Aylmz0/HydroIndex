@@ -691,14 +691,15 @@ export function buildTerrainBuffers(
 	const positions = new Float32Array(count * 3);
 	const colors = new Float32Array(count * 4);
 	const interval = bundle.contour_interval_m;
-	// Karadeniz (#31): its abyssal bathymetry is exposed as the black lower
-	// side cross-section. Tint only that front band with the existing sea
-	// cutaway_glass token; geometry and cutaway plinth strata stay untouched.
-	const karadenizFrontRow = Math.floor(height * 0.64);
-	const karadenizSeaRgb =
-		bundle.water_body_id === 31
-			? colorToRgb(selectWaterOptics(bundle, preset).preset.cutaway_glass)
-			: null;
+	// Water bodies with real bathymetry expose their abyssal bathymetry as the
+	// near-black water-volume faces at the south/east cutaway walls. Recolor
+	// only that exposed front/right band with the existing water cutaway_glass
+	// token; geometry, land terrain and geological plinth strata stay untouched.
+	const frontRow = Math.floor(height * 0.64);
+	const frontCol = Math.floor(width * 0.64);
+	const waterCutawayRgb = hasTwinBathymetry(bundle)
+		? colorToRgb(selectWaterOptics(bundle, preset).preset.cutaway_glass)
+		: null;
 	for (let row = 0; row < height; row += 1) {
 		for (let col = 0; col < width; col += 1) {
 			const idx = row * width + col;
@@ -711,11 +712,11 @@ export function buildTerrainBuffers(
 					const depth = grids.depthsM[idx];
 					y = -depth * layout.verticalScale;
 					if (
-						karadenizSeaRgb &&
-						row >= karadenizFrontRow &&
+						waterCutawayRgb &&
+						(row >= frontRow || col >= frontCol) &&
 						bathymetryStratumIndex(depth, preset) === preset.bathymetry_strata.length - 1
 					) {
-						rgb = karadenizSeaRgb;
+						rgb = waterCutawayRgb;
 					} else {
 						rgb = bathymetryCellRgb(depth, preset);
 					}
